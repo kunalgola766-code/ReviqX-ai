@@ -1,0 +1,27 @@
+# Local config & sensitive credentials
+config.local.php
+
+# Debug & Error logs
+*.log
+debug.log
+error.log
+
+# Scratch scripts & temporary test files
+scratch/
+scratch_copy.php
+
+# Generated QR code images (keep folder)
+uploads/qrs/*
+!uploads/qrs/.gitkeep
+
+# Database backups (keep security protection files)
+storage/backups/*.sql
+storage/backups/*.sql.gz
+!storage/backups/.htaccess
+!storage/backups/index.html
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

@@ -1,0 +1,675 @@
+<?php
+/**
+ * referral_login.php
+ * Dedicated Referral Program Sign In page (completely separate from normal business users).
+ * Styled with the exact Business Panel authentication design system (no top header).
+ */
+
+require_once __DIR__ . '/../../modules/auth/auth.php';
+require_once __DIR__ . '/../../modules/security/security_helper.php';
+
+// If already logged in as a referral partner, redirect to partner dashboard
+if (isset($_SESSION['referral_partner'])) {
+    redirect('/?route=referral/dashboard');
+}
+
+global $db, $config;
+if (empty($config) || !is_array($config)) {
+    $config = require __DIR__ . '/../../config.php';
+}
+$appUrl = !empty($config['app_url']) ? rtrim($config['app_url'], '/') : '';
+
+$error = '';
+$email = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_once __DIR__ . '/../../modules/security/honeypot.php';
+
+    if (!SecurityHelper::checkRateLimit('referral_login_ip', 15, 900)) {
+        $error = 'Too many login attempts. Please wait a few minutes before trying again.';
+    }
+
+    if (empty($error)) {
+        $botCheck = Honeypot::validate('referral_login_form', $_POST, $db);
+        if (!$botCheck['valid']) {
+            $error = $botCheck['error'];
+        }
+    }
+
+    if (empty($error)) {
+        $captchaCheck = Honeypot::validateCaptcha('referral_login_form', $_POST, $db);
+        if (!$captchaCheck['valid']) {
+            $error = $captchaCheck['error'];
+        }
+    }
+
+    $submittedCsrf = $_POST['csrf_token'] ?? '';
+    if (empty($error) && !Csrf::validateToken($submittedCsrf)) {
+        $error = 'Security session expired. Please refresh the page and try again.';
+    }
+
+    if (empty($error)) {
+        $email    = strtolower(trim($_POST['email'] ?? ''));
+        $password = $_POST['password'] ?? '';
+
+        if (empty($email) || empty($password)) {
+            $error = 'Please enter both your email address and password.';
+        } elseif (!$db) {
+            $error = 'Database service is currently unavailable. Please try again later.';
+        } else {
+            $partner = $db->getReferralPartnerByEmail($email);
+            if (!$partner || !password_verify($password, $partner['password'])) {
+                $error = 'Invalid email address or password.';
+            } elseif (($partner['status'] ?? 'active') !== 'active') {
+                $error = 'This partner account is currently suspended. Please contact admin support.';
+            } else {
+                $db->updateReferralPartnerLastLogin($partner['id']);
+                session_regenerate_id(true);
+
+                $_SESSION['referral_partner'] = [
+                    'id'            => (int)$partner['id'],
+                    'name'          => $partner['name'],
+                    'email'         => $partner['email'],
+                    'phone'         => $partner['phone'],
+                    'referral_code' => $partner['referral_code']
+                ];
+
+                write_debug_log('Partner Login', "Referral partner logged in: {$partner['name']} ({$partner['email']})");
+                redirect('/?route=referral/dashboard');
+            }
+        }
+    }
+}
+
+$csrfToken = Csrf::getToken();
+$seo_title = "Partner Sign In | Referral Program — Reviqx AI";
+$seo_description = "Sign in to your Reviqx AI Referral Partner Dashboard to view commissions, monitor links, and request UPI / Bank withdrawals.";
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><?php echo htmlspecialchars($seo_title); ?></title>
+    <meta name="description" content="<?php echo htmlspecialchars($seo_description); ?>">
+    <link rel="canonical" href="<?php echo htmlspecialchars($appUrl); ?>/referral/login/">
+    <link rel="icon" type="image/jpeg" href="<?php echo htmlspecialchars($appUrl); ?>/uploads/img/icon.jpeg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="<?php echo htmlspecialchars($appUrl); ?>/assets/css/font-awesome.min.css">
+    
+    <style>
+        :root {
+            --green-50: var(--rx-cloud-white);
+            --green-100: var(--rx-ice-blue);
+            --green-200: var(--rx-ice-blue);
+            --green-500: var(--rx-deep-blue);
+            --green-600: var(--rx-deep-blue);
+            --green-700: var(--rx-deep-blue);
+            --green-800: var(--rx-deep-blue);
+            --green-gradient: linear-gradient(135deg, rgb(52, 168, 83) 0%, rgb(45, 146, 72) 100%);
+            --amber-400: #FBBC05;
+            --gray-50: var(--rx-cloud-white);
+            --gray-100: var(--rx-cloud-white);
+            --gray-200: var(--rx-ice-blue);
+            --gray-300: var(--rx-ice-blue);
+            --gray-400: var(--rx-steel-blue);
+            --gray-500: var(--rx-text-secondary);
+            --gray-600: var(--rx-deep-blue);
+            --gray-700: var(--rx-deep-blue);
+            --gray-900: var(--rx-navy);
+            --white: var(--rx-white);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html, body {
+            font-family: var(--rx-font-body);
+            background: var(--rx-cloud-white);
+            color: var(--gray-900);
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+        }
+
+        /* Ambient background glow matching Business Panel */
+        .ambient-bg {
+            position: fixed;
+            inset: 0;
+            background: 
+                radial-gradient(circle at 15% 15%, rgba(52, 168, 83, 0.09) 0%, transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(22, 101, 52, 0.06) 0%, transparent 50%),
+                radial-gradient(var(--rx-ice-blue) 1.2px, transparent 1.2px);
+            background-size: 100% 100%, 100% 100%, 28px 28px;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.75;
+        }
+
+        .auth-wrapper {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 2.5rem 1.5rem;
+        }
+
+        .auth-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 0.95fr;
+            gap: 2.5rem;
+            align-items: center;
+            max-width: 1250px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Left Column: Showcase */
+        .landing-showcase {
+            display: flex;
+            flex-direction: column;
+            gap: 1.15rem;
+        }
+
+        .auth-back-nav {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            color: var(--gray-600);
+            text-decoration: none;
+            font-size: 0.82rem;
+            font-weight: 600;
+            transition: color 0.15s ease, transform 0.15s ease;
+            width: fit-content;
+        }
+        .auth-back-nav:hover {
+            color: var(--green-700);
+            transform: translateX(-3px);
+        }
+
+        .brand-header-wrap {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .brand-logo-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: var(--green-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(52, 168, 83, 0.3);
+            flex-shrink: 0;
+            color: var(--rx-white);
+            font-size: 1.1rem;
+        }
+
+        .brand-titles {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand-name {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--gray-900);
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+        }
+        .brand-name span { color: var(--green-500); }
+
+        .brand-motto {
+            font-size: 0.6rem;
+            font-weight: 700;
+            color: var(--green-700);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .showcase-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: var(--rx-cloud-white);
+            border: 1px solid var(--rx-ice-blue);
+            color: var(--rx-deep-blue);
+            padding: 0.3rem 0.85rem;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            width: fit-content;
+        }
+        .showcase-badge span {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--rx-deep-blue);
+            box-shadow: 0 0 8px var(--rx-deep-blue);
+        }
+
+        .showcase-title {
+            font-size: clamp(1.85rem, 2.5vw, 2.4rem);
+            font-weight: 900;
+            line-height: 1.18;
+            letter-spacing: -0.03em;
+            color: var(--gray-900);
+        }
+        .showcase-title span {
+            background: var(--green-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .showcase-desc {
+            font-size: 0.88rem;
+            color: var(--gray-600);
+            line-height: 1.55;
+            margin: 0;
+        }
+
+        /* 4 Key Perks */
+        .showcase-perks {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.85rem;
+        }
+
+        .perk-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.65rem;
+            background: var(--rx-white);
+            border: 1px solid var(--gray-200);
+            padding: 0.75rem 0.85rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+        .perk-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--rx-ice-blue);
+        }
+
+        .perk-icon-wrap {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: var(--rx-cloud-white);
+            border: 1px solid var(--rx-ice-blue);
+            color: var(--rx-deep-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+
+        .perk-text h4 {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--gray-900);
+            margin-bottom: 0.12rem;
+            line-height: 1.2;
+        }
+        .perk-text p {
+            font-size: 0.7rem;
+            color: var(--gray-500);
+            line-height: 1.35;
+            margin: 0;
+        }
+
+        .showcase-trust {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            padding-top: 0.55rem;
+            border-top: 1px solid var(--gray-200);
+            font-size: 0.74rem;
+            color: var(--gray-600);
+            font-weight: 600;
+        }
+        .showcase-trust span {
+            display: flex;
+            align-items: center;
+            gap: 0.38rem;
+        }
+        .showcase-trust i { color: var(--rx-deep-blue); }
+
+        /* Right Column: Auth Card */
+        .auth-card {
+            background: var(--rx-white);
+            border: 1.5px solid var(--gray-200);
+            border-radius: 20px;
+            padding: 1.85rem 2rem;
+            box-shadow: 0 12px 35px rgba(15, 23, 42, 0.05);
+            position: relative;
+        }
+
+        .card-header {
+            margin-bottom: 1.25rem;
+        }
+        .card-header h2 {
+            font-size: 1.45rem;
+            font-weight: 900;
+            color: var(--gray-900);
+            letter-spacing: -0.02em;
+            margin-bottom: 0.25rem;
+        }
+        .card-header p {
+            font-size: 0.82rem;
+            color: var(--gray-500);
+        }
+
+        .alert-error {
+            background: #FEF2F2;
+            border: 1px solid #F87171;
+            color: #991B1B;
+            padding: 0.75rem 1rem;
+            border-radius: 10px;
+            margin-bottom: 1.15rem;
+            font-size: 0.82rem;
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.05rem;
+        }
+        .form-label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--gray-700);
+            margin-bottom: 0.4rem;
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+        .input-wrap i.field-icon {
+            position: absolute;
+            left: 0.95rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray-400);
+            font-size: 0.85rem;
+            pointer-events: none;
+        }
+        .input-wrap input {
+            width: 100%;
+            padding: 0.68rem 0.95rem 0.68rem 2.45rem;
+            border: 1.5px solid var(--gray-200);
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-family: inherit;
+            color: var(--gray-900);
+            background: var(--white);
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .input-wrap input:focus {
+            border-color: var(--green-500);
+            box-shadow: 0 0 0 3px rgba(52, 168, 83, 0.12);
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 0.95rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray-400);
+            cursor: pointer;
+            font-size: 0.85rem;
+            background: none;
+            border: none;
+            padding: 0;
+        }
+        .toggle-password:hover { color: var(--gray-700); }
+
+        .btn-submit {
+            width: 100%;
+            padding: 0.78rem 1rem;
+            border-radius: 10px;
+            border: none;
+            background: var(--green-gradient);
+            color: var(--rx-white);
+            font-size: 0.88rem;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(52, 168, 83, 0.28);
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        .btn-submit:hover {
+            box-shadow: 0 8px 24px rgba(52, 168, 83, 0.35);
+            transform: translateY(-1px);
+        }
+
+        .auth-card-footer {
+            margin-top: 1.15rem;
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--gray-500);
+        }
+        .auth-card-footer a {
+            color: var(--green-700);
+            font-weight: 800;
+            text-decoration: none;
+        }
+        .auth-card-footer a:hover { text-decoration: underline; }
+
+        .auth-security-strip {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.85rem;
+            margin-top: 0.95rem;
+            padding-top: 0.75rem;
+            border-top: 1px dashed var(--gray-200);
+            font-size: 0.68rem;
+            color: var(--gray-400);
+            font-weight: 600;
+        }
+        .auth-security-strip span {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        @media (max-width: 991px) {
+            .auth-grid {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+                max-width: 480px;
+            }
+            .showcase-perks {
+                grid-template-columns: 1fr;
+            }
+        }
+        @media (max-width: 480px) {
+            .auth-wrapper { padding: 1.5rem 1rem; }
+            .auth-card { padding: 1.45rem 1.25rem; }
+        }
+    </style>
+<link rel="stylesheet" href="<?= htmlspecialchars(rtrim($config['app_url'], '/'), ENT_QUOTES, 'UTF-8') ?>/assets/css/navbar.css">
+<link rel="stylesheet" href="<?= htmlspecialchars(rtrim($config['app_url'] ?? '', '/'), ENT_QUOTES, 'UTF-8') ?>/assets/css/design-system.css">
+</head>
+<body class="rx-auth-page">
+<?php include __DIR__ . '/navbar.php'; ?>
+    <div class="ambient-bg"></div>
+
+    <div class="auth-wrapper">
+        <div class="auth-grid">
+
+            <!-- LEFT COLUMN: VALUE PROPOSITION SHOWCASE -->
+            <div class="landing-showcase">
+                
+                <a href="<?php echo htmlspecialchars($appUrl); ?>/" class="auth-back-nav">
+                    <i class="fa-solid fa-arrow-left"></i> Back to Homepage
+                </a>
+
+                <div class="brand-header-wrap">
+                    <div class="brand-logo-icon">
+                        <i class="fa-solid fa-handshake"></i>
+                    </div>
+                    <div class="brand-titles">
+                        <span class="brand-name">Reviqx <span>AI</span></span>
+                        <span class="brand-motto">Referral Partner Portal</span>
+                    </div>
+                </div>
+
+                <div class="showcase-badge">
+                    <span></span> 40% Recurring Commission Program
+                </div>
+
+                <h1 class="showcase-title">
+                    Partner Sign In &amp; <span>Earnings Console</span>
+                </h1>
+
+                <p class="showcase-desc">
+                    Log in to your independent referral partner dashboard to track visitors, monitor verified business subscriptions, view commissions in real-time, and request payouts.
+                </p>
+
+                <!-- 4 Perks -->
+                <div class="showcase-perks">
+                    <div class="perk-card">
+                        <div class="perk-icon-wrap"><i class="fa-solid fa-percent"></i></div>
+                        <div class="perk-text">
+                            <h4>40% Recurring Commission</h4>
+                            <p>Earn an industry-leading 40% recurring payout on every subscription and renewal.</p>
+                        </div>
+                    </div>
+                    <div class="perk-card">
+                        <div class="perk-icon-wrap"><i class="fa-solid fa-money-bill-transfer"></i></div>
+                        <div class="perk-text">
+                            <h4>Direct UPI &amp; Bank Payouts</h4>
+                            <p>Fast payouts directly to your UPI ID (GPay/PhonePe) or Indian Bank Account.</p>
+                        </div>
+                    </div>
+                    <div class="perk-card">
+                        <div class="perk-icon-wrap"><i class="fa-solid fa-link"></i></div>
+                        <div class="perk-text">
+                            <h4>48-Hour Attribution</h4>
+                            <p>Automated cookie tracking guarantees your referrals are credited to your account.</p>
+                        </div>
+                    </div>
+                    <div class="perk-card">
+                        <div class="perk-icon-wrap"><i class="fa-solid fa-chart-pie"></i></div>
+                        <div class="perk-text">
+                            <h4>Dedicated Partner Portal</h4>
+                            <p>Completely separate from business owner accounts with zero monthly subscription fees.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trust Strip -->
+                <div class="showcase-trust">
+                    <span><i class="fa-solid fa-check"></i> ₹1000 Minimum Payout</span>
+                    <span><i class="fa-solid fa-bolt"></i> Instant 40% Attribution</span>
+                    <span><i class="fa-solid fa-lock"></i> 100% Free Forever</span>
+                </div>
+
+            </div>
+
+            <!-- RIGHT COLUMN: AUTH CARD -->
+            <div class="auth-card">
+
+                <div class="card-header">
+                    <h2>Partner Sign In</h2>
+                    <p>Enter your referral partner credentials to access your dashboard</p>
+                </div>
+
+                <?php if (!empty($error)): ?>
+                    <div class="alert-error">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <span><?php echo htmlspecialchars($error); ?></span>
+                    </div>
+                <?php endif; ?>
+
+                <form method="POST" action="">
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
+                    <?php
+                    require_once __DIR__ . '/../../modules/security/honeypot.php';
+                    echo Honeypot::renderField('referral_login_form');
+                    ?>
+
+                    <div class="form-group">
+                        <label class="form-label" for="email">Partner Email Address</label>
+                        <div class="input-wrap">
+                            <i class="fa-solid fa-envelope field-icon"></i>
+                            <input type="email" id="email" name="email" value="<?php echo htmlspecialchars($email); ?>" required autofocus placeholder="name@agency.com" autocomplete="email">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="password">Password</label>
+                        <div class="input-wrap">
+                            <i class="fa-solid fa-lock field-icon"></i>
+                            <input type="password" id="password" name="password" required placeholder="Enter your password" autocomplete="current-password">
+                            <button type="button" class="toggle-password" onclick="togglePasswordVisibility('password', this)" title="Show/Hide password">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <?php echo Honeypot::renderCaptcha('referral_login_form', 'Human Verification'); ?>
+
+                    <button type="submit" class="btn-submit">
+                        <span>Sign In to Partner Dashboard</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </form>
+
+                <div class="auth-card-footer">
+                    <div>
+                        Don't have a partner account yet?
+                        <a href="<?php echo htmlspecialchars($appUrl); ?>/referral/signup/">Join Partner Program</a>
+                    </div>
+                    <div style="margin-top: 0.65rem; font-size: 0.75rem; color: var(--gray-400);">
+                        Looking for the business owner console?
+                        <a href="<?php echo htmlspecialchars($appUrl); ?>/login/" style="color: var(--gray-600);">Business Sign In</a>
+                    </div>
+                </div>
+
+                <div class="auth-security-strip">
+                    <span><i class="fa-solid fa-shield-halved"></i> 256-Bit SSL Secured</span>
+                    <span>&bull;</span>
+                    <span>Reviqx AI Affiliate System</span>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+    function togglePasswordVisibility(inputId, btn) {
+        const input = document.getElementById(inputId);
+        const icon = btn.querySelector('i');
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            input.type = 'password';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    }
+    </script>
+<?php include __DIR__ . '/public-footer.php'; ?>
+</body>
+</html>

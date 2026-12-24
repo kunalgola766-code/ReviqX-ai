@@ -1,0 +1,107 @@
+# Protect sensitive files and rotated logs from public access
+<FilesMatch "\.(json|log|ini|sh|sql|gz|enc|env|git|bak|yml|yaml|md|conf|config)(\.[0-9]+)?$">
+    <IfModule authz_core_module>
+        Require all denied
+    </IfModule>
+    <IfModule !authz_core_module>
+        Order deny,allow
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<FilesMatch "^config(\.local(\.example)?)?\.php$">
+    <IfModule authz_core_module>
+        Require all denied
+    </IfModule>
+    <IfModule !authz_core_module>
+        Order deny,allow
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Block access to hidden dotfiles (e.g. .git, .env) and private internal directories
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule "(^|/)\.(?!well-known)" - [F]
+    RewriteRule ^(storage|cron|modules|licenses)/ - [F,L]
+    RewriteRule ^setup/migrate_ - [F,L]
+</IfModule>
+
+# Disable directory listing and server signature
+Options -Indexes
+ServerSignature Off
+
+# Security Headers
+<IfModule mod_headers.c>
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-XSS-Protection "1; mode=block"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "geolocation=(self), microphone=(), camera=()"
+    Header always set X-Permitted-Cross-Domain-Policies "none"
+    Header always set Cross-Origin-Opener-Policy "same-origin-allow-popups"
+    # Strict-Transport-Security (HSTS - 1 Year with subdomains)
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" env=HTTPS
+</IfModule>
+
+# Enable Gzip compression for high-speed crawler & user delivery
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/x-javascript application/json application/xml image/svg+xml font/ttf font/otf font/woff font/woff2 application/font-woff application/font-woff2 application/vnd.ms-fontobject
+</IfModule>
+
+# Leverage browser caching & HTTP Cache-Control headers for static assets
+<IfModule mod_headers.c>
+    <FilesMatch "\.(ico|jpe?g|png|gif|webp|woff2?|ttf|otf|eot)$">
+        Header always set Cache-Control "max-age=31536000, public, immutable"
+        Header set Cache-Control "max-age=31536000, public, immutable"
+    </FilesMatch>
+    <FilesMatch "\.(css|js)$">
+        Header always set Cache-Control "max-age=31536000, public"
+        Header set Cache-Control "max-age=31536000, public"
+    </FilesMatch>
+</IfModule>
+
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresDefault "access plus 1 month"
+    ExpiresByType text/html "access plus 0 seconds"
+    ExpiresByType text/css "access plus 1 year"
+    ExpiresByType application/javascript "access plus 1 year"
+    ExpiresByType text/javascript "access plus 1 year"
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/webp "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 year"
+    ExpiresByType image/x-icon "access plus 1 year"
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType font/woff "access plus 1 year"
+    ExpiresByType application/font-woff2 "access plus 1 year"
+    ExpiresByType application/font-woff "access plus 1 year"
+    ExpiresByType font/ttf "access plus 1 year"
+    ExpiresByType font/otf "access plus 1 year"
+</IfModule>
+
+# URL Rewriting for Clean SEO Friendly URLs & HTTPS Enforcement
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # 301 Redirect www to non-www
+    RewriteCond %{HTTP_HOST} ^www\.reviewflowai\.in$ [NC]
+    RewriteRule ^(.*)$ https://reviewflowai.in/$1 [R=301,L]
+
+    # Enforce HTTPS redirect in production (skips localhost/127.0.0.1)
+    RewriteCond %{HTTPS} off
+    RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:[0-9]+)?$ [NC]
+    RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # Clean legacy /pricing/index.php route requests
+    RewriteCond %{REQUEST_URI} ^/pricing/index\.php$ [NC]
+    RewriteCond %{QUERY_STRING} ^route=([^&]+)(.*)$
+    RewriteRule ^ /index.php?route=%1%2 [R=301,L]
+
+    # Standard Front Controller Rewrite
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ index.php [L,QSA]
+</IfModule>
+

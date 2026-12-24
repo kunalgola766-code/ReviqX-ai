@@ -1,0 +1,56 @@
+User-agent: *
+Allow: /
+Allow: /vs-normal-qr/
+Allow: /pricing/
+Allow: /agency-plan/
+Allow: /business-analyzer/
+Allow: /growing-businesses/
+Allow: /features/
+Allow: /how-it-works/
+Allow: /about/
+Allow: /contact/
+Allow: /faq/
+Allow: /demo/
+Allow: /privacy-policy/
+Allow: /terms-of-service/
+Allow: /cookie-policy/
+Allow: /sitemap/
+Allow: /sitemap.xml
+Allow: /register/
+Allow: /login/
+Allow: /forgot-password/
+
+# Disallow internal consoles, API handlers, and review tokens
+Disallow: /admin/
+Disallow: /business/
+Disallow: /agency/
+Disallow: /auth/
+Disallow: /logout/
+Disallow: /review/
+Disallow: /api/
+Disallow: /*?route=admin/
+Disallow: /*?route=business/
+Disallow: /*?route=agency/
+Disallow: /*?route=api/
+Disallow: /*?r=*
+
+# AI Crawlers explicit allowance for fast indexing
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Bytespider
+Allow: /
+
+Sitemap: https://reviewflowai.in/sitemap.xml

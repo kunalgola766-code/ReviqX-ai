@@ -1,0 +1,53 @@
+REVIEW FLOW AI — COMMERCIAL SAAS SOFTWARE LICENSE
+Copyright (c) 2026 WebPressHub / Review Flow AI. All Rights Reserved.
+
+Product: Review Flow AI — AI Google Business Review SaaS Platform
+Script ID: review-flow-ai-2025
+Slug: review-flow-ai
+
+========================================================================
+GRANT OF LICENSE & USAGE RIGHTS SUMMARY
+========================================================================
+
+Subject to a valid license key and full compliance with the terms in
+the `licenses/` directory, WebPressHub grants the Licensee a
+non-exclusive, non-transferable license to use Review Flow AI under
+the following conditions:
+
+1. USE AND MODIFICATION PERMITTED
+   You may install, configure, use, and edit/modify the source code to
+   customize features, branding, UI/UX, and workflows for your own
+   licensed deployment.
+
+2. SAAS PLATFORM OPERATION PERMITTED
+   You may deploy and operate the original or edited script as your own
+   live Software-as-a-Service (SaaS) platform for your business clients
+   and end users.
+
+3. SELLING SERVICES PERMITTED
+   You may charge customers for subscriptions, accounts, QR/NFC standees,
+   review funnel setup, and agency/marketing services powered by the
+   running platform.
+
+4. CODE SALE, RESALE & REDISTRIBUTION STRICTLY PROHIBITED
+   You may NOT sell, resell, sublicense, rent, lease, publish, share,
+   or otherwise redistribute the original source code or any edited,
+   customized, or derivative version of the source code itself, in whole
+   or in part, under any circumstances.
+
+========================================================================
+ORGANIZED LICENSE DOCUMENTATION
+========================================================================
+
+- licenses/README.md
+    Overview and directory index for all licensing categories.
+
+- licenses/proprietary/COMMERCIAL_SAAS_LICENSE.md
+    Complete commercial EULA, SaaS operation grant, and IP terms.
+
+- licenses/proprietary/REDISTRIBUTION_AND_RESALE_POLICY.md
+    Detailed usage, editing, SaaS service, and anti-resale rules.
+
+- licenses/third-party/THIRD_PARTY_NOTICES.md
+    Attributions for third-party libraries, icons, and fonts used by
+    the platform.
