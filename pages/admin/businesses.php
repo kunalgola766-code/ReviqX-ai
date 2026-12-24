@@ -1,10 +1,11 @@
 <?php
+require_once __DIR__ . '/../../modules/auth/auth.php';
+SuperAdminAccess::requirePage();
+
 /**
  * businesses.php
  * Administrative connected businesses directory.
  */
-
-require_once __DIR__ . '/../../modules/auth/auth.php';
 
 if (!isset($_SESSION['user']) || $_SESSION['user']['role'] !== 'admin') {
     redirect('/?route=login');
@@ -483,7 +484,8 @@ function getPageUrl($pageNum) {
 </head>
 <body>
     <div class="layout-container">
-        <?php include __DIR__ . '/sidebar.php'; ?>
+        <?php
+include __DIR__ . '/sidebar.php'; ?>
 
         <main class="main-content">
 
@@ -500,7 +502,8 @@ function getPageUrl($pageNum) {
                 </div>
                 <div style="display: flex; align-items: center; gap: 0.5rem; background: var(--white); border: 1px solid var(--green-200); border-radius: var(--radius-full); padding: 0.4rem 0.9rem; font-size: 0.75rem; font-weight: 600; color: var(--green-700); box-shadow: var(--shadow-sm);">
                     <span style="width:7px;height:7px;border-radius:50%;background:var(--green-500);display:inline-block;box-shadow:0 0 0 2px rgba(52,168,83,0.2);"></span>
-                    <?php echo count($businesses); ?> Locations
+                    <?php
+echo count($businesses); ?> Locations
                 </div>
             </div>
 
@@ -508,27 +511,36 @@ function getPageUrl($pageNum) {
             <div class="search-bar animate-fade d1">
                 <form method="GET" action="index.php" style="display: flex; flex-wrap: wrap; gap: 0.75rem; width: 100%; align-items: center;">
                     <input type="hidden" name="route" value="admin/businesses">
-                    <input type="text" name="search" class="form-control" placeholder="Search by business name, owner name, or email..." value="<?php echo htmlspecialchars($search); ?>" style="flex: 1; min-width: 250px;">
+                    <input type="text" name="search" class="form-control" placeholder="Search by business name, owner name, or email..." value="<?php
+echo htmlspecialchars($search); ?>" style="flex: 1; min-width: 250px;">
                     
                     <div style="display: flex; gap: 0.5rem; align-items: center;">
                         <select name="sort_by" class="form-control" style="font-size: 0.85rem; height: 38px;">
                             <option value="">-- Sort by Metric --</option>
-                            <option value="clicks" <?php echo ($sort_by === 'clicks') ? 'selected' : ''; ?>>Clicks</option>
-                            <option value="redirects" <?php echo ($sort_by === 'redirects') ? 'selected' : ''; ?>>Redirects</option>
-                            <option value="conversion" <?php echo ($sort_by === 'conversion') ? 'selected' : ''; ?>>Conversion Rate</option>
-                            <option value="reviews" <?php echo ($sort_by === 'reviews') ? 'selected' : ''; ?>>Reviews</option>
+                            <option value="clicks" <?php
+echo ($sort_by === 'clicks') ? 'selected' : ''; ?>>Clicks</option>
+                            <option value="redirects" <?php
+echo ($sort_by === 'redirects') ? 'selected' : ''; ?>>Redirects</option>
+                            <option value="conversion" <?php
+echo ($sort_by === 'conversion') ? 'selected' : ''; ?>>Conversion Rate</option>
+                            <option value="reviews" <?php
+echo ($sort_by === 'reviews') ? 'selected' : ''; ?>>Reviews</option>
                         </select>
                         
                         <select name="sort_order" class="form-control" style="font-size: 0.85rem; height: 38px;">
-                            <option value="desc" <?php echo ($sort_order === 'desc') ? 'selected' : ''; ?>>Highest to lowest</option>
-                            <option value="asc" <?php echo ($sort_order === 'asc') ? 'selected' : ''; ?>>Lowest to highest</option>
+                            <option value="desc" <?php
+echo ($sort_order === 'desc') ? 'selected' : ''; ?>>Highest to lowest</option>
+                            <option value="asc" <?php
+echo ($sort_order === 'asc') ? 'selected' : ''; ?>>Lowest to highest</option>
                         </select>
                     </div>
 
                     <button type="submit" class="btn btn-primary btn-sm" style="height: 38px;">Apply Filters</button>
-                    <?php if (!empty($search) || !empty($sort_by)): ?>
+                    <?php
+if (!empty($search) || !empty($sort_by)): ?>
                         <a href="index.php?route=admin/businesses" class="btn btn-outline btn-sm" style="height: 38px; display: inline-flex; align-items: center;">Reset</a>
-                    <?php endif; ?>
+                    <?php
+endif; ?>
                 </form>
             </div>
 
@@ -550,7 +562,8 @@ function getPageUrl($pageNum) {
                             </tr>
                         </thead>
                         <tbody>
-                            <?php if (empty($paginatedBusinesses)): ?>
+                            <?php
+if (empty($paginatedBusinesses)): ?>
                                 <tr>
                                     <td colspan="9">
                                         <div class="empty-state">
@@ -559,8 +572,10 @@ function getPageUrl($pageNum) {
                                         </div>
                                     </td>
                                 </tr>
-                            <?php else: ?>
-                                <?php foreach ($paginatedBusinesses as $bus): 
+                            <?php
+else: ?>
+                                <?php
+foreach ($paginatedBusinesses as $bus): 
                                     $analyzerScore = null;
                                     if (!empty($bus['analyzer_data'])) {
                                         $analyzerData = json_decode($bus['analyzer_data'], true);
@@ -573,16 +588,20 @@ function getPageUrl($pageNum) {
                                 ?>
                                     <tr>
                                         <td>
-                                            <div class="biz-name"><?php echo htmlspecialchars($bus['business_name']); ?></div>
-                                            <div class="place-id-mono"><?php echo htmlspecialchars(substr($bus['place_id'], 0, 24)); ?>…</div>
+                                            <div class="biz-name"><?php
+echo htmlspecialchars($bus['business_name']); ?></div>
+                                            <div class="place-id-mono"><?php
+echo htmlspecialchars(substr($bus['place_id'], 0, 24)); ?>…</div>
                                         </td>
                                         <td>
-                                            <div style="font-weight: 600; color: var(--gray-900);"><?php echo htmlspecialchars($bus['owner_name']); ?></div>
-                                            <div class="owner-email"><?php echo htmlspecialchars($bus['owner_email']); ?></div>
+                                            <div style="font-weight: 600; color: var(--gray-900);"><?php
+echo htmlspecialchars($bus['owner_name']); ?></div>
+                                            <div class="owner-email"><?php
+echo htmlspecialchars($bus['owner_email']); ?></div>
                                         </td>
                                         <td>
-                                            <?php 
-                                            // Get the owner plan details
+                                            <?php
+// Get the owner plan details
                                             $ownerUser = $db->getUserById($bus['owner_id']);
                                             $planName = $ownerUser['payment_plan'] ?? 'Free Trial';
                                             $planStatus = $ownerUser['plan_status'] ?? 'active';
@@ -600,48 +619,73 @@ function getPageUrl($pageNum) {
                                             $statusLabel = ($computedStatus === 'expired') ? 'Expired' : ucfirst($computedStatus);
                                             ?>
                                             <div style="display: flex; flex-direction: column; gap: 0.25rem;">
-                                                <span class="badge <?php echo $planBadgeClass; ?>" style="width: fit-content;"><?php echo htmlspecialchars($planName); ?></span>
-                                                <span class="badge <?php echo $statusBadgeClass; ?>" style="width: fit-content;"><?php echo $statusLabel; ?></span>
+                                                <span class="badge <?php
+echo $planBadgeClass; ?>" style="width: fit-content;"><?php
+echo htmlspecialchars($planName); ?></span>
+                                                <span class="badge <?php
+echo $statusBadgeClass; ?>" style="width: fit-content;"><?php
+echo $statusLabel; ?></span>
                                             </div>
                                         </td>
-                                        <td><span class="stat-clicks"><?php echo number_format($bus['clicks']); ?></span></td>
-                                        <td><span class="stat-redirects"><?php echo number_format($bus['redirects']); ?></span></td>
-                                        <td><span class="stat-conversion"><?php echo $bus['conversion_rate']; ?>%</span></td>
-                                        <td><span class="stat-reviews"><?php echo $bus['total_reviews']; ?></span></td>
+                                        <td><span class="stat-clicks"><?php
+echo number_format($bus['clicks']); ?></span></td>
+                                        <td><span class="stat-redirects"><?php
+echo number_format($bus['redirects']); ?></span></td>
+                                        <td><span class="stat-conversion"><?php
+echo $bus['conversion_rate']; ?>%</span></td>
+                                        <td><span class="stat-reviews"><?php
+echo $bus['total_reviews']; ?></span></td>
                                         <td>
                                             <div class="actions-cell">
-                                                <a href="index.php?route=admin/business-detail&place_id=<?php echo $bus['place_id']; ?>" class="btn-icon" style="background:var(--blue-50);border-color:var(--blue-100);color:var(--blue-500);" title="View Business Details">
+                                                <a href="index.php?route=admin/business-detail&place_id=<?php
+echo $bus['place_id']; ?>" class="btn-icon" style="background:var(--blue-50);border-color:var(--blue-100);color:var(--blue-500);" title="View Business Details">
                                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                                                 </a>
                                             </div>
                                         </td>
                                     </tr>
-                                <?php endforeach; ?>
-                            <?php endif; ?>
+                                <?php
+endforeach; ?>
+                            <?php
+endif; ?>
                         </tbody>
                     </table>
                 </div>
 
-                <?php if ($totalPages > 1): ?>
+                <?php
+if ($totalPages > 1): ?>
                     <div class="pagination-container">
                         <div class="pagination-info">
-                            Showing <?php echo $offset + 1; ?> to <?php echo min($offset + $limit, $totalItems); ?> of <?php echo $totalItems; ?> businesses
+                            Showing <?php
+echo $offset + 1; ?> to <?php
+echo min($offset + $limit, $totalItems); ?> of <?php
+echo $totalItems; ?> businesses
                         </div>
                         <div class="pagination-links">
-                            <a href="<?php echo ($page > 1) ? getPageUrl($page - 1) : '#'; ?>" class="pagination-link <?php echo ($page <= 1) ? 'disabled' : ''; ?>">
+                            <a href="<?php
+echo ($page > 1) ? getPageUrl($page - 1) : '#'; ?>" class="pagination-link <?php
+echo ($page <= 1) ? 'disabled' : ''; ?>">
                                 &laquo; Prev
                             </a>
-                            <?php for ($i = 1; $i <= $totalPages; $i++): ?>
-                                <a href="<?php echo getPageUrl($i); ?>" class="pagination-link <?php echo ($page == $i) ? 'active' : ''; ?>">
-                                    <?php echo $i; ?>
+                            <?php
+for ($i = 1; $i <= $totalPages; $i++): ?>
+                                <a href="<?php
+echo getPageUrl($i); ?>" class="pagination-link <?php
+echo ($page == $i) ? 'active' : ''; ?>">
+                                    <?php
+echo $i; ?>
                                 </a>
-                            <?php endfor; ?>
-                            <a href="<?php echo ($page < $totalPages) ? getPageUrl($page + 1) : '#'; ?>" class="pagination-link <?php echo ($page >= $totalPages) ? 'disabled' : ''; ?>">
+                            <?php
+endfor; ?>
+                            <a href="<?php
+echo ($page < $totalPages) ? getPageUrl($page + 1) : '#'; ?>" class="pagination-link <?php
+echo ($page >= $totalPages) ? 'disabled' : ''; ?>">
                                 Next &raquo;
                             </a>
                         </div>
                     </div>
-                <?php endif; ?>
+                <?php
+endif; ?>
             </div>
         </main>
     </div>

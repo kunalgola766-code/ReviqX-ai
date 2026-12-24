@@ -1,11 +1,13 @@
 <?php
+require_once __DIR__ . '/../../modules/auth/auth.php';
+SuperAdminAccess::requirePage();
+
 /**
  * manual_upi.php
  * Admin Panel Module: Manual UPI Payments Verification Queue.
  * All Manual UPI payment requests ("I Paid") must be manually approved or rejected here.
  */
 
-require_once __DIR__ . '/../../modules/auth/auth.php';
 require_once __DIR__ . '/../../modules/manual_upi/ManualUpiController.php';
 
 if (!isset($_SESSION['user']) || $_SESSION['user']['role'] !== 'admin') {
@@ -216,7 +218,8 @@ foreach ($allRequests as $r) {
 </head>
 <body>
     <div class="layout-container">
-        <?php include __DIR__ . '/sidebar.php'; ?>
+        <?php
+include __DIR__ . '/sidebar.php'; ?>
 
         <main class="main-content">
             <div class="page-header-banner">
@@ -237,33 +240,44 @@ foreach ($allRequests as $r) {
                 </a>
             </div>
 
-            <?php if (!empty($success)): ?>
-                <div class="alert alert-success"><?php echo htmlspecialchars($success); ?></div>
-            <?php endif; ?>
-            <?php if (!empty($error)): ?>
-                <div class="alert alert-error"><?php echo htmlspecialchars($error); ?></div>
-            <?php endif; ?>
+            <?php
+if (!empty($success)): ?>
+                <div class="alert alert-success"><?php
+echo htmlspecialchars($success); ?></div>
+            <?php
+endif; ?>
+            <?php
+if (!empty($error)): ?>
+                <div class="alert alert-error"><?php
+echo htmlspecialchars($error); ?></div>
+            <?php
+endif; ?>
 
             <div class="stats-row">
                 <div class="stat-card" style="border-left: 4px solid var(--amber-600);">
                     <div class="stat-label">Pending Verification</div>
-                    <div class="stat-val" style="color: var(--amber-700);"><?php echo $pendingCount; ?></div>
+                    <div class="stat-val" style="color: var(--amber-700);"><?php
+echo $pendingCount; ?></div>
                     <div class="stat-sub">Awaiting manual admin review</div>
                 </div>
                 <div class="stat-card" style="border-left: 4px solid var(--green-500);">
                     <div class="stat-label">Approved Payments</div>
-                    <div class="stat-val" style="color: var(--green-700);"><?php echo $approvedCount; ?></div>
+                    <div class="stat-val" style="color: var(--green-700);"><?php
+echo $approvedCount; ?></div>
                     <div class="stat-sub">Verified &amp; activated manually</div>
                 </div>
                 <div class="stat-card" style="border-left: 4px solid var(--rx-steel-blue);">
                     <div class="stat-label">Verified UPI Volume</div>
-                    <div class="stat-val">₹<?php echo number_format($approvedAmount, 2); ?></div>
+                    <div class="stat-val">₹<?php
+echo number_format($approvedAmount, 2); ?></div>
                     <div class="stat-sub">Total manual UPI revenue</div>
                 </div>
                 <div class="stat-card" style="border-left: 4px solid var(--red-600);">
                     <div class="stat-label">Rejected Requests</div>
-                    <div class="stat-val" style="color: var(--red-600);"><?php echo $rejectedCount; ?></div>
-                    <div class="stat-sub">Out of <?php echo $totalCount; ?> total requests</div>
+                    <div class="stat-val" style="color: var(--red-600);"><?php
+echo $rejectedCount; ?></div>
+                    <div class="stat-sub">Out of <?php
+echo $totalCount; ?> total requests</div>
                 </div>
             </div>
 
@@ -277,22 +291,40 @@ foreach ($allRequests as $r) {
 
                 <div class="filter-bar">
                     <div class="filter-pills">
-                        <a href="index.php?route=admin/manual-upi<?php echo $search ? '&search=' . urlencode($search) : ''; ?>" class="filter-pill <?php echo ($statusFilter === '') ? 'active' : ''; ?>">All (<?php echo $totalCount; ?>)</a>
-                        <a href="index.php?route=admin/manual-upi&status=pending<?php echo $search ? '&search=' . urlencode($search) : ''; ?>" class="filter-pill pending <?php echo ($statusFilter === 'pending') ? 'active' : ''; ?>">Pending (<?php echo $pendingCount; ?>)</a>
-                        <a href="index.php?route=admin/manual-upi&status=approved<?php echo $search ? '&search=' . urlencode($search) : ''; ?>" class="filter-pill <?php echo ($statusFilter === 'approved') ? 'active' : ''; ?>">Approved (<?php echo $approvedCount; ?>)</a>
-                        <a href="index.php?route=admin/manual-upi&status=rejected<?php echo $search ? '&search=' . urlencode($search) : ''; ?>" class="filter-pill <?php echo ($statusFilter === 'rejected') ? 'active' : ''; ?>">Rejected (<?php echo $rejectedCount; ?>)</a>
+                        <a href="index.php?route=admin/manual-upi<?php
+echo $search ? '&search=' . urlencode($search) : ''; ?>" class="filter-pill <?php
+echo ($statusFilter === '') ? 'active' : ''; ?>">All (<?php
+echo $totalCount; ?>)</a>
+                        <a href="index.php?route=admin/manual-upi&status=pending<?php
+echo $search ? '&search=' . urlencode($search) : ''; ?>" class="filter-pill pending <?php
+echo ($statusFilter === 'pending') ? 'active' : ''; ?>">Pending (<?php
+echo $pendingCount; ?>)</a>
+                        <a href="index.php?route=admin/manual-upi&status=approved<?php
+echo $search ? '&search=' . urlencode($search) : ''; ?>" class="filter-pill <?php
+echo ($statusFilter === 'approved') ? 'active' : ''; ?>">Approved (<?php
+echo $approvedCount; ?>)</a>
+                        <a href="index.php?route=admin/manual-upi&status=rejected<?php
+echo $search ? '&search=' . urlencode($search) : ''; ?>" class="filter-pill <?php
+echo ($statusFilter === 'rejected') ? 'active' : ''; ?>">Rejected (<?php
+echo $rejectedCount; ?>)</a>
                     </div>
 
                     <form method="GET" action="index.php" style="display:flex; gap:0.5rem; align-items:center;">
                         <input type="hidden" name="route" value="admin/manual-upi">
-                        <?php if ($statusFilter !== ''): ?>
-                            <input type="hidden" name="status" value="<?php echo htmlspecialchars($statusFilter); ?>">
-                        <?php endif; ?>
-                        <input type="text" name="search" value="<?php echo htmlspecialchars($search); ?>" placeholder="Search Order ID, UTR, Name, Email..." style="padding:0.42rem 0.75rem; border:1px solid var(--gray-300); border-radius:8px; font-size:0.8rem; width:240px;">
+                        <?php
+if ($statusFilter !== ''): ?>
+                            <input type="hidden" name="status" value="<?php
+echo htmlspecialchars($statusFilter); ?>">
+                        <?php
+endif; ?>
+                        <input type="text" name="search" value="<?php
+echo htmlspecialchars($search); ?>" placeholder="Search Order ID, UTR, Name, Email..." style="padding:0.42rem 0.75rem; border:1px solid var(--gray-300); border-radius:8px; font-size:0.8rem; width:240px;">
                         <button type="submit" class="btn-xs btn-approve">Search</button>
-                        <?php if ($search !== '' || $statusFilter !== ''): ?>
+                        <?php
+if ($search !== '' || $statusFilter !== ''): ?>
                             <a href="index.php?route=admin/manual-upi" class="btn-xs" style="background:var(--rx-white); border:1px solid var(--gray-300); color:var(--gray-700);">Reset</a>
-                        <?php endif; ?>
+                        <?php
+endif; ?>
                     </form>
                 </div>
 
@@ -309,14 +341,17 @@ foreach ($allRequests as $r) {
                             </tr>
                         </thead>
                         <tbody>
-                            <?php if (empty($filteredRequests)): ?>
+                            <?php
+if (empty($filteredRequests)): ?>
                                 <tr>
                                     <td colspan="6" style="text-align:center; padding:2.5rem; color:var(--gray-400);">
                                         No Manual UPI payment verification requests found.
                                     </td>
                                 </tr>
-                            <?php else: ?>
-                                <?php foreach ($filteredRequests as $req):
+                            <?php
+else: ?>
+                                <?php
+foreach ($filteredRequests as $req):
                                     $st = $req['status'] ?? 'pending';
                                     $reqId = (int)$req['id'];
                                     $uName = $req['resolved_name'] ?? ('User #' . $req['user_id']);
@@ -325,74 +360,118 @@ foreach ($allRequests as $r) {
                                 ?>
                                 <tr>
                                     <td>
-                                        <code style="font-size:0.78rem; font-weight:700; background:var(--gray-100); padding:2px 6px; border-radius:5px;"><?php echo htmlspecialchars($req['order_id']); ?></code>
-                                        <div style="font-size:0.74rem; color:var(--gray-500); margin-top:4px;"><?php echo date('d M Y, H:i', strtotime($req['created_at'])); ?></div>
+                                        <code style="font-size:0.78rem; font-weight:700; background:var(--gray-100); padding:2px 6px; border-radius:5px;"><?php
+echo htmlspecialchars($req['order_id']); ?></code>
+                                        <div style="font-size:0.74rem; color:var(--gray-500); margin-top:4px;"><?php
+echo date('d M Y, H:i', strtotime($req['created_at'])); ?></div>
                                     </td>
                                     <td>
                                         <div style="font-weight:700; color:var(--gray-900);">
-                                            <?php if (!empty($req['active_user_id'])): ?>
-                                                <a href="index.php?route=admin/user-detail&id=<?php echo (int)$req['active_user_id']; ?>" style="color:var(--gray-900); text-decoration:none;"><?php echo htmlspecialchars($uName); ?></a>
-                                            <?php else: ?>
-                                                <?php echo htmlspecialchars($uName); ?>
-                                            <?php endif; ?>
+                                            <?php
+if (!empty($req['active_user_id'])): ?>
+                                                <a href="index.php?route=admin/user-detail&id=<?php
+echo (int)$req['active_user_id']; ?>" style="color:var(--gray-900); text-decoration:none;"><?php
+echo htmlspecialchars($uName); ?></a>
+                                            <?php
+else: ?>
+                                                <?php
+echo htmlspecialchars($uName); ?>
+                                            <?php
+endif; ?>
                                         </div>
-                                        <?php if ($uEmail !== ''): ?>
-                                            <div style="font-size:0.74rem; color:var(--gray-500);"><?php echo htmlspecialchars($uEmail); ?></div>
-                                        <?php endif; ?>
-                                        <?php if ($uPhone !== ''): ?>
-                                            <div style="font-size:0.72rem; color:var(--gray-400);"><?php echo htmlspecialchars($uPhone); ?></div>
-                                        <?php endif; ?>
+                                        <?php
+if ($uEmail !== ''): ?>
+                                            <div style="font-size:0.74rem; color:var(--gray-500);"><?php
+echo htmlspecialchars($uEmail); ?></div>
+                                        <?php
+endif; ?>
+                                        <?php
+if ($uPhone !== ''): ?>
+                                            <div style="font-size:0.72rem; color:var(--gray-400);"><?php
+echo htmlspecialchars($uPhone); ?></div>
+                                        <?php
+endif; ?>
                                     </td>
                                     <td>
-                                        <div style="font-weight:700; color:var(--gray-900);"><?php echo htmlspecialchars($req['plan']); ?></div>
-                                        <div style="font-weight:800; color:var(--green-700); font-size:0.9rem;">₹<?php echo number_format((float)$req['amount'], 2); ?></div>
-                                        <?php if (!empty($req['coupon_code'])): ?>
-                                            <div style="font-size:0.7rem; color:var(--green-600);">Coupon: <?php echo htmlspecialchars($req['coupon_code']); ?> (-₹<?php echo number_format((float)$req['discount_amount'], 2); ?>)</div>
-                                        <?php endif; ?>
+                                        <div style="font-weight:700; color:var(--gray-900);"><?php
+echo htmlspecialchars($req['plan']); ?></div>
+                                        <div style="font-weight:800; color:var(--green-700); font-size:0.9rem;">₹<?php
+echo number_format((float)$req['amount'], 2); ?></div>
+                                        <?php
+if (!empty($req['coupon_code'])): ?>
+                                            <div style="font-size:0.7rem; color:var(--green-600);">Coupon: <?php
+echo htmlspecialchars($req['coupon_code']); ?> (-₹<?php
+echo number_format((float)$req['discount_amount'], 2); ?>)</div>
+                                        <?php
+endif; ?>
                                     </td>
                                     <td>
-                                        <div style="font-size:0.74rem; color:var(--gray-500);">To: <code><?php echo htmlspecialchars($req['upi_id_used'] ?: '—'); ?></code></div>
+                                        <div style="font-size:0.74rem; color:var(--gray-500);">To: <code><?php
+echo htmlspecialchars($req['upi_id_used'] ?: '—'); ?></code></div>
                                         <div style="margin-top:4px;">
-                                            <?php if (!empty($req['utr_reference'])): ?>
-                                                <code style="background:var(--green-50); color:var(--green-800); border:1px solid var(--green-200); padding:2px 7px; border-radius:5px; font-weight:700; font-size:0.78rem;"><?php echo htmlspecialchars($req['utr_reference']); ?></code>
-                                            <?php else: ?>
+                                            <?php
+if (!empty($req['utr_reference'])): ?>
+                                                <code style="background:var(--green-50); color:var(--green-800); border:1px solid var(--green-200); padding:2px 7px; border-radius:5px; font-weight:700; font-size:0.78rem;"><?php
+echo htmlspecialchars($req['utr_reference']); ?></code>
+                                            <?php
+else: ?>
                                                 <span style="font-size:0.75rem; color:var(--gray-400); font-style:italic;">No UTR entered</span>
-                                            <?php endif; ?>
+                                            <?php
+endif; ?>
                                         </div>
                                     </td>
                                     <td>
-                                        <?php if ($st === 'pending'): ?>
+                                        <?php
+if ($st === 'pending'): ?>
                                             <span class="badge badge-pending">● Pending Verification</span>
-                                        <?php elseif ($st === 'approved'): ?>
+                                        <?php
+elseif ($st === 'approved'): ?>
                                             <span class="badge badge-approved">● Approved</span>
-                                        <?php else: ?>
+                                        <?php
+else: ?>
                                             <span class="badge badge-rejected">● Rejected</span>
-                                        <?php endif; ?>
+                                        <?php
+endif; ?>
                                     </td>
                                     <td>
-                                        <?php if ($st === 'pending'): ?>
+                                        <?php
+if ($st === 'pending'): ?>
                                             <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
                                                 <button type="button" class="btn-xs btn-approve"
-                                                    onclick="openApproveModal(<?php echo $reqId; ?>, '<?php echo htmlspecialchars(addslashes($req['order_id'])); ?>', '<?php echo htmlspecialchars(addslashes($req['utr_reference'] ?? '')); ?>', '₹<?php echo number_format((float)$req['amount'], 2); ?>')">
+                                                    onclick="openApproveModal(<?php
+echo $reqId; ?>, '<?php
+echo htmlspecialchars(addslashes($req['order_id'])); ?>', '<?php
+echo htmlspecialchars(addslashes($req['utr_reference'] ?? '')); ?>', '₹<?php
+echo number_format((float)$req['amount'], 2); ?>')">
                                                     Approve
                                                 </button>
                                                 <button type="button" class="btn-xs btn-reject"
-                                                    onclick="openRejectModal(<?php echo $reqId; ?>, '<?php echo htmlspecialchars(addslashes($req['order_id'])); ?>')">
+                                                    onclick="openRejectModal(<?php
+echo $reqId; ?>, '<?php
+echo htmlspecialchars(addslashes($req['order_id'])); ?>')">
                                                     Reject
                                                 </button>
                                             </div>
-                                        <?php else: ?>
+                                        <?php
+else: ?>
                                             <div style="font-size:0.76rem; color:var(--gray-600); max-width:220px;">
-                                                <?php echo htmlspecialchars($req['admin_note'] ?? '—'); ?>
+                                                <?php
+echo htmlspecialchars($req['admin_note'] ?? '—'); ?>
                                             </div>
-                                            <?php if (!empty($req['reviewed_at'])): ?>
-                                                <div style="font-size:0.7rem; color:var(--gray-400); margin-top:2px;">Reviewed: <?php echo date('d M Y, H:i', strtotime($req['reviewed_at'])); ?></div>
-                                            <?php endif; ?>
-                                        <?php endif; ?>
+                                            <?php
+if (!empty($req['reviewed_at'])): ?>
+                                                <div style="font-size:0.7rem; color:var(--gray-400); margin-top:2px;">Reviewed: <?php
+echo date('d M Y, H:i', strtotime($req['reviewed_at'])); ?></div>
+                                            <?php
+endif; ?>
+                                        <?php
+endif; ?>
                                     </td>
                                 </tr>
-                                <?php endforeach; ?>
-                            <?php endif; ?>
+                                <?php
+endforeach; ?>
+                            <?php
+endif; ?>
                         </tbody>
                     </table>
                 </div>
@@ -406,7 +485,8 @@ foreach ($allRequests as $r) {
             <div class="modal-title">Approve Manual UPI Payment</div>
             <div class="modal-sub">Verify you have received <strong id="approveAmountText"></strong> for order <code id="approveOrderText"></code> before activating the subscription.</div>
             <form method="POST">
-                <?php echo Csrf::renderToken(); ?>
+                <?php
+echo Csrf::renderToken(); ?>
                 <input type="hidden" name="action" value="approve_manual_upi">
                 <input type="hidden" name="request_id" id="approveRequestId" value="">
 
@@ -430,7 +510,8 @@ foreach ($allRequests as $r) {
             <div class="modal-title" style="color:var(--red-700);">Reject Manual UPI Payment</div>
             <div class="modal-sub">Reject payment request for order <code id="rejectOrderText"></code>. No plan will be activated.</div>
             <form method="POST">
-                <?php echo Csrf::renderToken(); ?>
+                <?php
+echo Csrf::renderToken(); ?>
                 <input type="hidden" name="action" value="reject_manual_upi">
                 <input type="hidden" name="request_id" id="rejectRequestId" value="">
 

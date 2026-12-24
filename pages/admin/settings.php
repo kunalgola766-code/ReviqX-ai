@@ -1,10 +1,11 @@
 <?php
+require_once __DIR__ . '/../../modules/auth/auth.php';
+SuperAdminAccess::requirePage();
+
 /**
  * settings.php
  * Administrative general platform settings panel.
  */
-
-require_once __DIR__ . '/../../modules/auth/auth.php';
 
 if (!isset($_SESSION['user']) || $_SESSION['user']['role'] !== 'admin') {
     redirect('/?route=login');
@@ -107,7 +108,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $dbSettings['mysql'] = array_replace($dbSettings['mysql'] ?? [], [
                             'host' => $dbHost, 'dbname' => $dbName, 'username' => $dbUsername, 'password' => $dbPassword,
                         ]);
-                        $dbContents = "<?php\nreturn " . var_export($dbSettings, true) . ";\n";
+                        $dbContents = "<?php
+\nreturn " . var_export($dbSettings, true) . ";\n";
                         $dbTmp = $dbPath . '.' . bin2hex(random_bytes(12)) . '.php';
                         try {
                             if (@file_put_contents($dbTmp, $dbContents, LOCK_EX) !== strlen($dbContents)
@@ -155,7 +157,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $mergedSettings = array_replace_recursive($existingSettings, $localSettings);
 
     try {
-        $phpCode = "<?php\n/**\n * Auto-generated local configuration overrides.\n */\nreturn " . var_export($mergedSettings, true) . ";\n";
+        $phpCode = "<?php
+\n/**\n * Auto-generated local configuration overrides.\n */\nreturn " . var_export($mergedSettings, true) . ";\n";
         if (file_put_contents($localPath, $phpCode) !== false) {
             $success = 'Platform configurations updated successfully!';
             // Refresh local reference
@@ -221,7 +224,6 @@ $displayFbApiKey = !empty($fbApiKey) ? SecurityHelper::maskApiKey($fbApiKey) : '
 $fbAuthDomain = $db->getAppSetting('firebase_auth_domain', '');
 $fbProjectId = $db->getAppSetting('firebase_project_id', '');
 $fbAppId = $db->getAppSetting('firebase_app_id', '');
-
 
 // Meta Pixel & Conversions API Settings
 $metaPixelEnabled = $db->getAppSetting('meta_pixel_enabled', '0');
@@ -491,7 +493,8 @@ $activeTab = isset($_POST['active_tab']) ? trim($_POST['active_tab']) : (isset($
 </head>
 <body>
     <div class="layout-container">
-        <?php include __DIR__ . '/sidebar.php'; ?>
+        <?php
+include __DIR__ . '/sidebar.php'; ?>
 
         <main class="main-content">
 
@@ -507,29 +510,35 @@ $activeTab = isset($_POST['active_tab']) ? trim($_POST['active_tab']) : (isset($
             </div>
 
             <!-- ═══════ ALERTS ═══════ -->
-            <?php if (!empty($success)): ?>
+            <?php
+if (!empty($success)): ?>
                 <div class="alert alert-success animate-fade">
                     <div class="alert-icon">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
                     </div>
                     <div class="alert-content">
                         <p class="alert-title">Success</p>
-                        <p><?php echo htmlspecialchars($success); ?></p>
+                        <p><?php
+echo htmlspecialchars($success); ?></p>
                     </div>
                 </div>
-            <?php endif; ?>
+            <?php
+endif; ?>
 
-            <?php if (!empty($error)): ?>
+            <?php
+if (!empty($error)): ?>
                 <div class="alert alert-error animate-fade">
                     <div class="alert-icon">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                     </div>
                     <div class="alert-content">
                         <p class="alert-title">Error</p>
-                        <p><?php echo htmlspecialchars($error); ?></p>
+                        <p><?php
+echo htmlspecialchars($error); ?></p>
                     </div>
                 </div>
-            <?php endif; ?>
+            <?php
+endif; ?>
 
             <!-- ═══════ MAIN CARD ═══════ -->
             <div class="card animate-fade">
@@ -537,8 +546,10 @@ $activeTab = isset($_POST['active_tab']) ? trim($_POST['active_tab']) : (isset($
                 <p class="card-subtitle">Configure storage options and base URLs for the platform.</p>
 
                 <form method="POST" action="index.php?route=admin/settings" enctype="multipart/form-data">
-                    <?php echo Csrf::inputField(); ?>
-                    <input type="hidden" name="active_tab" id="active_tab" value="<?php echo htmlspecialchars($activeTab); ?>">
+                    <?php
+echo Csrf::inputField(); ?>
+                    <input type="hidden" name="active_tab" id="active_tab" value="<?php
+echo htmlspecialchars($activeTab); ?>">
                     <div class="tabs-container" style="display: flex; gap: 0.5rem; margin-bottom: 2rem; border-bottom: 2px solid var(--gray-200); padding-bottom: 0.5rem; flex-wrap: wrap;">
                         <button type="button" class="tab-btn active" data-tab="general" style="background: none; border: none; font-size: 0.9rem; font-weight: 700; color: var(--green-600); cursor: pointer; padding: 0.5rem 1.25rem; border-bottom: 3px solid var(--green-500); margin-bottom: -0.7rem; transition: all 0.2s; font-family: inherit;">General Settings</button>
                         <button type="button" class="tab-btn" data-tab="payments" style="background: none; border: none; font-size: 0.9rem; font-weight: 600; color: var(--gray-500); cursor: pointer; padding: 0.5rem 1.25rem; border-bottom: 3px solid transparent; margin-bottom: -0.7rem; transition: all 0.2s; font-family: inherit;">Payment Settings</button>
@@ -557,8 +568,10 @@ $activeTab = isset($_POST['active_tab']) ? trim($_POST['active_tab']) : (isset($
                     <div class="form-group">
                         <label class="form-label" for="db_provider">Active Database Adaptor</label>
                         <select class="form-control" id="db_provider" name="db_provider">
-                            <option value="mysql" <?php echo (($config['db_provider'] ?? '') === 'mysql') ? 'selected' : ''; ?>>MySQL (Local PDO Adapter)</option>
-                            <option value="firebase" <?php echo (($config['db_provider'] ?? '') === 'firebase') ? 'selected' : ''; ?>>Firebase Cloud Firestore (REST API)</option>
+                            <option value="mysql" <?php
+echo (($config['db_provider'] ?? '') === 'mysql') ? 'selected' : ''; ?>>MySQL (Local PDO Adapter)</option>
+                            <option value="firebase" <?php
+echo (($config['db_provider'] ?? '') === 'firebase') ? 'selected' : ''; ?>>Firebase Cloud Firestore (REST API)</option>
                         </select>
                         <p class="form-hint">Change the active database engine. Tables and rules must be configured in the selected engine.</p>
                     </div>
@@ -571,12 +584,14 @@ $activeTab = isset($_POST['active_tab']) ? trim($_POST['active_tab']) : (isset($
 
                     <div class="form-group">
                         <label class="form-label" for="app_name">SaaS Product Name</label>
-                        <input class="form-control" type="text" id="app_name" name="app_name" value="<?php echo htmlspecialchars($config['app_name'] ?? 'Reviqx AI'); ?>" placeholder="Product Name" required>
+                        <input class="form-control" type="text" id="app_name" name="app_name" value="<?php
+echo htmlspecialchars($config['app_name'] ?? 'Reviqx AI'); ?>" placeholder="Product Name" required>
                     </div>
 
                     <div class="form-group">
                         <label class="form-label" for="app_url">App Base URL</label>
-                        <input class="form-control" type="url" id="app_url" name="app_url" value="<?php echo htmlspecialchars($config['app_url'] ?? ''); ?>" placeholder="https://example.com" required>
+                        <input class="form-control" type="url" id="app_url" name="app_url" value="<?php
+echo htmlspecialchars($config['app_url'] ?? ''); ?>" placeholder="https://example.com" required>
                         <p class="form-hint">Used to format links and QR code targets. Must not end with a trailing slash.</p>
                     </div>
 
@@ -587,19 +602,22 @@ $activeTab = isset($_POST['active_tab']) ? trim($_POST['active_tab']) : (isset($
                     </div>
 
                     <div class="form-group" style="flex-direction: row; align-items: center; gap: 0.5rem; margin-bottom: 1.25rem;">
-                        <input type="checkbox" id="whatsapp_support_enabled" name="whatsapp_support_enabled" value="1" <?php echo ($waEnabled === '1') ? 'checked' : ''; ?> style="width: 16px; height: 16px; cursor: pointer;">
+                        <input type="checkbox" id="whatsapp_support_enabled" name="whatsapp_support_enabled" value="1" <?php
+echo ($waEnabled === '1') ? 'checked' : ''; ?> style="width: 16px; height: 16px; cursor: pointer;">
                         <label class="form-label" for="whatsapp_support_enabled" style="margin-bottom: 0; cursor: pointer;">Enable Floating WhatsApp Support Button</label>
                     </div>
 
                     <div class="form-group">
                         <label class="form-label" for="whatsapp_support_number">WhatsApp Number (with country code, e.g. 919876543210)</label>
-                        <input class="form-control" type="text" id="whatsapp_support_number" name="whatsapp_support_number" value="<?php echo htmlspecialchars($waNumber); ?>" placeholder="e.g. 919876543210">
+                        <input class="form-control" type="text" id="whatsapp_support_number" name="whatsapp_support_number" value="<?php
+echo htmlspecialchars($waNumber); ?>" placeholder="e.g. 919876543210">
                         <p class="form-hint">Must include country code, no space or plus symbol.</p>
                     </div>
 
                     <div class="form-group">
                         <label class="form-label" for="whatsapp_support_message">Pre-filled Message</label>
-                        <input class="form-control" type="text" id="whatsapp_support_message" name="whatsapp_support_message" value="<?php echo htmlspecialchars($waMessage); ?>" placeholder="Hi! I need help.">
+                        <input class="form-control" type="text" id="whatsapp_support_message" name="whatsapp_support_message" value="<?php
+echo htmlspecialchars($waMessage); ?>" placeholder="Hi! I need help.">
                     </div>
 
                     <!-- Firebase Phone OTP Auth Integration -->
@@ -610,22 +628,26 @@ $activeTab = isset($_POST['active_tab']) ? trim($_POST['active_tab']) : (isset($
 
                     <div class="form-group">
                         <label class="form-label" for="firebase_api_key">Firebase API Key</label>
-                        <input class="form-control" type="text" id="firebase_api_key" name="firebase_api_key" value="<?php echo htmlspecialchars($displayFbApiKey); ?>" placeholder="AIzaSy... (Enter new key to change)">
+                        <input class="form-control" type="text" id="firebase_api_key" name="firebase_api_key" value="<?php
+echo htmlspecialchars($displayFbApiKey); ?>" placeholder="AIzaSy... (Enter new key to change)">
                     </div>
 
                     <div class="form-group">
                         <label class="form-label" for="firebase_auth_domain">Firebase Auth Domain</label>
-                        <input class="form-control" type="text" id="firebase_auth_domain" name="firebase_auth_domain" value="<?php echo htmlspecialchars($fbAuthDomain); ?>" placeholder="your-app.firebaseapp.com">
+                        <input class="form-control" type="text" id="firebase_auth_domain" name="firebase_auth_domain" value="<?php
+echo htmlspecialchars($fbAuthDomain); ?>" placeholder="your-app.firebaseapp.com">
                     </div>
 
                     <div class="form-group">
                         <label class="form-label" for="firebase_project_id">Firebase Project ID</label>
-                        <input class="form-control" type="text" id="firebase_project_id" name="firebase_project_id" value="<?php echo htmlspecialchars($fbProjectId); ?>" placeholder="your-app-id">
+                        <input class="form-control" type="text" id="firebase_project_id" name="firebase_project_id" value="<?php
+echo htmlspecialchars($fbProjectId); ?>" placeholder="your-app-id">
                     </div>
 
                     <div class="form-group">
                         <label class="form-label" for="firebase_app_id">Firebase App ID</label>
-                        <input class="form-control" type="text" id="firebase_app_id" name="firebase_app_id" value="<?php echo htmlspecialchars($fbAppId); ?>" placeholder="1:xxxx:web:xxxx">
+                        <input class="form-control" type="text" id="firebase_app_id" name="firebase_app_id" value="<?php
+echo htmlspecialchars($fbAppId); ?>" placeholder="1:xxxx:web:xxxx">
                         <p class="form-hint">Provides Firebase Phone Auth OTP verification code validation on user registrations. Leave blank to skip OTP verification.</p>
                     </div>
 
@@ -638,7 +660,8 @@ $activeTab = isset($_POST['active_tab']) ? trim($_POST['active_tab']) : (isset($
                         Pro Plan pricing
                     </div>
                     <p class="form-hint">Set the original and discounted prices in INR. Leave the original price blank to hide the discount. The discounted price is charged at checkout. Changes apply to new orders only.</p>
-                    <?php foreach (PaymentController::PRO_TERMS as $key => $term):
+                    <?php
+foreach (PaymentController::PRO_TERMS as $key => $term):
                         $option = PaymentController::getPlanDetails($db, $key);
                         $original = $db->getAppSetting($term['original_setting'], '');
                     ?>
@@ -654,7 +677,8 @@ $activeTab = isset($_POST['active_tab']) ? trim($_POST['active_tab']) : (isset($
                                 id="<?= $term['setting'] ?>" name="<?= $term['setting'] ?>"
                                 value="<?= htmlspecialchars((string)$option['price'], ENT_QUOTES, 'UTF-8') ?>" required>
                         </div>
-                    <?php endforeach; ?>
+                    <?php
+endforeach; ?>
 
                     </div> <!-- End of tab-payments -->
 
@@ -669,13 +693,18 @@ $activeTab = isset($_POST['active_tab']) ? trim($_POST['active_tab']) : (isset($
                         </p>
 
                         <!-- Status Overview Pill -->
-                        <div style="background: <?php echo ($metaPixelEnabled === '1' && !empty($metaPixelId)) ? 'var(--green-50)' : 'var(--gray-100)'; ?>; border: 1px solid <?php echo ($metaPixelEnabled === '1' && !empty($metaPixelId)) ? 'var(--green-200)' : 'var(--gray-300)'; ?>; border-radius: var(--radius-sm); padding: 0.85rem 1.15rem; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">
+                        <div style="background: <?php
+echo ($metaPixelEnabled === '1' && !empty($metaPixelId)) ? 'var(--green-50)' : 'var(--gray-100)'; ?>; border: 1px solid <?php
+echo ($metaPixelEnabled === '1' && !empty($metaPixelId)) ? 'var(--green-200)' : 'var(--gray-300)'; ?>; border-radius: var(--radius-sm); padding: 0.85rem 1.15rem; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">
                             <div style="display: flex; align-items: center; gap: 0.65rem;">
-                                <span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: <?php echo ($metaPixelEnabled === '1' && !empty($metaPixelId)) ? 'var(--green-500)' : 'var(--gray-400)'; ?>;"></span>
+                                <span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: <?php
+echo ($metaPixelEnabled === '1' && !empty($metaPixelId)) ? 'var(--green-500)' : 'var(--gray-400)'; ?>;"></span>
                                 <div>
                                     <strong style="font-size: 0.85rem; color: var(--gray-900);">Meta Tracking Status:</strong>
-                                    <span style="font-size: 0.85rem; font-weight: 700; color: <?php echo ($metaPixelEnabled === '1' && !empty($metaPixelId)) ? 'var(--green-700)' : 'var(--gray-500)'; ?>;">
-                                        <?php echo ($metaPixelEnabled === '1' && !empty($metaPixelId)) ? 'Active (Dual Browser & CAPI Server Tracking)' : 'Disabled / Incomplete'; ?>
+                                    <span style="font-size: 0.85rem; font-weight: 700; color: <?php
+echo ($metaPixelEnabled === '1' && !empty($metaPixelId)) ? 'var(--green-700)' : 'var(--gray-500)'; ?>;">
+                                        <?php
+echo ($metaPixelEnabled === '1' && !empty($metaPixelId)) ? 'Active (Dual Browser & CAPI Server Tracking)' : 'Disabled / Incomplete'; ?>
                                     </span>
                                 </div>
                             </div>
@@ -686,7 +715,8 @@ $activeTab = isset($_POST['active_tab']) ? trim($_POST['active_tab']) : (isset($
 
                         <!-- Enable/Disable Switch -->
                         <div class="form-group" style="flex-direction: row; align-items: center; gap: 0.65rem; margin-bottom: 1.5rem; background: var(--rx-white); padding: 0.85rem 1rem; border: 1px solid var(--gray-200); border-radius: var(--radius-sm);">
-                            <input type="checkbox" id="meta_pixel_enabled" name="meta_pixel_enabled" value="1" <?php echo ($metaPixelEnabled === '1') ? 'checked' : ''; ?> style="width: 18px; height: 18px; cursor: pointer; accent-color: var(--green-600);">
+                            <input type="checkbox" id="meta_pixel_enabled" name="meta_pixel_enabled" value="1" <?php
+echo ($metaPixelEnabled === '1') ? 'checked' : ''; ?> style="width: 18px; height: 18px; cursor: pointer; accent-color: var(--green-600);">
                             <div>
                                 <label class="form-label" for="meta_pixel_enabled" style="margin-bottom: 0; cursor: pointer; font-size: 0.88rem; font-weight: 700; color: var(--gray-900);">
                                     Enable Meta Pixel & Conversions API Tracking
@@ -702,7 +732,8 @@ $activeTab = isset($_POST['active_tab']) ? trim($_POST['active_tab']) : (isset($
                             <label class="form-label" for="meta_pixel_id">
                                 Meta Pixel ID / Dataset ID <span style="color: var(--red-500); font-weight: 700;">*</span>
                             </label>
-                            <input class="form-control" type="text" id="meta_pixel_id" name="meta_pixel_id" value="<?php echo htmlspecialchars($metaPixelId); ?>" placeholder="e.g. 123456789012345" pattern="[0-9]{10,20}" title="Must be a 10 to 20 digit numeric ID" style="font-family: monospace;">
+                            <input class="form-control" type="text" id="meta_pixel_id" name="meta_pixel_id" value="<?php
+echo htmlspecialchars($metaPixelId); ?>" placeholder="e.g. 123456789012345" pattern="[0-9]{10,20}" title="Must be a 10 to 20 digit numeric ID" style="font-family: monospace;">
                             <p class="form-hint">
                                 The 15–16 digit numeric ID of your Web Dataset in Meta Events Manager. Look under <strong>Data Sources &gt; Settings &gt; Dataset ID</strong>.
                             </p>
@@ -714,7 +745,8 @@ $activeTab = isset($_POST['active_tab']) ? trim($_POST['active_tab']) : (isset($
                                 Conversions API (CAPI) Access Token <span style="color: var(--red-500); font-weight: 700;">*</span>
                             </label>
                             <div style="position: relative; display: flex; align-items: center;">
-                                <input class="form-control" type="password" id="meta_capi_access_token" name="meta_capi_access_token" value="<?php echo htmlspecialchars($metaCapiAccessToken); ?>" placeholder="EAAB... (Paste your Meta Conversions API Access Token)" style="font-family: monospace; padding-right: 3rem;">
+                                <input class="form-control" type="password" id="meta_capi_access_token" name="meta_capi_access_token" value="<?php
+echo htmlspecialchars($metaCapiAccessToken); ?>" placeholder="EAAB... (Paste your Meta Conversions API Access Token)" style="font-family: monospace; padding-right: 3rem;">
                                 <button type="button" onclick="toggleMetaTokenVisibility()" style="position: absolute; right: 0.65rem; background: none; border: none; cursor: pointer; color: var(--gray-500); padding: 0.35rem;" title="Show or hide access token">
                                     <svg id="eyeIconOpen" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                                     <svg id="eyeIconClosed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
@@ -730,7 +762,8 @@ $activeTab = isset($_POST['active_tab']) ? trim($_POST['active_tab']) : (isset($
                             <label class="form-label" for="meta_capi_test_event_code">
                                 Meta Test Event Code <span style="font-size: 0.72rem; color: var(--gray-400); font-weight: normal;">(Optional for live debugging)</span>
                             </label>
-                            <input class="form-control" type="text" id="meta_capi_test_event_code" name="meta_capi_test_event_code" value="<?php echo htmlspecialchars($metaCapiTestEventCode); ?>" placeholder="e.g. TEST12345" style="font-family: monospace; max-width: 320px;">
+                            <input class="form-control" type="text" id="meta_capi_test_event_code" name="meta_capi_test_event_code" value="<?php
+echo htmlspecialchars($metaCapiTestEventCode); ?>" placeholder="e.g. TEST12345" style="font-family: monospace; max-width: 320px;">
                             <p class="form-hint">
                                 Found under the <strong>Test Events</strong> tab in Meta Events Manager. When present, CAPI events appear instantly in your Meta real-time stream. <em>Clear this field once live testing is complete.</em>
                             </p>
@@ -826,22 +859,27 @@ $activeTab = isset($_POST['active_tab']) ? trim($_POST['active_tab']) : (isset($
                     <button id="save-platform" class="btn btn-primary btn-full" type="submit">Save Settings</button>
                 </form>
                 <form id="tab-database" class="tab-content" style="display:none" method="POST" action="index.php?route=admin/settings&amp;tab=database" autocomplete="off">
-                    <?php echo Csrf::inputField(); ?>
+                    <?php
+echo Csrf::inputField(); ?>
                     <input type="hidden" name="active_tab" value="database">
                     <div class="section-title">Database Control</div>
-                    <p class="form-hint" style="margin-bottom:1rem">Active provider: <?php echo ($config['db_provider'] === 'mysql') ? 'MySQL' : 'Firebase'; ?>. These settings configure MySQL only. Saving does not copy your data.</p>
+                    <p class="form-hint" style="margin-bottom:1rem">Active provider: <?php
+echo ($config['db_provider'] === 'mysql') ? 'MySQL' : 'Firebase'; ?>. These settings configure MySQL only. Saving does not copy your data.</p>
                     <div class="form-group">
                         <label class="form-label" for="db_host">Database Host</label>
-                        <input class="form-control" id="db_host" name="db_host" type="text" required value="<?php echo htmlspecialchars($dbHost ?? $config['mysql']['host'], ENT_QUOTES, 'UTF-8'); ?>">
+                        <input class="form-control" id="db_host" name="db_host" type="text" required value="<?php
+echo htmlspecialchars($dbHost ?? $config['mysql']['host'], ENT_QUOTES, 'UTF-8'); ?>">
                         <p class="form-hint">Include the port if needed, for example 127.0.0.1:3307.</p>
                     </div>
                     <div class="form-group">
                         <label class="form-label" for="db_name">Database Name</label>
-                        <input class="form-control" id="db_name" name="db_name" type="text" required value="<?php echo htmlspecialchars($dbName ?? $config['mysql']['dbname'], ENT_QUOTES, 'UTF-8'); ?>">
+                        <input class="form-control" id="db_name" name="db_name" type="text" required value="<?php
+echo htmlspecialchars($dbName ?? $config['mysql']['dbname'], ENT_QUOTES, 'UTF-8'); ?>">
                     </div>
                     <div class="form-group">
                         <label class="form-label" for="db_username">Database Username</label>
-                        <input class="form-control" id="db_username" name="db_username" type="text" required value="<?php echo htmlspecialchars($dbUsername ?? $config['mysql']['username'], ENT_QUOTES, 'UTF-8'); ?>">
+                        <input class="form-control" id="db_username" name="db_username" type="text" required value="<?php
+echo htmlspecialchars($dbUsername ?? $config['mysql']['username'], ENT_QUOTES, 'UTF-8'); ?>">
                     </div>
                     <div class="form-group">
                         <label class="form-label" for="db_password">Database Password</label>

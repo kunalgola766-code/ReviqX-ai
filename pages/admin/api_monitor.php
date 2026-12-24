@@ -1,10 +1,11 @@
 <?php
+require_once __DIR__ . '/../../modules/auth/auth.php';
+SuperAdminAccess::requirePage();
+
 /**
  * api_monitor.php
  * Administrative API Usage Monitor Dashboard page.
  */
-
-require_once __DIR__ . '/../../modules/auth/auth.php';
 
 if (!isset($_SESSION['user']) || $_SESSION['user']['role'] !== 'admin') {
     redirect('/?route=login');
@@ -21,13 +22,8 @@ if (isset($_POST['action'])) {
     if ($_POST['action'] === 'clear_logs') {
         try {
             global $config;
-            if ($config['db_provider'] === 'mysql') {
-                $pdo = new PDO(
-                    "mysql:host={$config['mysql']['host']};dbname={$config['mysql']['dbname']};charset={$config['mysql']['charset']}",
-                    $config['mysql']['username'],
-                    $config['mysql']['password'],
-                    [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
-                );
+            if (in_array($config['db_provider'], ['mysql','supabase'], true)) {
+                $pdo = $db->getPdo();
                 $pdo->exec("TRUNCATE TABLE api_usage_logs");
                 $pdo->exec("TRUNCATE TABLE api_usage_stats");
                 $pdo->exec("TRUNCATE TABLE gmb_account_usage");
@@ -501,7 +497,8 @@ function formatApiTime($datetimeStr, DateTimeZone $tz) {
 </head>
 <body>
     <div class="layout-container">
-        <?php include __DIR__ . '/sidebar.php'; ?>
+        <?php
+include __DIR__ . '/sidebar.php'; ?>
 
         <main class="main-content">
 
@@ -524,42 +521,51 @@ function formatApiTime($datetimeStr, DateTimeZone $tz) {
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                     API Settings
                 </a>
-                <a href="index.php?route=admin/api-monitor" class="tab-link <?php echo $currentTab !== 'top-accounts' ? 'active' : ''; ?>">
+                <a href="index.php?route=admin/api-monitor" class="tab-link <?php
+echo $currentTab !== 'top-accounts' ? 'active' : ''; ?>">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
                     API Monitor
                 </a>
-                <a href="index.php?route=admin/api-monitor&tab=top-accounts" class="tab-link <?php echo $currentTab === 'top-accounts' ? 'active' : ''; ?>">
+                <a href="index.php?route=admin/api-monitor&tab=top-accounts" class="tab-link <?php
+echo $currentTab === 'top-accounts' ? 'active' : ''; ?>">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                     Top Google Business Accounts
                 </a>
             </div>
 
             <!-- ═══════ ALERTS ═══════ -->
-            <?php if (!empty($success)): ?>
+            <?php
+if (!empty($success)): ?>
                 <div class="alert alert-success animate-fade">
                     <div class="alert-icon">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
                     </div>
                     <div class="alert-content">
                         <p class="alert-title">Success</p>
-                        <p><?php echo htmlspecialchars($success); ?></p>
+                        <p><?php
+echo htmlspecialchars($success); ?></p>
                     </div>
                 </div>
-            <?php endif; ?>
+            <?php
+endif; ?>
 
-            <?php if (!empty($error)): ?>
+            <?php
+if (!empty($error)): ?>
                 <div class="alert alert-error animate-fade">
                     <div class="alert-icon">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                     </div>
                     <div class="alert-content">
                         <p class="alert-title">Error</p>
-                        <p><?php echo htmlspecialchars($error); ?></p>
+                        <p><?php
+echo htmlspecialchars($error); ?></p>
                     </div>
                 </div>
-            <?php endif; ?>
+            <?php
+endif; ?>
 
-            <?php if ($currentTab === 'top-accounts'): ?>
+            <?php
+if ($currentTab === 'top-accounts'): ?>
             <!-- ═══════ TOP GOOGLE BUSINESS API ACCOUNTS (PAGINATED - Requirement 7 & 8) ═══════ -->
             <div class="card animate-fade" style="border-left: 4px solid var(--blue-500); margin-bottom: 1.5rem;">
                 <div class="card-header-flex" style="margin-bottom:0.75rem;">
@@ -567,10 +573,14 @@ function formatApiTime($datetimeStr, DateTimeZone $tz) {
                         <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
                             <h2 style="font-size:1.15rem; font-weight:800; color:var(--gray-900); margin:0;">Accounts with Highest Google Business API Calls</h2>
                             <span class="badge" style="background:var(--rx-cloud-white); color:var(--rx-deep-blue); border:1px solid var(--rx-ice-blue);">
-                                <?php echo $totalTopAccounts; ?> Account<?php echo $totalTopAccounts === 1 ? '' : 's'; ?> Tracked
+                                <?php
+echo $totalTopAccounts; ?> Account<?php
+echo $totalTopAccounts === 1 ? '' : 's'; ?> Tracked
                             </span>
                             <span class="badge" style="background:var(--rx-cloud-white); color:var(--rx-deep-blue); border:1px solid var(--rx-ice-blue);">
-                                <?php echo $gmbStats['current_hits']; ?> / <?php echo $gmbStats['limit']; ?> Monthly Hits Used
+                                <?php
+echo $gmbStats['current_hits']; ?> / <?php
+echo $gmbStats['limit']; ?> Monthly Hits Used
                             </span>
                         </div>
                         <p style="font-size:0.8rem; color:var(--gray-500); margin-top:0.35rem;">
@@ -588,16 +598,19 @@ function formatApiTime($datetimeStr, DateTimeZone $tz) {
                 <form method="GET" action="index.php" style="display:flex; gap:0.5rem; margin-top:1rem; margin-bottom:1.25rem; flex-wrap:wrap;">
                     <input type="hidden" name="route" value="admin/api-monitor">
                     <input type="hidden" name="tab" value="top-accounts">
-                    <input type="text" name="search" value="<?php echo htmlspecialchars($searchQuery); ?>" placeholder="Search by email, business name, or owner..." style="flex:1; min-width:240px; padding:0.55rem 0.85rem; border:1px solid var(--gray-300); border-radius:var(--radius-sm); font-size:0.85rem;">
+                    <input type="text" name="search" value="<?php
+echo htmlspecialchars($searchQuery); ?>" placeholder="Search by email, business name, or owner..." style="flex:1; min-width:240px; padding:0.55rem 0.85rem; border:1px solid var(--gray-300); border-radius:var(--radius-sm); font-size:0.85rem;">
                     <button type="submit" class="btn" style="background:var(--green-600); color:var(--rx-white); font-weight:700;">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                         Filter Accounts
                     </button>
-                    <?php if (!empty($searchQuery)): ?>
+                    <?php
+if (!empty($searchQuery)): ?>
                         <a href="index.php?route=admin/api-monitor&tab=top-accounts" class="btn" style="background:var(--rx-white); border:1px solid var(--gray-300); color:var(--gray-600);">
                             Clear Filter
                         </a>
-                    <?php endif; ?>
+                    <?php
+endif; ?>
                 </form>
 
                 <!-- Accounts Table -->
@@ -617,16 +630,20 @@ function formatApiTime($datetimeStr, DateTimeZone $tz) {
                             </tr>
                         </thead>
                         <tbody>
-                            <?php if (empty($topAccounts)): ?>
+                            <?php
+if (empty($topAccounts)): ?>
                                 <tr>
                                     <td colspan="9" style="text-align:center; padding:2.5rem; color:var(--gray-400);">
-                                        No Google Business API account usage records found<?php echo !empty($searchQuery) ? ' matching your search query' : ''; ?>.
+                                        No Google Business API account usage records found<?php
+echo !empty($searchQuery) ? ' matching your search query' : ''; ?>.
                                     </td>
                                 </tr>
-                            <?php else: ?>
-                                <?php foreach ($topAccounts as $idx => $acc): ?>
-                                    <?php 
-                                        $rank = ($currentPage - 1) * $perPage + $idx + 1;
+                            <?php
+else: ?>
+                                <?php
+foreach ($topAccounts as $idx => $acc): ?>
+                                    <?php
+$rank = ($currentPage - 1) * $perPage + $idx + 1;
                                         $accCalls = (int)$acc['total_calls'];
                                         $accSuccess = (int)$acc['success_count'];
                                         $accFailed = (int)$acc['failed_count'];
@@ -636,117 +653,173 @@ function formatApiTime($datetimeStr, DateTimeZone $tz) {
                                     ?>
                                     <tr>
                                         <td style="text-align:center;">
-                                            <?php if ($rank === 1): ?>
+                                            <?php
+if ($rank === 1): ?>
                                                 <span class="badge" style="background:#FEF3C7; color:#92400E; font-weight:800; font-size:0.78rem;">🥇 #1</span>
-                                            <?php elseif ($rank === 2): ?>
+                                            <?php
+elseif ($rank === 2): ?>
                                                 <span class="badge" style="background:var(--rx-border); color:var(--rx-deep-blue); font-weight:800; font-size:0.78rem;">🥈 #2</span>
-                                            <?php elseif ($rank === 3): ?>
+                                            <?php
+elseif ($rank === 3): ?>
                                                 <span class="badge" style="background:#FFEDD5; color:#9A3412; font-weight:800; font-size:0.78rem;">🥉 #3</span>
-                                            <?php else: ?>
-                                                <span style="font-weight:700; color:var(--gray-500); font-size:0.8rem;">#<?php echo $rank; ?></span>
-                                            <?php endif; ?>
+                                            <?php
+else: ?>
+                                                <span style="font-weight:700; color:var(--gray-500); font-size:0.8rem;">#<?php
+echo $rank; ?></span>
+                                            <?php
+endif; ?>
                                         </td>
                                         <td>
-                                            <strong style="color:var(--gray-900); font-size:0.85rem;"><?php echo htmlspecialchars($acc['account_identifier']); ?></strong>
-                                            <?php if (!empty($acc['owner_name']) && $acc['owner_name'] !== $acc['account_identifier']): ?>
-                                                <div style="font-size:0.72rem; color:var(--gray-400);"><?php echo htmlspecialchars($acc['owner_name']); ?></div>
-                                            <?php endif; ?>
+                                            <strong style="color:var(--gray-900); font-size:0.85rem;"><?php
+echo htmlspecialchars($acc['account_identifier']); ?></strong>
+                                            <?php
+if (!empty($acc['owner_name']) && $acc['owner_name'] !== $acc['account_identifier']): ?>
+                                                <div style="font-size:0.72rem; color:var(--gray-400);"><?php
+echo htmlspecialchars($acc['owner_name']); ?></div>
+                                            <?php
+endif; ?>
                                         </td>
                                         <td>
                                             <span style="font-weight:600; color:var(--gray-800);">
-                                                <?php echo htmlspecialchars($acc['business_name'] ?: 'Google Business'); ?>
+                                                <?php
+echo htmlspecialchars($acc['business_name'] ?: 'Google Business'); ?>
                                             </span>
                                         </td>
                                         <td>
-                                            <?php if ($isFree): ?>
+                                            <?php
+if ($isFree): ?>
                                                 <span class="badge" style="background:var(--rx-cloud-white); color:var(--rx-deep-blue); border:1px solid var(--rx-ice-blue);">Free Trial</span>
-                                            <?php else: ?>
-                                                <span class="badge" style="background:var(--rx-ice-blue); color:var(--rx-deep-blue); border:1px solid var(--rx-ice-blue);"><?php echo htmlspecialchars($accPlan); ?></span>
-                                            <?php endif; ?>
+                                            <?php
+else: ?>
+                                                <span class="badge" style="background:var(--rx-ice-blue); color:var(--rx-deep-blue); border:1px solid var(--rx-ice-blue);"><?php
+echo htmlspecialchars($accPlan); ?></span>
+                                            <?php
+endif; ?>
                                         </td>
                                         <td>
-                                            <?php if ($isFree): ?>
+                                            <?php
+if ($isFree): ?>
                                                 <span class="badge" style="background:#FEF2F2; color:#991B1B; border:1px solid #FECACA; font-size:0.68rem;" title="Automatic API calls are disabled for Free Trial accounts. Only manual user calls permitted.">
                                                     Disabled (Manual Only)
                                                 </span>
-                                            <?php else: ?>
+                                            <?php
+else: ?>
                                                 <span class="badge badge-success" style="font-size:0.68rem;" title="Automatic background review sync & replies active.">
                                                     Enabled
                                                 </span>
-                                            <?php endif; ?>
+                                            <?php
+endif; ?>
                                         </td>
                                         <td style="text-align:right;">
                                             <span style="font-size:1.05rem; font-weight:800; color:var(--gray-900);">
-                                                <?php echo number_format($accCalls); ?>
+                                                <?php
+echo number_format($accCalls); ?>
                                             </span>
                                         </td>
                                         <td style="text-align:right;">
-                                            <span style="color:var(--green-700); font-weight:700;"><?php echo $accSuccess; ?></span>
+                                            <span style="color:var(--green-700); font-weight:700;"><?php
+echo $accSuccess; ?></span>
                                             <span style="color:var(--gray-400); font-size:0.75rem;">/</span>
-                                            <span style="color:<?php echo $accFailed > 0 ? 'var(--red-600)' : 'var(--gray-400)'; ?>; font-weight:600;"><?php echo $accFailed; ?></span>
+                                            <span style="color:<?php
+echo $accFailed > 0 ? 'var(--red-600)' : 'var(--gray-400)'; ?>; font-weight:600;"><?php
+echo $accFailed; ?></span>
                                         </td>
                                         <td style="text-align:center;">
-                                            <span class="badge <?php echo $accRate >= 90 ? 'badge-success' : 'badge-danger'; ?>" style="font-size:0.75rem;">
-                                                <?php echo $accRate; ?>%
+                                            <span class="badge <?php
+echo $accRate >= 90 ? 'badge-success' : 'badge-danger'; ?>" style="font-size:0.75rem;">
+                                                <?php
+echo $accRate; ?>%
                                             </span>
                                         </td>
                                         <td>
-                                            <?php if (!empty($acc['last_call_at'])): ?>
-                                                <span style="font-size:0.75rem; color:var(--gray-600);"><?php echo htmlspecialchars(formatApiTime($acc['last_call_at'], $tz)); ?></span>
-                                            <?php else: ?>
+                                            <?php
+if (!empty($acc['last_call_at'])): ?>
+                                                <span style="font-size:0.75rem; color:var(--gray-600);"><?php
+echo htmlspecialchars(formatApiTime($acc['last_call_at'], $tz)); ?></span>
+                                            <?php
+else: ?>
                                                 <span style="color:var(--gray-400); font-size:0.75rem;">Never</span>
-                                            <?php endif; ?>
-                                            <?php if (!empty($acc['last_error'])): ?>
-                                                <div class="error-text" style="display:block; margin-top:2px;" title="<?php echo htmlspecialchars($acc['last_error']); ?>">
-                                                    <?php echo htmlspecialchars($acc['last_error']); ?>
+                                            <?php
+endif; ?>
+                                            <?php
+if (!empty($acc['last_error'])): ?>
+                                                <div class="error-text" style="display:block; margin-top:2px;" title="<?php
+echo htmlspecialchars($acc['last_error']); ?>">
+                                                    <?php
+echo htmlspecialchars($acc['last_error']); ?>
                                                 </div>
-                                            <?php endif; ?>
+                                            <?php
+endif; ?>
                                         </td>
                                     </tr>
-                                <?php endforeach; ?>
-                            <?php endif; ?>
+                                <?php
+endforeach; ?>
+                            <?php
+endif; ?>
                         </tbody>
                     </table>
                 </div>
 
                 <!-- ═══════ PAGINATION CONTROLS (Requirement 8) ═══════ -->
-                <?php if ($totalTopAccounts > 0): ?>
-                    <?php 
-                        $startEntry = ($currentPage - 1) * $perPage + 1;
+                <?php
+if ($totalTopAccounts > 0): ?>
+                    <?php
+$startEntry = ($currentPage - 1) * $perPage + 1;
                         $endEntry = min($totalTopAccounts, $currentPage * $perPage);
                         $searchParam = !empty($searchQuery) ? '&search=' . urlencode($searchQuery) : '';
                     ?>
                     <div class="pagination-container">
                         <div class="pagination-info">
-                            Showing <strong><?php echo $startEntry; ?></strong> to <strong><?php echo $endEntry; ?></strong> of <strong><?php echo $totalTopAccounts; ?></strong> accounts
+                            Showing <strong><?php
+echo $startEntry; ?></strong> to <strong><?php
+echo $endEntry; ?></strong> of <strong><?php
+echo $totalTopAccounts; ?></strong> accounts
                         </div>
                         <div class="pagination-links">
-                            <?php if ($currentPage > 1): ?>
-                                <a href="index.php?route=admin/api-monitor&tab=top-accounts&page=<?php echo ($currentPage - 1) . $searchParam; ?>" class="page-link-btn" title="Previous Page">&larr; Prev</a>
-                            <?php else: ?>
+                            <?php
+if ($currentPage > 1): ?>
+                                <a href="index.php?route=admin/api-monitor&tab=top-accounts&page=<?php
+echo ($currentPage - 1) . $searchParam; ?>" class="page-link-btn" title="Previous Page">&larr; Prev</a>
+                            <?php
+else: ?>
                                 <span class="page-link-btn disabled">&larr; Prev</span>
-                            <?php endif; ?>
+                            <?php
+endif; ?>
 
-                            <?php for ($p = 1; $p <= $totalPages; $p++): ?>
-                                <?php if ($p == 1 || $p == $totalPages || abs($p - $currentPage) <= 2): ?>
-                                    <a href="index.php?route=admin/api-monitor&tab=top-accounts&page=<?php echo $p . $searchParam; ?>" class="page-link-btn <?php echo $p == $currentPage ? 'active' : ''; ?>">
-                                        <?php echo $p; ?>
+                            <?php
+for ($p = 1; $p <= $totalPages; $p++): ?>
+                                <?php
+if ($p == 1 || $p == $totalPages || abs($p - $currentPage) <= 2): ?>
+                                    <a href="index.php?route=admin/api-monitor&tab=top-accounts&page=<?php
+echo $p . $searchParam; ?>" class="page-link-btn <?php
+echo $p == $currentPage ? 'active' : ''; ?>">
+                                        <?php
+echo $p; ?>
                                     </a>
-                                <?php elseif ($p == 2 || $p == $totalPages - 1): ?>
+                                <?php
+elseif ($p == 2 || $p == $totalPages - 1): ?>
                                     <span style="color:var(--gray-400); padding:0 2px;">...</span>
-                                <?php endif; ?>
-                            <?php endfor; ?>
+                                <?php
+endif; ?>
+                            <?php
+endfor; ?>
 
-                            <?php if ($currentPage < $totalPages): ?>
-                                <a href="index.php?route=admin/api-monitor&tab=top-accounts&page=<?php echo ($currentPage + 1) . $searchParam; ?>" class="page-link-btn" title="Next Page">Next &rarr;</a>
-                            <?php else: ?>
+                            <?php
+if ($currentPage < $totalPages): ?>
+                                <a href="index.php?route=admin/api-monitor&tab=top-accounts&page=<?php
+echo ($currentPage + 1) . $searchParam; ?>" class="page-link-btn" title="Next Page">Next &rarr;</a>
+                            <?php
+else: ?>
                                 <span class="page-link-btn disabled">Next &rarr;</span>
-                            <?php endif; ?>
+                            <?php
+endif; ?>
                         </div>
                     </div>
-                <?php endif; ?>
+                <?php
+endif; ?>
             </div>
-            <?php else: ?>
+            <?php
+else: ?>
             <!-- ═══════ OVERVIEW DASHBOARD TAB ═══════ -->
             <!-- ═══════ GOOGLE BUSINESS MANAGEMENT API HIT-LIMIT COUNTER (300 HITS/MONTH) ═══════ -->
             <div class="card animate-fade" style="border-left: 4px solid var(--blue-500); background: linear-gradient(180deg, var(--rx-white) 0%, var(--rx-cloud-white) 100%); margin-bottom: 1.5rem;">
@@ -761,15 +834,20 @@ function formatApiTime($datetimeStr, DateTimeZone $tz) {
                         <div>
                             <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
                                 <h2 style="font-size:1.05rem; font-weight:800; color:var(--gray-900); margin:0;">Google Business Management API Hit Limit</h2>
-                                <span class="badge" style="background:var(--rx-cloud-white); color:var(--rx-deep-blue); border:1px solid var(--rx-ice-blue);"><?php echo $gmbStats['limit']; ?> Hits / Month</span>
-                                <?php if ($gmbStats['is_limit_reached']): ?>
+                                <span class="badge" style="background:var(--rx-cloud-white); color:var(--rx-deep-blue); border:1px solid var(--rx-ice-blue);"><?php
+echo $gmbStats['limit']; ?> Hits / Month</span>
+                                <?php
+if ($gmbStats['is_limit_reached']): ?>
                                     <span class="badge badge-danger">⚠️ Monthly Quota Reached</span>
-                                <?php else: ?>
+                                <?php
+else: ?>
                                     <span class="badge badge-success">✓ Quota Protected</span>
-                                <?php endif; ?>
+                                <?php
+endif; ?>
                             </div>
                             <p style="font-size:0.78rem; color:var(--gray-500); margin-top:0.2rem;">
-                                Dedicated quota tracker strictly for the Google Business Management API (<?php echo $gmbStats['limit']; ?> hits/month limit). Automatically resets on the 1st day of every month.
+                                Dedicated quota tracker strictly for the Google Business Management API (<?php
+echo $gmbStats['limit']; ?> hits/month limit). Automatically resets on the 1st day of every month.
                             </p>
                         </div>
                     </div>
@@ -778,7 +856,8 @@ function formatApiTime($datetimeStr, DateTimeZone $tz) {
                             View Top Accounts Usage &rarr;
                         </a>
                         <span style="font-size:0.75rem; color:var(--gray-600); background:var(--gray-100); padding:0.35rem 0.65rem; border-radius:6px; font-weight:600;">
-                            Period: <?php echo htmlspecialchars($gmbStats['month_label']); ?>
+                            Period: <?php
+echo htmlspecialchars($gmbStats['month_label']); ?>
                         </span>
                         <form method="POST" action="index.php?route=admin/api-monitor" onsubmit="return confirm('Reset the Google Business Management API monthly hit counter to 0?');" style="display:inline;">
                             <input type="hidden" name="action" value="reset_gmb_hits">
@@ -793,30 +872,38 @@ function formatApiTime($datetimeStr, DateTimeZone $tz) {
                 <div style="background:var(--rx-white); border:1px solid var(--gray-200); border-radius:var(--radius-md); padding:1.25rem; margin-bottom:1rem; box-shadow:0 1px 3px rgba(0,0,0,0.03);">
                     <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:0.6rem; flex-wrap:wrap; gap:0.5rem;">
                         <div>
-                            <span style="font-size:1.85rem; font-weight:800; color:<?php echo $gmbStats['is_limit_reached'] ? 'var(--red-600)' : 'var(--gray-900)'; ?>;">
-                                <?php echo $gmbStats['current_hits']; ?>
+                            <span style="font-size:1.85rem; font-weight:800; color:<?php
+echo $gmbStats['is_limit_reached'] ? 'var(--red-600)' : 'var(--gray-900)'; ?>;">
+                                <?php
+echo $gmbStats['current_hits']; ?>
                             </span>
-                            <span style="font-size:0.95rem; font-weight:600; color:var(--gray-400);"> / <?php echo $gmbStats['limit']; ?> hits used</span>
+                            <span style="font-size:0.95rem; font-weight:600; color:var(--gray-400);"> / <?php
+echo $gmbStats['limit']; ?> hits used</span>
                         </div>
                         <div style="text-align:right;">
-                            <span style="font-size:0.9rem; font-weight:700; color:<?php echo $gmbStats['is_limit_reached'] ? 'var(--red-600)' : 'var(--green-700)'; ?>;">
-                                <?php echo $gmbStats['remaining']; ?> hits remaining
+                            <span style="font-size:0.9rem; font-weight:700; color:<?php
+echo $gmbStats['is_limit_reached'] ? 'var(--red-600)' : 'var(--green-700)'; ?>;">
+                                <?php
+echo $gmbStats['remaining']; ?> hits remaining
                             </span>
-                            <span style="font-size:0.75rem; color:var(--gray-400); margin-left:0.35rem;">(<?php echo $gmbStats['percent_used']; ?>% used)</span>
+                            <span style="font-size:0.75rem; color:var(--gray-400); margin-left:0.35rem;">(<?php
+echo $gmbStats['percent_used']; ?>% used)</span>
                         </div>
                     </div>
 
                     <!-- Meter bar -->
                     <div style="height:10px; border-radius:999px; background:var(--gray-200); overflow:hidden; position:relative;">
-                        <?php 
-                            $barColor = 'var(--green-500)';
+                        <?php
+$barColor = 'var(--green-500)';
                             if ($gmbStats['percent_used'] >= 90) {
                                 $barColor = 'var(--red-500)';
                             } elseif ($gmbStats['percent_used'] >= 70) {
                                 $barColor = 'var(--amber-400)';
                             }
                         ?>
-                        <div style="width:<?php echo min(100, $gmbStats['percent_used']); ?>%; height:100%; background:<?php echo $barColor; ?>; border-radius:999px; transition:width 0.4s ease;"></div>
+                        <div style="width:<?php
+echo min(100, $gmbStats['percent_used']); ?>%; height:100%; background:<?php
+echo $barColor; ?>; border-radius:999px; transition:width 0.4s ease;"></div>
                     </div>
                 </div>
 
@@ -824,7 +911,8 @@ function formatApiTime($datetimeStr, DateTimeZone $tz) {
                 <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:0.75rem;">
                     <div style="padding:0.65rem 0.85rem; background:var(--rx-white); border:1px solid var(--gray-200); border-radius:8px;">
                         <div style="font-size:0.7rem; color:var(--gray-500); font-weight:600; text-transform:uppercase;">Monthly Quota Cap</div>
-                        <div style="font-size:0.95rem; font-weight:700; color:var(--gray-900); margin-top:0.15rem;"><?php echo $gmbStats['limit']; ?> Hits / Month</div>
+                        <div style="font-size:0.95rem; font-weight:700; color:var(--gray-900); margin-top:0.15rem;"><?php
+echo $gmbStats['limit']; ?> Hits / Month</div>
                     </div>
                     <div style="padding:0.65rem 0.85rem; background:var(--rx-white); border:1px solid var(--gray-200); border-radius:8px;">
                         <div style="font-size:0.7rem; color:var(--gray-500); font-weight:600; text-transform:uppercase;">Auto-Reset Frequency</div>
@@ -832,7 +920,8 @@ function formatApiTime($datetimeStr, DateTimeZone $tz) {
                     </div>
                     <div style="padding:0.65rem 0.85rem; background:var(--rx-white); border:1px solid var(--gray-200); border-radius:8px;">
                         <div style="font-size:0.7rem; color:var(--gray-500); font-weight:600; text-transform:uppercase;">Next Auto-Reset Date</div>
-                        <div style="font-size:0.95rem; font-weight:700; color:var(--gray-900); margin-top:0.15rem;"><?php echo htmlspecialchars($gmbStats['next_reset_date']); ?></div>
+                        <div style="font-size:0.95rem; font-weight:700; color:var(--gray-900); margin-top:0.15rem;"><?php
+echo htmlspecialchars($gmbStats['next_reset_date']); ?></div>
                     </div>
                     <div style="padding:0.65rem 0.85rem; background:var(--rx-white); border:1px solid var(--gray-200); border-radius:8px;">
                         <div style="font-size:0.7rem; color:var(--gray-500); font-weight:600; text-transform:uppercase;">Repeated Call Prevention</div>
@@ -846,7 +935,8 @@ function formatApiTime($datetimeStr, DateTimeZone $tz) {
                 <div class="card-header-flex">
                     <div>
                         <h2>Top Accounts by Google Business API Usage</h2>
-                        <p style="font-size:0.75rem; color:var(--gray-400)">Accounts consuming the largest share of the <?php echo $gmbStats['limit']; ?> monthly GMB hits.</p>
+                        <p style="font-size:0.75rem; color:var(--gray-400)">Accounts consuming the largest share of the <?php
+echo $gmbStats['limit']; ?> monthly GMB hits.</p>
                     </div>
                     <div>
                         <a href="index.php?route=admin/api-monitor&tab=top-accounts" class="btn" style="background:var(--rx-cloud-white); color:var(--rx-deep-blue); border:1px solid var(--rx-ice-blue); font-weight:700;">
@@ -869,42 +959,62 @@ function formatApiTime($datetimeStr, DateTimeZone $tz) {
                             </tr>
                         </thead>
                         <tbody>
-                            <?php $previewAccounts = array_slice($topAccounts, 0, 5); ?>
-                            <?php if (empty($previewAccounts)): ?>
+                            <?php
+$previewAccounts = array_slice($topAccounts, 0, 5); ?>
+                            <?php
+if (empty($previewAccounts)): ?>
                                 <tr>
                                     <td colspan="8" style="text-align:center; padding:1.5rem; color:var(--gray-400);">No Google Business Profile account calls logged yet.</td>
                                 </tr>
-                            <?php else: ?>
-                                <?php foreach ($previewAccounts as $pIdx => $pAcc): ?>
-                                    <?php 
-                                        $pPlan = trim($pAcc['plan'] ?: 'Free Trial');
+                            <?php
+else: ?>
+                                <?php
+foreach ($previewAccounts as $pIdx => $pAcc): ?>
+                                    <?php
+$pPlan = trim($pAcc['plan'] ?: 'Free Trial');
                                         $pIsFree = in_array(strtolower($pPlan), ['free trial', 'free plan', 'free']) || strpos(strtolower($pPlan), 'trial') !== false;
                                     ?>
                                     <tr>
-                                        <td style="text-align:center; font-weight:800; color:var(--gray-600);">#<?php echo $pIdx + 1; ?></td>
-                                        <td><strong><?php echo htmlspecialchars($pAcc['account_identifier']); ?></strong></td>
-                                        <td><?php echo htmlspecialchars($pAcc['business_name'] ?: 'Google Business'); ?></td>
+                                        <td style="text-align:center; font-weight:800; color:var(--gray-600);">#<?php
+echo $pIdx + 1; ?></td>
+                                        <td><strong><?php
+echo htmlspecialchars($pAcc['account_identifier']); ?></strong></td>
+                                        <td><?php
+echo htmlspecialchars($pAcc['business_name'] ?: 'Google Business'); ?></td>
                                         <td>
-                                            <span class="badge <?php echo $pIsFree ? '' : 'badge-success'; ?>" style="<?php echo $pIsFree ? 'background:#EFF6FF; color:#1E40AF; border:1px solid #BFDBFE;' : ''; ?>">
-                                                <?php echo htmlspecialchars($pPlan); ?>
+                                            <span class="badge <?php
+echo $pIsFree ? '' : 'badge-success'; ?>" style="<?php
+echo $pIsFree ? 'background:#EFF6FF; color:#1E40AF; border:1px solid #BFDBFE;' : ''; ?>">
+                                                <?php
+echo htmlspecialchars($pPlan); ?>
                                             </span>
                                         </td>
                                         <td>
-                                            <?php if ($pIsFree): ?>
+                                            <?php
+if ($pIsFree): ?>
                                                 <span class="badge" style="background:#FEF2F2; color:#991B1B; font-size:0.68rem;">Disabled (Manual Only)</span>
-                                            <?php else: ?>
+                                            <?php
+else: ?>
                                                 <span class="badge badge-success" style="font-size:0.68rem;">Enabled</span>
-                                            <?php endif; ?>
+                                            <?php
+endif; ?>
                                         </td>
-                                        <td style="text-align:right; font-weight:800; color:var(--gray-900);"><?php echo $pAcc['total_calls']; ?></td>
+                                        <td style="text-align:right; font-weight:800; color:var(--gray-900);"><?php
+echo $pAcc['total_calls']; ?></td>
                                         <td style="text-align:right;">
-                                            <span style="color:var(--green-700); font-weight:600;"><?php echo $pAcc['success_count']; ?></span> / 
-                                            <span style="color:<?php echo $pAcc['failed_count'] > 0 ? 'var(--red-600)' : 'var(--gray-400)'; ?>; font-weight:600;"><?php echo $pAcc['failed_count']; ?></span>
+                                            <span style="color:var(--green-700); font-weight:600;"><?php
+echo $pAcc['success_count']; ?></span> / 
+                                            <span style="color:<?php
+echo $pAcc['failed_count'] > 0 ? 'var(--red-600)' : 'var(--gray-400)'; ?>; font-weight:600;"><?php
+echo $pAcc['failed_count']; ?></span>
                                         </td>
-                                        <td><?php echo htmlspecialchars(formatApiTime($pAcc['last_call_at'], $tz)); ?></td>
+                                        <td><?php
+echo htmlspecialchars(formatApiTime($pAcc['last_call_at'], $tz)); ?></td>
                                     </tr>
-                                <?php endforeach; ?>
-                            <?php endif; ?>
+                                <?php
+endforeach; ?>
+                            <?php
+endif; ?>
                         </tbody>
                     </table>
                 </div>
@@ -917,7 +1027,8 @@ function formatApiTime($datetimeStr, DateTimeZone $tz) {
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
                     </div>
                     <div class="stat-info">
-                        <span class="stat-value"><?php echo $totalCalls; ?></span>
+                        <span class="stat-value"><?php
+echo $totalCalls; ?></span>
                         <span class="stat-label">Total Requests</span>
                     </div>
                 </div>
@@ -926,7 +1037,8 @@ function formatApiTime($datetimeStr, DateTimeZone $tz) {
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
                     </div>
                     <div class="stat-info">
-                        <span class="stat-value"><?php echo $totalSuccess; ?></span>
+                        <span class="stat-value"><?php
+echo $totalSuccess; ?></span>
                         <span class="stat-label">Success Count</span>
                     </div>
                 </div>
@@ -935,7 +1047,8 @@ function formatApiTime($datetimeStr, DateTimeZone $tz) {
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                     </div>
                     <div class="stat-info">
-                        <span class="stat-value"><?php echo $totalFailed; ?></span>
+                        <span class="stat-value"><?php
+echo $totalFailed; ?></span>
                         <span class="stat-label">Failed Count</span>
                     </div>
                 </div>
@@ -944,7 +1057,8 @@ function formatApiTime($datetimeStr, DateTimeZone $tz) {
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
                     </div>
                     <div class="stat-info">
-                        <span class="stat-value"><?php echo $successRate; ?>%</span>
+                        <span class="stat-value"><?php
+echo $successRate; ?>%</span>
                         <span class="stat-label">Success Rate</span>
                     </div>
                 </div>
@@ -979,30 +1093,45 @@ function formatApiTime($datetimeStr, DateTimeZone $tz) {
                             </tr>
                         </thead>
                         <tbody>
-                            <?php if (empty($apiStats)): ?>
+                            <?php
+if (empty($apiStats)): ?>
                                 <tr>
                                     <td colspan="6" style="text-align:center; padding:2rem; color:var(--gray-400)">No API requests logged yet.</td>
                                 </tr>
-                            <?php else: ?>
-                                <?php foreach ($apiStats as $stat): ?>
+                            <?php
+else: ?>
+                                <?php
+foreach ($apiStats as $stat): ?>
                                     <tr>
-                                        <td style="font-weight:700; color:var(--gray-900);"><?php echo htmlspecialchars($stat['api_name']); ?></td>
-                                        <td><?php echo $stat['request_count']; ?></td>
-                                        <td style="color:var(--green-700); font-weight:600;"><?php echo $stat['success_count']; ?></td>
-                                        <td style="color:var(--red-500); font-weight:600;"><?php echo $stat['failed_count']; ?></td>
-                                        <td><?php echo htmlspecialchars(formatApiTime($stat['last_request_time'], $tz)); ?></td>
+                                        <td style="font-weight:700; color:var(--gray-900);"><?php
+echo htmlspecialchars($stat['api_name']); ?></td>
+                                        <td><?php
+echo $stat['request_count']; ?></td>
+                                        <td style="color:var(--green-700); font-weight:600;"><?php
+echo $stat['success_count']; ?></td>
+                                        <td style="color:var(--red-500); font-weight:600;"><?php
+echo $stat['failed_count']; ?></td>
+                                        <td><?php
+echo htmlspecialchars(formatApiTime($stat['last_request_time'], $tz)); ?></td>
                                         <td>
-                                            <?php if (!empty($stat['last_error'])): ?>
-                                                <span class="error-text" title="<?php echo htmlspecialchars($stat['last_error']); ?>">
-                                                    <?php echo htmlspecialchars($stat['last_error']); ?>
+                                            <?php
+if (!empty($stat['last_error'])): ?>
+                                                <span class="error-text" title="<?php
+echo htmlspecialchars($stat['last_error']); ?>">
+                                                    <?php
+echo htmlspecialchars($stat['last_error']); ?>
                                                 </span>
-                                            <?php else: ?>
+                                            <?php
+else: ?>
                                                 <span style="color:var(--gray-400)">-</span>
-                                            <?php endif; ?>
+                                            <?php
+endif; ?>
                                         </td>
                                     </tr>
-                                <?php endforeach; ?>
-                            <?php endif; ?>
+                                <?php
+endforeach; ?>
+                            <?php
+endif; ?>
                         </tbody>
                     </table>
                 </div>
@@ -1024,39 +1153,55 @@ function formatApiTime($datetimeStr, DateTimeZone $tz) {
                             </tr>
                         </thead>
                         <tbody>
-                            <?php if (empty($apiLogs)): ?>
+                            <?php
+if (empty($apiLogs)): ?>
                                 <tr>
                                     <td colspan="4" style="text-align:center; padding:2rem; color:var(--gray-400)">No historical API transactions logged.</td>
                                 </tr>
-                            <?php else: ?>
-                                <?php foreach ($apiLogs as $log): ?>
+                            <?php
+else: ?>
+                                <?php
+foreach ($apiLogs as $log): ?>
                                     <tr>
-                                        <td><?php echo htmlspecialchars(formatApiTime($log['requested_at'], $tz)); ?></td>
-                                        <td style="font-weight:600;"><?php echo htmlspecialchars($log['api_name']); ?></td>
+                                        <td><?php
+echo htmlspecialchars(formatApiTime($log['requested_at'], $tz)); ?></td>
+                                        <td style="font-weight:600;"><?php
+echo htmlspecialchars($log['api_name']); ?></td>
                                         <td>
-                                            <?php if ($log['status'] === 'success'): ?>
+                                            <?php
+if ($log['status'] === 'success'): ?>
                                                 <span class="badge badge-success">✓ Success</span>
-                                            <?php else: ?>
+                                            <?php
+else: ?>
                                                 <span class="badge badge-danger">✗ Failed</span>
-                                            <?php endif; ?>
+                                            <?php
+endif; ?>
                                         </td>
                                         <td>
-                                            <?php if (!empty($log['error_message'])): ?>
-                                                <span class="error-text" title="<?php echo htmlspecialchars($log['error_message']); ?>">
-                                                    <?php echo htmlspecialchars($log['error_message']); ?>
+                                            <?php
+if (!empty($log['error_message'])): ?>
+                                                <span class="error-text" title="<?php
+echo htmlspecialchars($log['error_message']); ?>">
+                                                    <?php
+echo htmlspecialchars($log['error_message']); ?>
                                                 </span>
-                                            <?php else: ?>
+                                            <?php
+else: ?>
                                                 <span style="color:var(--gray-400)">None</span>
-                                            <?php endif; ?>
+                                            <?php
+endif; ?>
                                         </td>
                                     </tr>
-                                <?php endforeach; ?>
-                            <?php endif; ?>
+                                <?php
+endforeach; ?>
+                            <?php
+endif; ?>
                         </tbody>
                     </table>
                 </div>
             </div>
-            <?php endif; // End currentTab condition ?>
+            <?php
+endif; // End currentTab condition ?>
 
         </main>
     </div>

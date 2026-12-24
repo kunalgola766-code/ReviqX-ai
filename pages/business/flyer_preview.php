@@ -11,7 +11,10 @@ require_once __DIR__ . '/../../modules/db/db_interface.php';
 global $db, $config;
 if (!$db) {
     $config = require __DIR__ . '/../../config.php';
-    if ($config['db_provider'] === 'mysql') {
+    if ($config['db_provider'] === 'supabase') {
+        require_once __DIR__ . '/../../modules/db/supabase_driver.php';
+        $db = new SupabaseDriver();
+    } elseif ($config['db_provider'] === 'mysql') {
         require_once __DIR__ . '/../../modules/db/mysql_driver.php';
         $db = new MySQLDriver($config['mysql']);
     } else {

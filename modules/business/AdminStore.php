@@ -39,13 +39,13 @@ final class AdminStore {
         if ($user) {
             if ($user['role'] !== 'business' || in_array($user['status'], ['suspended','pending'], true))
                 throw new DomainException('This account cannot be used for a new store.');
-            if ($db->getBusinessByOwnerId($user['id']))
-                throw new DomainException('This owner already has a store. Open it in Stores to manage its subscription.');
-            return ['id'=>(int)$user['id'], 'name'=>$user['name'], 'email'=>$email, 'phone'=>$user['phone'] ?? ''];
+            return ['id'=>(int)$user['id'], 'name'=>$user['name'], 'email'=>$email, 'phone'=>$user['phone'] ?? '',
+                'plan_status'=>$user['plan_status'] ?? null,'payment_plan'=>$user['payment_plan'] ?? null,
+                'plan_expires_at'=>$user['plan_expires_at'] ?? null];
         }
         if (($data['owner_mode'] ?? '') === 'existing') throw new DomainException('Select an existing owner.');
         if ($name === '' || mb_strlen($name)>150) throw new DomainException('Enter the owner’s full name.');
-        return ['id'=>0, 'name'=>$name, 'email'=>$email, 'phone'=>$phone];
+        return ['id'=>0, 'name'=>$name, 'email'=>$email, 'phone'=>$phone,'plan_status'=>null,'payment_plan'=>null,'plan_expires_at'=>null];
     }
 
     public static function business($db, array $data, string $id): array {
@@ -57,6 +57,8 @@ final class AdminStore {
             throw new DomainException('Enter the business name and address.');
         if (!OnboardingFlow::validReviewUrl($url)) throw new DomainException('Enter a valid Google review or Maps link.');
         if (!in_array($category, OnboardingFlow::categories(), true)) throw new DomainException('Select a category.');
+        $qrName = trim((string)($data['qr_name'] ?? $name));
+        if ($qrName === '' || mb_strlen($qrName) > 120) throw new DomainException('Enter a QR name up to 120 characters.');
         $place = ($data['mode'] ?? '') === 'google' ? ($data['place_id'] ?? '') : 'manual_'.$id;
         if (!preg_match('/^[a-zA-Z0-9_-]{5,255}$/D', $place)) throw new DomainException('Select a Google listing.');
         $q = $db->getPdo()->prepare('SELECT id FROM businesses WHERE place_id=? OR custom_review_link=? LIMIT 1');
@@ -64,17 +66,19 @@ final class AdminStore {
         if ($q->fetchColumn()) throw new DomainException('This business is already registered.');
         return ['complete'=>true,'name'=>$name,'address'=>$address,'category'=>$category,'review_url'=>$url,
             'place_id'=>$place,'latitude'=>(float)($data['latitude'] ?? 0),'longitude'=>(float)($data['longitude'] ?? 0),
-            'logo'=>$data['logo'] ?? null];
+            'logo'=>$data['logo'] ?? null,'qr_name'=>$qrName];
     }
 
     public static function review(array $data): array {
         $language = $data['language'] ?? 'English';
         $length = filter_var($data['length'] ?? 200, FILTER_VALIDATE_INT);
-        if (!AILanguages::isValid($language) || $length<100 || $length>1000)
-            throw new DomainException('Choose a language and a length from 100 to 1,000 characters.');
+        $dailyLimit = filter_var($data['daily_limit'] ?? 0, FILTER_VALIDATE_INT);
+        if (!AILanguages::isValid($language) || $length<100 || $length>1000 || $dailyLimit === false || $dailyLimit < 0 || $dailyLimit > 10000)
+            throw new DomainException('Choose a supported language, a length from 100 to 1,000 characters, and a daily limit from 0 to 10,000.');
         return ['complete'=>true,'products'=>OnboardingFlow::tags($data['products'] ?? ''),
             'staff'=>OnboardingFlow::tags($data['staff'] ?? ''),'language'=>$language,'length'=>$length,
-            'highlight_chips'=>OnboardingFlow::tags($data['highlights'] ?? '')];
+            'highlight_chips'=>OnboardingFlow::tags($data['highlights'] ?? ''),'daily_limit'=>$dailyLimit,
+            'use_emojis'=>!empty($data['use_emojis'])];
     }
 
     public static function quote($db, array $data, array $owner): array {
@@ -105,7 +109,7 @@ final class AdminStore {
         $start = $data['start'] ?? date('Y-m-d');
         if ($start!==date('Y-m-d')) throw new DomainException('Immediate activation requires today’s start date.');
         return ['plan'=>$key,'label'=>$plan['display_name'],'months'=>$plan['months'],'start'=>$start,
-            'expiry'=>substr(PaymentController::subscriptionExpiry([], $plan),0,10),'list'=>$plan['original_price'] ?? $plan['price'],
+            'expiry'=>substr(PaymentController::subscriptionExpiry($owner, $plan),0,10),'list'=>$plan['original_price'] ?? $plan['price'],
             'price'=>$plan['price'],'discount'=>$discount/100,'total'=>($price-$discount)/100,'coupon'=>$coupon,
             'method'=>$discount===$price?'complimentary':$method];
     }

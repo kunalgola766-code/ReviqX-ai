@@ -1,10 +1,11 @@
 <?php
+require_once __DIR__ . '/../../modules/auth/auth.php';
+SuperAdminAccess::requirePage();
+
 /**
  * business_detail.php
  * Administrative view for a single business location's detailed records.
  */
-
-require_once __DIR__ . '/../../modules/auth/auth.php';
 
 if (!isset($_SESSION['user']) || $_SESSION['user']['role'] !== 'admin') {
     redirect('/?route=login');
@@ -341,7 +342,8 @@ $autoReplyRules = !empty($business['auto_reply_rules']) ? json_decode($business[
 </head>
 <body>
     <div class="layout-container">
-        <?php include __DIR__ . '/sidebar.php'; ?>
+        <?php
+include __DIR__ . '/sidebar.php'; ?>
 
         <main class="main-content">
 
@@ -352,7 +354,8 @@ $autoReplyRules = !empty($business['auto_reply_rules']) ? json_decode($business[
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
                     </div>
                     <div class="header-banner-info">
-                        <h1><?php echo htmlspecialchars($business['business_name']); ?></h1>
+                        <h1><?php
+echo htmlspecialchars($business['business_name']); ?></h1>
                     </div>
                 </div>
                 <a href="index.php?route=admin/businesses" class="btn btn-outline" style="font-size:0.82rem;">
@@ -369,7 +372,7 @@ $autoReplyRules = !empty($business['auto_reply_rules']) ? json_decode($business[
                     <section class="card">
                         <h3>Store review QR code</h3>
                         <?php
-                        $reviewUrl = trim($business['funnel_link'] ?? '');
+$reviewUrl = trim($business['funnel_link'] ?? '');
                         if (preg_match('~^https?://~i', $reviewUrl) && filter_var($reviewUrl, FILTER_VALIDATE_URL)):
                             $qrImage = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&ecc=H&data=' . urlencode($reviewUrl);
                         ?>
@@ -380,13 +383,14 @@ $autoReplyRules = !empty($business['auto_reply_rules']) ? json_decode($business[
                                     <a href="<?= htmlspecialchars($reviewUrl) ?>" target="_blank" rel="noopener noreferrer" style="overflow-wrap:anywhere;text-decoration:underline"><?= htmlspecialchars($reviewUrl) ?></a>
                                 </div>
                             </div>
-                            <?php if (isset($_GET["qr_details"])): ?>
+                            <?php
+if (isset($_GET["qr_details"])): ?>
                             <link rel="stylesheet" href="modules/qr-print/flyer_styles.css">
                             <script src="modules/qr-print/qr_print.js?v=4"></script>
                             <div id="qr-designs">
                                 
                                 <?php
-                                $bizName = $business['business_name'];
+$bizName = $business['business_name'];
                                 $logoPath = $business['logo_path'] ?? null;
                                 $qrCodePath = $qrImage;
                                 $theme = 'theme-modern';
@@ -402,21 +406,27 @@ $autoReplyRules = !empty($business['auto_reply_rules']) ? json_decode($business[
                                     <div class="qr-design">
                                     <h4 style="margin:20px 0"><?= ucwords(str_replace('_', ' ', $design)) ?></h4>
                                     <div style="overflow:auto">
-                                        <?php include __DIR__ . '/../../modules/qr-print/flyer_template.php'; ?>
+                                        <?php
+include __DIR__ . '/../../modules/qr-print/flyer_template.php'; ?>
                                     </div>
                                 <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
                                         <button type="button" class="btn btn-outline" onclick="downloadFlyerImage('review-<?= $design ?>', 4, this.closest('.qr-design').querySelector('.a6-flyer-canvas'))">Save Image</button>
                                         <button type="button" class="btn btn-outline" onclick="downloadFlyerPdf('review-<?= $design ?>', 'a6', this.closest('.qr-design').querySelector('.a6-flyer-canvas'))">Save PDF</button>
                                     </div>
                                     </div>
-                                <?php endforeach; ?>
+                                <?php
+endforeach; ?>
                             </div>
-                            <?php else: ?>
+                            <?php
+else: ?>
                                 <a class="btn btn-outline" style="margin-top:20px" target="_blank" rel="noopener" href="index.php?route=admin/business-detail&amp;place_id=<?= rawurlencode($placeId) ?>&amp;qr_details=1#qr-designs">See QR details</a>
-                            <?php endif; ?>
-                        <?php else: ?>
+                            <?php
+endif; ?>
+                        <?php
+else: ?>
                             <p>No valid review link is available for this store.</p>
-                        <?php endif; ?>
+                        <?php
+endif; ?>
                     </section>
 
                     <!-- Store details -->
@@ -428,25 +438,32 @@ $autoReplyRules = !empty($business['auto_reply_rules']) ? json_decode($business[
                         <ul class="meta-list">
                             <li class="meta-item">
                                 <span class="meta-label">Location Name</span>
-                                <span class="meta-value"><strong><?php echo htmlspecialchars($business['business_name']); ?></strong></span>
+                                <span class="meta-value"><strong><?php
+echo htmlspecialchars($business['business_name']); ?></strong></span>
                             </li>
                             <li class="meta-item">
                                 <span class="meta-label">Address</span>
-                                <span class="meta-value" style="max-width: 280px;"><?php echo htmlspecialchars($business['address']); ?></span>
+                                <span class="meta-value" style="max-width: 280px;"><?php
+echo htmlspecialchars($business['address']); ?></span>
                             </li>
                             <li class="meta-item">
                                 <span class="meta-label">Phone</span>
                                 <span class="meta-value">
-                                    <?php if (!empty($business['phone'])): ?>
-                                        <?php echo htmlspecialchars($business['phone']); ?>
-                                    <?php else: ?>
+                                    <?php
+if (!empty($business['phone'])): ?>
+                                        <?php
+echo htmlspecialchars($business['phone']); ?>
+                                    <?php
+else: ?>
                                         <span class="muted">Not configured</span>
-                                    <?php endif; ?>
+                                    <?php
+endif; ?>
                                 </span>
                             </li>
                             <li class="meta-item">
                                 <span class="meta-label">Registered</span>
-                                <span class="meta-value"><?php echo date('M d, Y', strtotime($business['created_at'])); ?></span>
+                                <span class="meta-value"><?php
+echo date('M d, Y', strtotime($business['created_at'])); ?></span>
                             </li>
                         </ul>
                     </div>
@@ -462,27 +479,34 @@ $autoReplyRules = !empty($business['auto_reply_rules']) ? json_decode($business[
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--green-500)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                             Location Owner
                         </h3>
-                        <?php if (!$owner): ?>
+                        <?php
+if (!$owner): ?>
                             <p style="color: var(--gray-400); font-size: 0.85rem; font-style: italic;">Orphaned location — owner account deleted.</p>
-                        <?php else: ?>
+                        <?php
+else: ?>
                             <ul class="meta-list">
                                 <li class="meta-item">
                                     <span class="meta-label">Name</span>
-                                    <span class="meta-value"><strong><?php echo htmlspecialchars($owner['name']); ?></strong></span>
+                                    <span class="meta-value"><strong><?php
+echo htmlspecialchars($owner['name']); ?></strong></span>
                                 </li>
                                 <li class="meta-item">
                                     <span class="meta-label">Email</span>
-                                    <span class="meta-value"><?php echo htmlspecialchars($owner['email']); ?></span>
+                                    <span class="meta-value"><?php
+echo htmlspecialchars($owner['email']); ?></span>
                                 </li>
                                 <li class="meta-item">
                                     <span class="meta-label">Billing Tier</span>
                                     <span class="meta-value">
-                                        <span class="badge badge-teal"><?php echo htmlspecialchars($owner['payment_plan'] ?? 'Free Plan'); ?></span>
+                                        <span class="badge badge-teal"><?php
+echo htmlspecialchars($owner['payment_plan'] ?? 'Free Plan'); ?></span>
                                     </span>
                                 </li>
                             </ul>
-                            <a href="index.php?route=admin/user-detail&id=<?php echo $owner['id']; ?>" class="btn btn-outline btn-full">View Owner Profile</a>
-                        <?php endif; ?>
+                            <a href="index.php?route=admin/user-detail&id=<?php
+echo $owner['id']; ?>" class="btn btn-outline btn-full">View Owner Profile</a>
+                        <?php
+endif; ?>
                     </div>
 
                     <!-- Statistics -->
@@ -494,15 +518,18 @@ $autoReplyRules = !empty($business['auto_reply_rules']) ? json_decode($business[
                         <ul class="meta-list">
                             <li class="meta-item">
                                 <span class="meta-label">Funnel Clicks</span>
-                                <span class="meta-value"><strong><?php echo number_format($metrics['clicks']); ?></strong> visits</span>
+                                <span class="meta-value"><strong><?php
+echo number_format($metrics['clicks']); ?></strong> visits</span>
                             </li>
                             <li class="meta-item">
                                 <span class="meta-label">Google Redirects</span>
-                                <span class="meta-value stat-highlight"><strong><?php echo number_format($metrics['redirects']); ?></strong> forwards</span>
+                                <span class="meta-value stat-highlight"><strong><?php
+echo number_format($metrics['redirects']); ?></strong> forwards</span>
                             </li>
                             <li class="meta-item">
                                 <span class="meta-label">Conversion Rate</span>
-                                <span class="meta-value stat-highlight" style="font-size:1rem;"><?php echo $metrics['conversion_rate']; ?>%</span>
+                                <span class="meta-value stat-highlight" style="font-size:1rem;"><?php
+echo $metrics['conversion_rate']; ?>%</span>
                             </li>
                         </ul>
 
@@ -510,11 +537,13 @@ $autoReplyRules = !empty($business['auto_reply_rules']) ? json_decode($business[
                         <ul class="meta-list">
                             <li class="meta-item">
                                 <span class="meta-label">Avg Rating</span>
-                                <span class="meta-value stat-highlight-amber" style="font-size:1rem;">★ <?php echo $avgRating; ?></span>
+                                <span class="meta-value stat-highlight-amber" style="font-size:1rem;">★ <?php
+echo $avgRating; ?></span>
                             </li>
                             <li class="meta-item">
                                 <span class="meta-label">Total Reviews</span>
-                                <span class="meta-value"><strong><?php echo $reviewCount; ?></strong> reviews</span>
+                                <span class="meta-value"><strong><?php
+echo $reviewCount; ?></strong> reviews</span>
                             </li>
                         </ul>
                     </div>

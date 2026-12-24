@@ -31,6 +31,15 @@ $isSuspended = ($currentUser['status'] ?? '') === 'suspended';
 $isExpired = ($currentUser['plan_status'] ?? '') === 'expired' || ($currentUser['status'] ?? '') === 'inactive' || $isSuspended;
 $awaitingPayment = class_exists('AuthController') && AuthController::requiresInitialPayment($currentUser);
 $currentPlanName = $currentUser['payment_plan'] ?? 'Free Trial';
+$ownerStores = [];
+try {
+    $storeList = $db->getPdo()->prepare('SELECT id,business_name FROM businesses WHERE owner_id=? AND archived_at IS NULL ORDER BY id ASC');
+    $storeList->execute([(int)$ownerId]);
+    $ownerStores = $storeList->fetchAll(PDO::FETCH_ASSOC);
+} catch (Throwable $storeListError) {
+    $ownerStores = [];
+}
+$activeBusinessId = (int)($_SESSION['active_business_id'] ?? ($ownerStores[0]['id'] ?? 0));
 ?>
 
 <script>
@@ -414,6 +423,9 @@ $currentPlanName = $currentUser['payment_plan'] ?? 'Free Trial';
         text-decoration: none;
         transition: background 0.15s ease, transform 0.12s ease;
     }
+    .sb-store-switcher { position: relative; z-index: 2; margin: 0.6rem 0.8rem; padding: 0.65rem; border: 1px solid rgba(255,255,255,.18); border-radius: 10px; color: var(--rx-white); }
+    .sb-store-switcher label { display:block; margin-bottom:.35rem; font-size:.7rem; font-weight:700; opacity:.8; }
+    .sb-store-switcher select { width:100%; min-width:0; border:1px solid rgba(255,255,255,.25); border-radius:7px; padding:.45rem; background:#fff; color:#071a36; font:inherit; font-size:.75rem; }
 
     .sb-user-card:hover {
         background: rgba(255, 255, 255, 0.17);
@@ -1066,6 +1078,18 @@ $currentPlanName = $currentUser['payment_plan'] ?? 'Free Trial';
         </li>
     </ul>
 
+    <?php if (count($ownerStores) > 1): ?>
+        <form method="post" action="index.php?route=business/select-store" class="sb-store-switcher">
+            <?= Csrf::inputField() ?>
+            <label for="sbStoreSelect">Your stores</label>
+            <select id="sbStoreSelect" name="store_id" onchange="this.form.submit()">
+                <?php foreach ($ownerStores as $storeOption): ?>
+                    <option value="<?= (int)$storeOption['id'] ?>" <?= (int)$storeOption['id']===$activeBusinessId?'selected':'' ?>><?= htmlspecialchars((string)$storeOption['business_name'],ENT_QUOTES,'UTF-8') ?></option>
+                <?php endforeach ?>
+            </select>
+        </form>
+    <?php endif ?>
+
     <!-- Footer: User card and Logout -->
     <div class="sb-footer">
         <a href="index.php?route=business/settings" class="sb-user-card" data-tooltip="Profile Settings (<?php echo $userName; ?>)" title="Open Profile Settings">
@@ -1080,7 +1104,7 @@ $currentPlanName = $currentUser['payment_plan'] ?? 'Free Trial';
         <?php if (isset($_SESSION['original_admin'])): ?>
             <a href="index.php?route=admin/switch-back" class="sb-admin-switch-btn" data-tooltip="Switch Back to Admin" title="Switch Back to Admin">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                <span>Switch to Admin</span>
+                <span>Back to Super Admin</span>
             </a>
         <?php endif; ?>
 

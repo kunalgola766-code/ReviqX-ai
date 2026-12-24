@@ -1,10 +1,11 @@
 <?php
+require_once __DIR__ . '/../../modules/auth/auth.php';
+SuperAdminAccess::requirePage();
+
 /**
  * physical_orders.php
  * Administrative panel to manage physical QR stand/tent orders.
  */
-
-require_once __DIR__ . '/../../modules/auth/auth.php';
 
 if (!isset($_SESSION['user']) || $_SESSION['user']['role'] !== 'admin') {
     redirect('/?route=login');
@@ -217,7 +218,8 @@ foreach ($orders as $ord) {
 <body>
 
 <div class="layout-container">
-    <?php include __DIR__ . '/sidebar.php'; ?>
+    <?php
+include __DIR__ . '/sidebar.php'; ?>
 
     <main class="main-content">
         
@@ -234,38 +236,49 @@ foreach ($orders as $ord) {
             </div>
         </div>
 
-        <?php if (!empty($success)): ?>
+        <?php
+if (!empty($success)): ?>
             <div class="alert alert-success animate-fade">
-                <span><?php echo htmlspecialchars($success); ?></span>
+                <span><?php
+echo htmlspecialchars($success); ?></span>
             </div>
-        <?php endif; ?>
-        <?php if (!empty($error)): ?>
+        <?php
+endif; ?>
+        <?php
+if (!empty($error)): ?>
             <div class="alert alert-danger animate-fade">
-                <span><?php echo htmlspecialchars($error); ?></span>
+                <span><?php
+echo htmlspecialchars($error); ?></span>
             </div>
-        <?php endif; ?>
+        <?php
+endif; ?>
 
         <!-- Stats -->
         <div class="stats-row">
             <div class="stat-card">
                 <span class="label">Total Orders</span>
-                <span class="value"><?php echo $totalOrders; ?></span>
+                <span class="value"><?php
+echo $totalOrders; ?></span>
             </div>
             <div class="stat-card amber">
                 <span class="label">Pending Verification</span>
-                <span class="value"><?php echo $pendingPayments; ?></span>
+                <span class="value"><?php
+echo $pendingPayments; ?></span>
             </div>
             <div class="stat-card blue">
                 <span class="label">Paid/Processing</span>
-                <span class="value"><?php echo $paidProcessing; ?></span>
+                <span class="value"><?php
+echo $paidProcessing; ?></span>
             </div>
             <div class="stat-card green">
                 <span class="label">Shipped/Delivered</span>
-                <span class="value"><?php echo $shippedDelivered; ?></span>
+                <span class="value"><?php
+echo $shippedDelivered; ?></span>
             </div>
             <div class="stat-card indigo">
                 <span class="label">Total Revenue</span>
-                <span class="value">₹<?php echo number_format($totalRevenue); ?></span>
+                <span class="value">₹<?php
+echo number_format($totalRevenue); ?></span>
             </div>
         </div>
 
@@ -289,66 +302,100 @@ foreach ($orders as $ord) {
                         </tr>
                     </thead>
                     <tbody>
-                        <?php if (empty($orders)): ?>
+                        <?php
+if (empty($orders)): ?>
                             <tr>
                                 <td colspan="8" style="text-align: center; color: var(--gray-400); padding: 3rem;">No physical QR orders have been placed yet.</td>
                             </tr>
-                        <?php else: ?>
-                            <?php foreach ($orders as $ord): ?>
+                        <?php
+else: ?>
+                            <?php
+foreach ($orders as $ord): ?>
                                 <tr>
                                     <td>
-                                        <div style="font-weight: 700; color: var(--gray-900);"><?php echo htmlspecialchars($ord['user_name']); ?></div>
-                                        <div style="font-size: 0.72rem; color: var(--gray-400);"><?php echo htmlspecialchars($ord['user_email']); ?></div>
+                                        <div style="font-weight: 700; color: var(--gray-900);"><?php
+echo htmlspecialchars($ord['user_name']); ?></div>
+                                        <div style="font-size: 0.72rem; color: var(--gray-400);"><?php
+echo htmlspecialchars($ord['user_email']); ?></div>
                                     </td>
                                     <td>
-                                        <span style="font-weight: 600;"><?php echo htmlspecialchars($ord['product_name']); ?></span>
+                                        <span style="font-weight: 600;"><?php
+echo htmlspecialchars($ord['product_name']); ?></span>
                                     </td>
-                                    <td style="font-weight: 700; text-align: center;"><?php echo (int)$ord['quantity']; ?></td>
-                                    <td style="font-weight: 800; color: var(--gray-900);">₹<?php echo number_format($ord['total_amount'], 2); ?></td>
+                                    <td style="font-weight: 700; text-align: center;"><?php
+echo (int)$ord['quantity']; ?></td>
+                                    <td style="font-weight: 800; color: var(--gray-900);">₹<?php
+echo number_format($ord['total_amount'], 2); ?></td>
                                     <td>
-                                        <?php if ($ord['payment_status'] === 'Payment Pending'): ?>
+                                        <?php
+if ($ord['payment_status'] === 'Payment Pending'): ?>
                                             <span class="badge badge-pending">Pending</span>
-                                        <?php elseif ($ord['payment_status'] === 'Verification Pending'): ?>
+                                        <?php
+elseif ($ord['payment_status'] === 'Verification Pending'): ?>
                                             <span class="badge badge-verifying">Verifying</span>
-                                        <?php elseif ($ord['payment_status'] === 'Paid'): ?>
+                                        <?php
+elseif ($ord['payment_status'] === 'Paid'): ?>
                                             <span class="badge badge-paid">Paid</span>
-                                        <?php else: ?>
-                                            <span class="badge badge-failed"><?php echo htmlspecialchars($ord['payment_status']); ?></span>
-                                        <?php endif; ?>
+                                        <?php
+else: ?>
+                                            <span class="badge badge-failed"><?php
+echo htmlspecialchars($ord['payment_status']); ?></span>
+                                        <?php
+endif; ?>
                                     </td>
                                     <td>
-                                        <?php if ($ord['order_status'] === 'Payment Pending'): ?>
+                                        <?php
+if ($ord['order_status'] === 'Payment Pending'): ?>
                                             <span class="badge badge-pending">Unpaid</span>
-                                        <?php elseif ($ord['order_status'] === 'Paid'): ?>
+                                        <?php
+elseif ($ord['order_status'] === 'Paid'): ?>
                                             <span class="badge badge-verifying">Paid</span>
-                                        <?php elseif ($ord['order_status'] === 'Processing'): ?>
+                                        <?php
+elseif ($ord['order_status'] === 'Processing'): ?>
                                             <span class="badge badge-processing">Processing</span>
-                                        <?php elseif ($ord['order_status'] === 'Shipped'): ?>
+                                        <?php
+elseif ($ord['order_status'] === 'Shipped'): ?>
                                             <span class="badge badge-shipped">Shipped</span>
-                                        <?php elseif ($ord['order_status'] === 'Delivered'): ?>
+                                        <?php
+elseif ($ord['order_status'] === 'Delivered'): ?>
                                             <span class="badge badge-delivered">Delivered</span>
-                                        <?php else: ?>
-                                            <span class="badge badge-cancelled"><?php echo htmlspecialchars($ord['order_status']); ?></span>
-                                        <?php endif; ?>
+                                        <?php
+else: ?>
+                                            <span class="badge badge-cancelled"><?php
+echo htmlspecialchars($ord['order_status']); ?></span>
+                                        <?php
+endif; ?>
                                     </td>
                                     <td>
-                                        <?php if (!empty($ord['transaction_number'])): ?>
+                                        <?php
+if (!empty($ord['transaction_number'])): ?>
                                             <code style="background: var(--gray-100); padding: 0.2rem 0.4rem; border-radius: 4px; font-weight: 700; font-size: 0.78rem;">
-                                                <?php echo htmlspecialchars($ord['transaction_number']); ?>
+                                                <?php
+echo htmlspecialchars($ord['transaction_number']); ?>
                                             </code>
-                                        <?php else: ?>
+                                        <?php
+else: ?>
                                             <span style="color: var(--gray-400); font-style: italic; font-size: 0.78rem;">None</span>
-                                        <?php endif; ?>
+                                        <?php
+endif; ?>
                                     </td>
                                     <td>
                                         <div class="action-btn-group" style="justify-content: center;">
-                                            <button type="button" class="btn-action btn-action-view" onclick='showOrderDetails(<?php echo json_encode($ord, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>)'>View</button>
-                                            <button type="button" class="btn-action btn-action-status" onclick="openStatusModal(<?php echo $ord['id']; ?>, '<?php echo htmlspecialchars($ord['payment_status']); ?>', '<?php echo htmlspecialchars($ord['order_status']); ?>', '<?php echo htmlspecialchars($ord['transaction_number'] ?? ''); ?>', '<?php echo htmlspecialchars($ord['admin_notes'] ?? ''); ?>')">Change Status</button>
+                                            <button type="button" class="btn-action btn-action-view" onclick='showOrderDetails(<?php
+echo json_encode($ord, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>)'>View</button>
+                                            <button type="button" class="btn-action btn-action-status" onclick="openStatusModal(<?php
+echo $ord['id']; ?>, '<?php
+echo htmlspecialchars($ord['payment_status']); ?>', '<?php
+echo htmlspecialchars($ord['order_status']); ?>', '<?php
+echo htmlspecialchars($ord['transaction_number'] ?? ''); ?>', '<?php
+echo htmlspecialchars($ord['admin_notes'] ?? ''); ?>')">Change Status</button>
                                         </div>
                                     </td>
                                 </tr>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
+                            <?php
+endforeach; ?>
+                        <?php
+endif; ?>
                     </tbody>
                 </table>
             </div>

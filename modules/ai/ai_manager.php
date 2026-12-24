@@ -1794,6 +1794,28 @@ class AIPromptController {
             echo json_encode(['success'=>false,'error'=>'Review generation is unavailable.']);
             return;
         }
+        $reviewSettings = is_array($business['ai_review_info'] ?? null)
+            ? $business['ai_review_info']
+            : (json_decode((string)($business['ai_review_info'] ?? ''), true) ?: []);
+        $dailyReviewLimit = (int)($reviewSettings['daily_review_limit'] ?? 0);
+        if ($dailyReviewLimit > 0) {
+            try {
+                $limitCheck = $db->getPdo()->prepare("SELECT COUNT(*) FROM analytics_events WHERE place_id=? AND event_type='generate_review' AND created_at >= CURRENT_DATE");
+                $limitCheck->execute([$placeId]);
+                if ((int)$limitCheck->fetchColumn() >= $dailyReviewLimit) {
+                    http_response_code(429);
+                    header('Content-Type: application/json; charset=utf-8');
+                    echo json_encode(['success'=>false,'error'=>'This store has reached its daily AI review draft limit. Please try again tomorrow.']);
+                    return;
+                }
+            } catch (Throwable $limitError) {
+                write_debug_log('AI API DB Error', 'Could not verify the configured daily review limit.');
+                http_response_code(503);
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success'=>false,'error'=>'Review generation is temporarily unavailable.']);
+                return;
+            }
+        }
         if ($owner) {
             require_once __DIR__ . '/../auth/auth.php';
             $isExpired = AuthController::requiresInitialPayment($owner) || in_array($owner['plan_status'] ?? '', ['expired', 'inactive'], true) || ($owner['status'] ?? '') === 'inactive' || (!empty($owner['plan_expires_at']) && strtotime($owner['plan_expires_at']) < time());

@@ -1,11 +1,12 @@
 <?php
+require_once __DIR__ . '/../../modules/auth/auth.php';
+SuperAdminAccess::requirePage();
+
 /**
  * referrals.php
  * Admin Panel Referrals Console — Improved UI/UX matching platform design tokens and architecture.
  * Dedicated Referral Partners, 40% Commissions, and Payout Approvals.
  */
-
-require_once __DIR__ . '/../../modules/auth/auth.php';
 
 if (!isset($_SESSION['user']) || $_SESSION['user']['role'] !== 'admin') {
     redirect('/?route=login');
@@ -440,7 +441,8 @@ foreach ($withdrawals as $w) {
 </head>
 <body>
     <div class="layout-container">
-        <?php include __DIR__ . '/sidebar.php'; ?>
+        <?php
+include __DIR__ . '/sidebar.php'; ?>
 
         <main class="main-content">
             <!-- Page Header -->
@@ -455,7 +457,8 @@ foreach ($withdrawals as $w) {
                     </div>
                 </div>
                 <div style="display:flex;gap:0.75rem;align-items:center;">
-                    <a href="<?php echo htmlspecialchars($config['app_url']); ?>/referral/signup/" target="_blank" class="btn-top-action" style="background:var(--rx-deep-blue);color:var(--rx-white);border-color:var(--rx-deep-blue);">
+                    <a href="<?php
+echo htmlspecialchars($config['app_url']); ?>/referral/signup/" target="_blank" class="btn-top-action" style="background:var(--rx-deep-blue);color:var(--rx-white);border-color:var(--rx-deep-blue);">
                         <i class="fa-solid fa-user-plus"></i>
                         <span>New Partner Signup</span>
                     </a>
@@ -463,18 +466,24 @@ foreach ($withdrawals as $w) {
             </div>
 
             <!-- Toast Messages -->
-            <?php if (!empty($successMsg)): ?>
+            <?php
+if (!empty($successMsg)): ?>
                 <div class="alert-toast alert-success">
                     <i class="fa-solid fa-circle-check"></i>
-                    <span><?php echo htmlspecialchars($successMsg); ?></span>
+                    <span><?php
+echo htmlspecialchars($successMsg); ?></span>
                 </div>
-            <?php endif; ?>
-            <?php if (!empty($errorMsg)): ?>
+            <?php
+endif; ?>
+            <?php
+if (!empty($errorMsg)): ?>
                 <div class="alert-toast alert-danger">
                     <i class="fa-solid fa-circle-exclamation"></i>
-                    <span><?php echo htmlspecialchars($errorMsg); ?></span>
+                    <span><?php
+echo htmlspecialchars($errorMsg); ?></span>
                 </div>
-            <?php endif; ?>
+            <?php
+endif; ?>
 
             <!-- Metrics / Stats Row -->
             <div class="stats-row">
@@ -484,7 +493,8 @@ foreach ($withdrawals as $w) {
                     </div>
                     <div class="stat-info">
                         <span class="stat-label">Total Partners</span>
-                        <span class="stat-val"><?php echo number_format($metrics['total_partners'] ?? 0); ?></span>
+                        <span class="stat-val"><?php
+echo number_format($metrics['total_partners'] ?? 0); ?></span>
                         <span class="stat-sub">Active affiliate accounts</span>
                     </div>
                 </div>
@@ -495,8 +505,10 @@ foreach ($withdrawals as $w) {
                     </div>
                     <div class="stat-info">
                         <span class="stat-label">Referred Customers</span>
-                        <span class="stat-val"><?php echo number_format($metrics['total_referred_customers'] ?? 0); ?></span>
-                        <span class="stat-sub"><?php echo number_format($metrics['total_onboarded_businesses'] ?? 0); ?> onboarded businesses</span>
+                        <span class="stat-val"><?php
+echo number_format($metrics['total_referred_customers'] ?? 0); ?></span>
+                        <span class="stat-sub"><?php
+echo number_format($metrics['total_onboarded_businesses'] ?? 0); ?> onboarded businesses</span>
                     </div>
                 </div>
 
@@ -506,7 +518,8 @@ foreach ($withdrawals as $w) {
                     </div>
                     <div class="stat-info">
                         <span class="stat-label">Commissions Paid</span>
-                        <span class="stat-val">₹<?php echo number_format($metrics['total_commission_paid'] ?? 0, 2); ?></span>
+                        <span class="stat-val">₹<?php
+echo number_format($metrics['total_commission_paid'] ?? 0, 2); ?></span>
                         <span class="stat-sub">40% cash disbursed</span>
                     </div>
                 </div>
@@ -517,34 +530,46 @@ foreach ($withdrawals as $w) {
                     </div>
                     <div class="stat-info">
                         <span class="stat-label">Pending Payouts</span>
-                        <span class="stat-val"><?php echo $pendingWithdrawalsCount; ?> Requests</span>
-                        <span class="stat-sub">₹<?php echo number_format($metrics['total_commission_pending'] ?? 0, 2); ?> waiting approval</span>
+                        <span class="stat-val"><?php
+echo $pendingWithdrawalsCount; ?> Requests</span>
+                        <span class="stat-sub">₹<?php
+echo number_format($metrics['total_commission_pending'] ?? 0, 2); ?> waiting approval</span>
                     </div>
                 </div>
             </div>
 
             <!-- Tabs Navigation -->
             <div class="tabs-nav">
-                <a href="index.php?route=admin/referrals&tab=partners" class="tab-link <?php echo ($currentTab === 'partners') ? 'active' : ''; ?>">
+                <a href="index.php?route=admin/referrals&tab=partners" class="tab-link <?php
+echo ($currentTab === 'partners') ? 'active' : ''; ?>">
                     <i class="fa-solid fa-users"></i>
                     <span>Referral Partners</span>
-                    <span class="tab-badge"><?php echo count($partners); ?></span>
+                    <span class="tab-badge"><?php
+echo count($partners); ?></span>
                 </a>
 
-                <a href="index.php?route=admin/referrals&tab=commissions" class="tab-link <?php echo ($currentTab === 'commissions') ? 'active' : ''; ?>">
+                <a href="index.php?route=admin/referrals&tab=commissions" class="tab-link <?php
+echo ($currentTab === 'commissions') ? 'active' : ''; ?>">
                     <i class="fa-solid fa-list-check"></i>
                     <span>Commissions Ledger</span>
-                    <span class="tab-badge"><?php echo count($commissions); ?></span>
+                    <span class="tab-badge"><?php
+echo count($commissions); ?></span>
                 </a>
 
-                <a href="index.php?route=admin/referrals&tab=withdrawals" class="tab-link <?php echo ($currentTab === 'withdrawals') ? 'active' : ''; ?>">
+                <a href="index.php?route=admin/referrals&tab=withdrawals" class="tab-link <?php
+echo ($currentTab === 'withdrawals') ? 'active' : ''; ?>">
                     <i class="fa-solid fa-money-bill-transfer"></i>
                     <span>Withdrawal Requests</span>
-                    <?php if ($pendingWithdrawalsCount > 0): ?>
-                        <span class="tab-badge pending"><?php echo $pendingWithdrawalsCount; ?> pending</span>
-                    <?php else: ?>
-                        <span class="tab-badge"><?php echo count($withdrawals); ?></span>
-                    <?php endif; ?>
+                    <?php
+if ($pendingWithdrawalsCount > 0): ?>
+                        <span class="tab-badge pending"><?php
+echo $pendingWithdrawalsCount; ?> pending</span>
+                    <?php
+else: ?>
+                        <span class="tab-badge"><?php
+echo count($withdrawals); ?></span>
+                    <?php
+endif; ?>
                 </a>
             </div>
 
@@ -560,7 +585,8 @@ foreach ($withdrawals as $w) {
             </div>
 
             <!-- Tab 1: Partners Directory -->
-            <?php if ($currentTab === 'partners'): ?>
+            <?php
+if ($currentTab === 'partners'): ?>
                 <div class="table-card">
                     <div class="table-wrap">
                         <table id="referralsTable">
@@ -577,7 +603,8 @@ foreach ($withdrawals as $w) {
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php if (empty($partners)): ?>
+                                <?php
+if (empty($partners)): ?>
                                     <tr>
                                         <td colspan="8">
                                             <div class="empty-state">
@@ -587,72 +614,99 @@ foreach ($withdrawals as $w) {
                                             </div>
                                         </td>
                                     </tr>
-                                <?php else: ?>
-                                    <?php foreach ($partners as $p): ?>
+                                <?php
+else: ?>
+                                    <?php
+foreach ($partners as $p): ?>
                                         <?php
-                                        $initials = strtoupper(substr($p['name'] ?? 'P', 0, 2));
+$initials = strtoupper(substr($p['name'] ?? 'P', 0, 2));
                                         $appUrl = rtrim($config['app_url'], '/');
                                         $refUrl = $appUrl . '/?ref=' . urlencode($p['referral_code']);
                                         ?>
                                         <tr class="searchable-row">
                                             <td>
                                                 <div class="partner-cell">
-                                                    <div class="partner-av"><?php echo htmlspecialchars($initials); ?></div>
+                                                    <div class="partner-av"><?php
+echo htmlspecialchars($initials); ?></div>
                                                     <div class="partner-meta">
-                                                        <span class="partner-name"><?php echo htmlspecialchars($p['name']); ?></span>
-                                                        <span class="partner-email"><?php echo htmlspecialchars($p['email']); ?></span>
-                                                        <?php if (!empty($p['phone'])): ?>
-                                                            <span class="partner-phone"><i class="fa-solid fa-phone" style="font-size:0.65rem;"></i> <?php echo htmlspecialchars($p['phone']); ?></span>
-                                                        <?php endif; ?>
+                                                        <span class="partner-name"><?php
+echo htmlspecialchars($p['name']); ?></span>
+                                                        <span class="partner-email"><?php
+echo htmlspecialchars($p['email']); ?></span>
+                                                        <?php
+if (!empty($p['phone'])): ?>
+                                                            <span class="partner-phone"><i class="fa-solid fa-phone" style="font-size:0.65rem;"></i> <?php
+echo htmlspecialchars($p['phone']); ?></span>
+                                                        <?php
+endif; ?>
                                                     </div>
                                                 </div>
                                             </td>
                                             <td>
-                                                <span class="code-chip" onclick="copyLink('<?php echo htmlspecialchars($refUrl); ?>', '<?php echo htmlspecialchars($p['referral_code']); ?>')" title="Click to copy link">
+                                                <span class="code-chip" onclick="copyLink('<?php
+echo htmlspecialchars($refUrl); ?>', '<?php
+echo htmlspecialchars($p['referral_code']); ?>')" title="Click to copy link">
                                                     <i class="fa-solid fa-copy"></i>
-                                                    <span><?php echo htmlspecialchars($p['referral_code']); ?></span>
+                                                    <span><?php
+echo htmlspecialchars($p['referral_code']); ?></span>
                                                 </span>
                                             </td>
                                             <td>
-                                                <span style="font-weight:800;color:var(--gray-900);"><?php echo (int)($p['referred_users_count'] ?? 0); ?></span>
+                                                <span style="font-weight:800;color:var(--gray-900);"><?php
+echo (int)($p['referred_users_count'] ?? 0); ?></span>
                                                 <span style="font-size:0.75rem;color:var(--gray-500);"> users</span>
                                             </td>
                                             <td>
-                                                <span style="font-weight:800;color:var(--gray-900);"><?php echo (int)($p['onboarded_businesses_count'] ?? 0); ?></span>
+                                                <span style="font-weight:800;color:var(--gray-900);"><?php
+echo (int)($p['onboarded_businesses_count'] ?? 0); ?></span>
                                                 <span style="font-size:0.75rem;color:var(--gray-500);"> biz</span>
                                             </td>
                                             <td>
                                                 <span style="font-weight:900;color:var(--green-700);font-size:0.95rem;">
-                                                    ₹<?php echo number_format((float)($p['total_commission_earned'] ?? 0), 2); ?>
+                                                    ₹<?php
+echo number_format((float)($p['total_commission_earned'] ?? 0), 2); ?>
                                                 </span>
                                             </td>
                                             <td style="font-size:0.78rem;">
-                                                <?php if (!empty($p['upi_id'])): ?>
-                                                    <div><strong>UPI:</strong> <code><?php echo htmlspecialchars($p['upi_id']); ?></code></div>
-                                                <?php endif; ?>
-                                                <?php if (!empty($p['account_number'])): ?>
-                                                    <div><strong>A/C:</strong> <?php echo htmlspecialchars($p['account_number']); ?> (<?php echo htmlspecialchars($p['ifsc_code'] ?? ''); ?>)</div>
-                                                <?php endif; ?>
-                                                <?php if (empty($p['upi_id']) && empty($p['account_number'])): ?>
+                                                <?php
+if (!empty($p['upi_id'])): ?>
+                                                    <div><strong>UPI:</strong> <code><?php
+echo htmlspecialchars($p['upi_id']); ?></code></div>
+                                                <?php
+endif; ?>
+                                                <?php
+if (!empty($p['account_number'])): ?>
+                                                    <div><strong>A/C:</strong> <?php
+echo htmlspecialchars($p['account_number']); ?> (<?php
+echo htmlspecialchars($p['ifsc_code'] ?? ''); ?>)</div>
+                                                <?php
+endif; ?>
+                                                <?php
+if (empty($p['upi_id']) && empty($p['account_number'])): ?>
                                                     <span style="color:var(--gray-400);font-style:italic;">Not provided</span>
-                                                <?php endif; ?>
+                                                <?php
+endif; ?>
                                             </td>
                                             <td style="font-size:0.78rem;color:var(--gray-500);">
-                                                <?php echo !empty($p['created_at']) ? date('M d, Y', strtotime($p['created_at'])) : '—'; ?>
+                                                <?php
+echo !empty($p['created_at']) ? date('M d, Y', strtotime($p['created_at'])) : '—'; ?>
                                             </td>
                                             <td>
                                                 <span class="badge-status badge-active">Active</span>
                                             </td>
                                         </tr>
-                                    <?php endforeach; ?>
-                                <?php endif; ?>
+                                    <?php
+endforeach; ?>
+                                <?php
+endif; ?>
                             </tbody>
                         </table>
                     </div>
                 </div>
 
             <!-- Tab 2: Commissions Ledger -->
-            <?php elseif ($currentTab === 'commissions'): ?>
+            <?php
+elseif ($currentTab === 'commissions'): ?>
                 <div class="table-card">
                     <div class="table-wrap">
                         <table id="referralsTable">
@@ -669,7 +723,8 @@ foreach ($withdrawals as $w) {
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php if (empty($commissions)): ?>
+                                <?php
+if (empty($commissions)): ?>
                                     <tr>
                                         <td colspan="8">
                                             <div class="empty-state">
@@ -679,52 +734,71 @@ foreach ($withdrawals as $w) {
                                             </div>
                                         </td>
                                     </tr>
-                                <?php else: ?>
-                                    <?php foreach ($commissions as $c): ?>
+                                <?php
+else: ?>
+                                    <?php
+foreach ($commissions as $c): ?>
                                         <tr class="searchable-row">
                                             <td>
-                                                <div style="font-weight:800;color:var(--gray-900);"><?php echo htmlspecialchars($c['referrer_name'] ?? 'Partner'); ?></div>
-                                                <div style="font-size:0.75rem;color:var(--gray-500);"><?php echo htmlspecialchars($c['referrer_email'] ?? ''); ?></div>
-                                                <?php if (!empty($c['referral_code'])): ?>
-                                                    <span style="font-size:0.7rem;color:var(--green-700);font-weight:700;">Code: <?php echo htmlspecialchars($c['referral_code']); ?></span>
-                                                <?php endif; ?>
+                                                <div style="font-weight:800;color:var(--gray-900);"><?php
+echo htmlspecialchars($c['referrer_name'] ?? 'Partner'); ?></div>
+                                                <div style="font-size:0.75rem;color:var(--gray-500);"><?php
+echo htmlspecialchars($c['referrer_email'] ?? ''); ?></div>
+                                                <?php
+if (!empty($c['referral_code'])): ?>
+                                                    <span style="font-size:0.7rem;color:var(--green-700);font-weight:700;">Code: <?php
+echo htmlspecialchars($c['referral_code']); ?></span>
+                                                <?php
+endif; ?>
                                             </td>
                                             <td>
-                                                <div style="font-weight:700;color:var(--gray-900);"><?php echo htmlspecialchars($c['buyer_name'] ?? 'Customer'); ?></div>
-                                                <div style="font-size:0.75rem;color:var(--gray-500);"><?php echo htmlspecialchars($c['buyer_email'] ?? ''); ?></div>
+                                                <div style="font-weight:700;color:var(--gray-900);"><?php
+echo htmlspecialchars($c['buyer_name'] ?? 'Customer'); ?></div>
+                                                <div style="font-size:0.75rem;color:var(--gray-500);"><?php
+echo htmlspecialchars($c['buyer_email'] ?? ''); ?></div>
                                             </td>
                                             <td>
-                                                <span style="font-weight:700;color:var(--gray-800);"><?php echo htmlspecialchars($c['plan_name']); ?></span>
+                                                <span style="font-weight:700;color:var(--gray-800);"><?php
+echo htmlspecialchars($c['plan_name']); ?></span>
                                             </td>
                                             <td>
-                                                ₹<?php echo number_format((float)$c['plan_price'], 2); ?>
+                                                ₹<?php
+echo number_format((float)$c['plan_price'], 2); ?>
                                             </td>
                                             <td>
                                                 <span style="font-weight:900;color:var(--green-700);font-size:0.95rem;">
-                                                    ₹<?php echo number_format((float)$c['commission_amount'], 2); ?>
+                                                    ₹<?php
+echo number_format((float)$c['commission_amount'], 2); ?>
                                                 </span>
                                             </td>
                                             <td>
-                                                <span class="badge-status <?php echo ($c['status'] === 'paid') ? 'badge-paid' : 'badge-credited'; ?>">
-                                                    <?php echo ucfirst($c['status']); ?>
+                                                <span class="badge-status <?php
+echo ($c['status'] === 'paid') ? 'badge-paid' : 'badge-credited'; ?>">
+                                                    <?php
+echo ucfirst($c['status']); ?>
                                                 </span>
                                             </td>
                                             <td style="font-family:monospace;font-size:0.75rem;">
-                                                <?php echo htmlspecialchars($c['order_id'] ?? '—'); ?>
+                                                <?php
+echo htmlspecialchars($c['order_id'] ?? '—'); ?>
                                             </td>
                                             <td style="font-size:0.78rem;color:var(--gray-500);">
-                                                <?php echo !empty($c['created_at']) ? date('M d, Y g:i A', strtotime($c['created_at'])) : '—'; ?>
+                                                <?php
+echo !empty($c['created_at']) ? date('M d, Y g:i A', strtotime($c['created_at'])) : '—'; ?>
                                             </td>
                                         </tr>
-                                    <?php endforeach; ?>
-                                <?php endif; ?>
+                                    <?php
+endforeach; ?>
+                                <?php
+endif; ?>
                             </tbody>
                         </table>
                     </div>
                 </div>
 
             <!-- Tab 3: Withdrawal Requests -->
-            <?php elseif ($currentTab === 'withdrawals'): ?>
+            <?php
+elseif ($currentTab === 'withdrawals'): ?>
                 <div class="table-card">
                     <div class="table-wrap">
                         <table id="referralsTable">
@@ -740,7 +814,8 @@ foreach ($withdrawals as $w) {
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php if (empty($withdrawals)): ?>
+                                <?php
+if (empty($withdrawals)): ?>
                                     <tr>
                                         <td colspan="7">
                                             <div class="empty-state">
@@ -750,30 +825,39 @@ foreach ($withdrawals as $w) {
                                             </div>
                                         </td>
                                     </tr>
-                                <?php else: ?>
-                                    <?php foreach ($withdrawals as $w): ?>
+                                <?php
+else: ?>
+                                    <?php
+foreach ($withdrawals as $w): ?>
                                         <?php
-                                        $isPartnerWithdrawal = !empty($w['is_partner_withdrawal']);
+$isPartnerWithdrawal = !empty($w['is_partner_withdrawal']);
                                         ?>
                                         <tr class="searchable-row">
                                             <td>
-                                                <div style="font-weight:800;color:var(--gray-900);"><?php echo htmlspecialchars($w['user_name'] ?? 'Partner'); ?></div>
-                                                <div style="font-size:0.75rem;color:var(--gray-500);"><?php echo htmlspecialchars($w['user_email'] ?? ''); ?></div>
-                                                <?php if (!empty($w['referral_code'])): ?>
-                                                    <span style="font-size:0.72rem;color:var(--green-700);font-weight:700;">Code: <?php echo htmlspecialchars($w['referral_code']); ?></span>
-                                                <?php endif; ?>
+                                                <div style="font-weight:800;color:var(--gray-900);"><?php
+echo htmlspecialchars($w['user_name'] ?? 'Partner'); ?></div>
+                                                <div style="font-size:0.75rem;color:var(--gray-500);"><?php
+echo htmlspecialchars($w['user_email'] ?? ''); ?></div>
+                                                <?php
+if (!empty($w['referral_code'])): ?>
+                                                    <span style="font-size:0.72rem;color:var(--green-700);font-weight:700;">Code: <?php
+echo htmlspecialchars($w['referral_code']); ?></span>
+                                                <?php
+endif; ?>
                                             </td>
                                             <td>
                                                 <span style="font-size:1.05rem;font-weight:900;color:var(--gray-900);">
-                                                    ₹<?php echo number_format((float)$w['amount'], 2); ?>
+                                                    ₹<?php
+echo number_format((float)$w['amount'], 2); ?>
                                                 </span>
                                             </td>
                                             <td>
-                                                <span style="font-weight:700;"><?php echo htmlspecialchars($w['payout_method']); ?></span>
+                                                <span style="font-weight:700;"><?php
+echo htmlspecialchars($w['payout_method']); ?></span>
                                             </td>
                                             <td style="font-size:0.8rem;">
-                                                <?php 
-                                                $details = json_decode($w['payout_details'] ?? '', true);
+                                                <?php
+$details = json_decode($w['payout_details'] ?? '', true);
                                                 if (is_array($details)) {
                                                     if (!empty($details['upi_id'])) echo "<div><strong>UPI:</strong> <code>" . htmlspecialchars($details['upi_id']) . "</code></div>";
                                                     if (!empty($details['account_number'])) {
@@ -786,31 +870,40 @@ foreach ($withdrawals as $w) {
                                                 ?>
                                             </td>
                                             <td>
-                                                <span class="badge-status <?php echo ($w['status'] === 'completed') ? 'badge-completed' : (($w['status'] === 'rejected') ? 'badge-rejected' : 'badge-pending'); ?>">
-                                                    <?php echo ucfirst($w['status']); ?>
+                                                <span class="badge-status <?php
+echo ($w['status'] === 'completed') ? 'badge-completed' : (($w['status'] === 'rejected') ? 'badge-rejected' : 'badge-pending'); ?>">
+                                                    <?php
+echo ucfirst($w['status']); ?>
                                                 </span>
                                             </td>
                                             <td style="font-size:0.78rem;color:var(--gray-500);">
-                                                <?php echo !empty($w['requested_at']) ? date('M d, Y g:i A', strtotime($w['requested_at'])) : '—'; ?>
+                                                <?php
+echo !empty($w['requested_at']) ? date('M d, Y g:i A', strtotime($w['requested_at'])) : '—'; ?>
                                             </td>
                                             <td>
-                                                <?php if ($w['status'] === 'pending'): ?>
+                                                <?php
+if ($w['status'] === 'pending'): ?>
                                                     <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
                                                         <form method="POST" action="index.php?route=admin/referrals&tab=withdrawals" style="display:inline;">
                                                             <input type="hidden" name="action" value="update_withdrawal">
-                                                            <input type="hidden" name="withdrawal_id" value="<?php echo $w['id']; ?>">
-                                                            <input type="hidden" name="is_partner_withdrawal" value="<?php echo $isPartnerWithdrawal ? '1' : '0'; ?>">
+                                                            <input type="hidden" name="withdrawal_id" value="<?php
+echo $w['id']; ?>">
+                                                            <input type="hidden" name="is_partner_withdrawal" value="<?php
+echo $isPartnerWithdrawal ? '1' : '0'; ?>">
                                                             <input type="hidden" name="status" value="completed">
                                                             <input type="hidden" name="admin_notes" value="Processed via UPI / Bank transfer">
-                                                            <button type="submit" class="btn-action btn-approve" onclick="return confirm('Confirm payout of ₹<?php echo number_format($w['amount'], 2); ?> completed?');">
+                                                            <button type="submit" class="btn-action btn-approve" onclick="return confirm('Confirm payout of ₹<?php
+echo number_format($w['amount'], 2); ?> completed?');">
                                                                 <i class="fa-solid fa-check"></i> Mark Paid
                                                             </button>
                                                         </form>
 
                                                         <form method="POST" action="index.php?route=admin/referrals&tab=withdrawals" style="display:inline;">
                                                             <input type="hidden" name="action" value="update_withdrawal">
-                                                            <input type="hidden" name="withdrawal_id" value="<?php echo $w['id']; ?>">
-                                                            <input type="hidden" name="is_partner_withdrawal" value="<?php echo $isPartnerWithdrawal ? '1' : '0'; ?>">
+                                                            <input type="hidden" name="withdrawal_id" value="<?php
+echo $w['id']; ?>">
+                                                            <input type="hidden" name="is_partner_withdrawal" value="<?php
+echo $isPartnerWithdrawal ? '1' : '0'; ?>">
                                                             <input type="hidden" name="status" value="rejected">
                                                             <input type="hidden" name="admin_notes" value="Declined by administrator">
                                                             <button type="submit" class="btn-action btn-reject" onclick="return confirm('Reject this withdrawal request?');">
@@ -818,20 +911,25 @@ foreach ($withdrawals as $w) {
                                                             </button>
                                                         </form>
                                                     </div>
-                                                <?php else: ?>
+                                                <?php
+else: ?>
                                                     <span style="font-size:0.76rem;color:var(--gray-500);font-weight:600;">
                                                         <i class="fa-solid fa-circle-check" style="color:var(--green-500);"></i> Completed
                                                     </span>
-                                                <?php endif; ?>
+                                                <?php
+endif; ?>
                                             </td>
                                         </tr>
-                                    <?php endforeach; ?>
-                                <?php endif; ?>
+                                    <?php
+endforeach; ?>
+                                <?php
+endif; ?>
                             </tbody>
                         </table>
                     </div>
                 </div>
-            <?php endif; ?>
+            <?php
+endif; ?>
         </main>
     </div>
 

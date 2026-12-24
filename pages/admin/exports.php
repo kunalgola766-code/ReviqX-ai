@@ -1,12 +1,13 @@
 <?php
+require_once __DIR__ . '/../../modules/auth/auth.php';
+SuperAdminAccess::requirePage();
+
 /**
  * exports.php
  * Admin Panel Advanced Export System to export combined user and business information.
  * Optimized with duplicate prevention, plain text phone formatting, custom filter parameters,
  * and exclusion of referral data, last login, onboarding, connected business date, and plan expiry date.
  */
-
-require_once __DIR__ . '/../../modules/auth/auth.php';
 
 if (!isset($_SESSION['user']) || $_SESSION['user']['role'] !== 'admin') {
     redirect('/?route=login');
@@ -659,7 +660,8 @@ if (!empty($exportFormat) && in_array($exportFormat, ['csv', 'excel'])) {
 </head>
 <body>
     <div class="layout-container">
-        <?php include __DIR__ . '/sidebar.php'; ?>
+        <?php
+include __DIR__ . '/sidebar.php'; ?>
 
         <main class="main-content">
             <!-- ═══════ PAGE HEADER BANNER ═══════ -->
@@ -684,28 +686,32 @@ if (!empty($exportFormat) && in_array($exportFormat, ['csv', 'excel'])) {
                 <div class="stat-card">
                     <div class="stat-card-icon"><i class="fa-solid fa-users"></i></div>
                     <div>
-                        <div class="stat-card-val"><?php echo $totalLeadsCount; ?></div>
+                        <div class="stat-card-val"><?php
+echo $totalLeadsCount; ?></div>
                         <div class="stat-card-lbl">Filtered Leads</div>
                     </div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-card-icon" style="background:var(--rx-ice-blue); color:var(--rx-deep-blue);"><i class="fa-solid fa-circle-check"></i></div>
                     <div>
-                        <div class="stat-card-val"><?php echo $activeAccountsCount; ?></div>
+                        <div class="stat-card-val"><?php
+echo $activeAccountsCount; ?></div>
                         <div class="stat-card-lbl">Active Accounts</div>
                     </div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-card-icon" style="background:var(--rx-cloud-white); color:var(--rx-deep-blue);"><i class="fa-solid fa-store"></i></div>
                     <div>
-                        <div class="stat-card-val"><?php echo $withBizCount; ?></div>
+                        <div class="stat-card-val"><?php
+echo $withBizCount; ?></div>
                         <div class="stat-card-lbl">Business Profiles</div>
                     </div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-card-icon" style="background:#FEF3C7; color:#D97706;"><i class="fa-brands fa-google"></i></div>
                     <div>
-                        <div class="stat-card-val"><?php echo $gmbCount; ?></div>
+                        <div class="stat-card-val"><?php
+echo $gmbCount; ?></div>
                         <div class="stat-card-lbl">GMB Connected</div>
                     </div>
                 </div>
@@ -731,10 +737,14 @@ if (!empty($exportFormat) && in_array($exportFormat, ['csv', 'excel'])) {
                         <div class="form-group">
                             <label class="form-label" for="status"><i class="fa-solid fa-user-shield"></i> Account Status</label>
                             <select class="form-control" name="status" id="status">
-                                <option value="all" <?php echo $status === 'all' ? 'selected' : ''; ?>>All Accounts</option>
-                                <option value="active" <?php echo $status === 'active' ? 'selected' : ''; ?>>Active Accounts Only</option>
-                                <option value="suspended" <?php echo $status === 'suspended' ? 'selected' : ''; ?>>Suspended / Inactive</option>
-                                <option value="deleted" <?php echo $status === 'deleted' ? 'selected' : ''; ?>>Deleted Lead Accounts</option>
+                                <option value="all" <?php
+echo $status === 'all' ? 'selected' : ''; ?>>All Accounts</option>
+                                <option value="active" <?php
+echo $status === 'active' ? 'selected' : ''; ?>>Active Accounts Only</option>
+                                <option value="suspended" <?php
+echo $status === 'suspended' ? 'selected' : ''; ?>>Suspended / Inactive</option>
+                                <option value="deleted" <?php
+echo $status === 'deleted' ? 'selected' : ''; ?>>Deleted Lead Accounts</option>
                             </select>
                         </div>
 
@@ -742,13 +752,20 @@ if (!empty($exportFormat) && in_array($exportFormat, ['csv', 'excel'])) {
                         <div class="form-group">
                             <label class="form-label" for="plan"><i class="fa-solid fa-tag"></i> Subscription Plan</label>
                             <select class="form-control" name="plan" id="plan">
-                                <option value="all" <?php echo $plan === 'all' ? 'selected' : ''; ?>>All Plans</option>
-                                <option value="Free Trial" <?php echo $plan === 'Free Trial' ? 'selected' : ''; ?>>Legacy access</option>
-                                <option value="Starter" <?php echo $plan === 'Starter' ? 'selected' : ''; ?>>Starter (Monthly Plan)</option>
-                                <option value="Individual" <?php echo $plan === 'Individual' ? 'selected' : ''; ?>>Individual (Yearly Plan)</option>
-                                <option value="Pro_Monthly" <?php echo $plan === 'Pro_Monthly' ? 'selected' : ''; ?>>Pro Monthly Plan</option>
-                                <option value="Pro_Quarterly" <?php echo $plan === 'Pro_Quarterly' ? 'selected' : ''; ?>>Pro Quarterly Plan</option>
-                                <option value="Pro_Yearly" <?php echo $plan === 'Pro_Yearly' ? 'selected' : ''; ?>>Pro Yearly Plan</option>
+                                <option value="all" <?php
+echo $plan === 'all' ? 'selected' : ''; ?>>All Plans</option>
+                                <option value="Free Trial" <?php
+echo $plan === 'Free Trial' ? 'selected' : ''; ?>>Legacy access</option>
+                                <option value="Starter" <?php
+echo $plan === 'Starter' ? 'selected' : ''; ?>>Starter (Monthly Plan)</option>
+                                <option value="Individual" <?php
+echo $plan === 'Individual' ? 'selected' : ''; ?>>Individual (Yearly Plan)</option>
+                                <option value="Pro_Monthly" <?php
+echo $plan === 'Pro_Monthly' ? 'selected' : ''; ?>>Pro Monthly Plan</option>
+                                <option value="Pro_Quarterly" <?php
+echo $plan === 'Pro_Quarterly' ? 'selected' : ''; ?>>Pro Quarterly Plan</option>
+                                <option value="Pro_Yearly" <?php
+echo $plan === 'Pro_Yearly' ? 'selected' : ''; ?>>Pro Yearly Plan</option>
                             </select>
                         </div>
 
@@ -756,9 +773,12 @@ if (!empty($exportFormat) && in_array($exportFormat, ['csv', 'excel'])) {
                         <div class="form-group">
                             <label class="form-label" for="has_business"><i class="fa-solid fa-store"></i> Business Profile</label>
                             <select class="form-control" name="has_business" id="has_business">
-                                <option value="all" <?php echo $hasBusiness === 'all' ? 'selected' : ''; ?>>All Profiles</option>
-                                <option value="yes" <?php echo $hasBusiness === 'yes' ? 'selected' : ''; ?>>With Business Profile</option>
-                                <option value="no" <?php echo $hasBusiness === 'no' ? 'selected' : ''; ?>>No Business Profile Yet</option>
+                                <option value="all" <?php
+echo $hasBusiness === 'all' ? 'selected' : ''; ?>>All Profiles</option>
+                                <option value="yes" <?php
+echo $hasBusiness === 'yes' ? 'selected' : ''; ?>>With Business Profile</option>
+                                <option value="no" <?php
+echo $hasBusiness === 'no' ? 'selected' : ''; ?>>No Business Profile Yet</option>
                             </select>
                         </div>
 
@@ -766,9 +786,12 @@ if (!empty($exportFormat) && in_array($exportFormat, ['csv', 'excel'])) {
                         <div class="form-group">
                             <label class="form-label" for="gmb"><i class="fa-brands fa-google"></i> Google GMB Connection</label>
                             <select class="form-control" name="gmb" id="gmb">
-                                <option value="all" <?php echo $gmb === 'all' ? 'selected' : ''; ?>>All States</option>
-                                <option value="connected" <?php echo $gmb === 'connected' ? 'selected' : ''; ?>>Google GMB Connected</option>
-                                <option value="disconnected" <?php echo $gmb === 'disconnected' ? 'selected' : ''; ?>>Not Connected</option>
+                                <option value="all" <?php
+echo $gmb === 'all' ? 'selected' : ''; ?>>All States</option>
+                                <option value="connected" <?php
+echo $gmb === 'connected' ? 'selected' : ''; ?>>Google GMB Connected</option>
+                                <option value="disconnected" <?php
+echo $gmb === 'disconnected' ? 'selected' : ''; ?>>Not Connected</option>
                             </select>
                         </div>
 
@@ -776,21 +799,25 @@ if (!empty($exportFormat) && in_array($exportFormat, ['csv', 'excel'])) {
                         <div class="form-group">
                             <label class="form-label" for="dedup"><i class="fa-solid fa-filter-circle-xmark"></i> Duplicate Prevention</label>
                             <select class="form-control" name="dedup" id="dedup">
-                                <option value="user_only" <?php echo $dedup === 'user_only' ? 'selected' : ''; ?>>Strict (1 Row Per User Account)</option>
-                                <option value="user_biz" <?php echo $dedup === 'user_biz' ? 'selected' : ''; ?>>1 Row Per Business Listing</option>
+                                <option value="user_only" <?php
+echo $dedup === 'user_only' ? 'selected' : ''; ?>>Strict (1 Row Per User Account)</option>
+                                <option value="user_biz" <?php
+echo $dedup === 'user_biz' ? 'selected' : ''; ?>>1 Row Per Business Listing</option>
                             </select>
                         </div>
 
                         <!-- Registered From -->
                         <div class="form-group">
                             <label class="form-label" for="reg_from"><i class="fa-regular fa-calendar"></i> Registered From</label>
-                            <input type="date" class="form-control" name="reg_from" id="reg_from" value="<?php echo htmlspecialchars($regFrom); ?>">
+                            <input type="date" class="form-control" name="reg_from" id="reg_from" value="<?php
+echo htmlspecialchars($regFrom); ?>">
                         </div>
 
                         <!-- Registered To -->
                         <div class="form-group">
                             <label class="form-label" for="reg_to"><i class="fa-regular fa-calendar-check"></i> Registered To</label>
-                            <input type="date" class="form-control" name="reg_to" id="reg_to" value="<?php echo htmlspecialchars($regTo); ?>">
+                            <input type="date" class="form-control" name="reg_to" id="reg_to" value="<?php
+echo htmlspecialchars($regTo); ?>">
                         </div>
                     </div>
 
@@ -809,10 +836,12 @@ if (!empty($exportFormat) && in_array($exportFormat, ['csv', 'excel'])) {
                         <a href="index.php?route=admin/exports" class="btn btn-secondary"><i class="fa-solid fa-rotate-left"></i> Reset Filters</a>
                         <div style="margin-left:auto; display:flex; gap:0.65rem; flex-wrap:wrap;">
                             <button type="button" class="btn btn-primary" onclick="exportData('csv')">
-                                <i class="fa-solid fa-file-csv"></i> Export CSV (<?php echo count($records); ?>)
+                                <i class="fa-solid fa-file-csv"></i> Export CSV (<?php
+echo count($records); ?>)
                             </button>
                             <button type="button" class="btn btn-excel" onclick="exportData('excel')">
-                                <i class="fa-solid fa-file-excel"></i> Export Excel (<?php echo count($records); ?>)
+                                <i class="fa-solid fa-file-excel"></i> Export Excel (<?php
+echo count($records); ?>)
                             </button>
                         </div>
                     </div>
@@ -824,7 +853,8 @@ if (!empty($exportFormat) && in_array($exportFormat, ['csv', 'excel'])) {
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
                     <div>
                         <h3 style="font-size:1rem; font-weight:800; color:var(--gray-900); margin:0;">
-                            Matching Records (<?php echo count($records); ?> found)
+                            Matching Records (<?php
+echo count($records); ?> found)
                         </h3>
                         <p style="font-size:0.76rem; color:var(--gray-500); margin:0.15rem 0 0;">
                             Phone numbers are formatted as plain text. Referral data, last login, onboarding, connected business date, and plan expiry date have been removed.
@@ -848,14 +878,16 @@ if (!empty($exportFormat) && in_array($exportFormat, ['csv', 'excel'])) {
                             </tr>
                         </thead>
                         <tbody>
-                            <?php if (empty($records)): ?>
+                            <?php
+if (empty($records)): ?>
                                 <tr>
                                     <td colspan="6" style="text-align:center; padding:3rem; color:var(--gray-400);">
                                         <i class="fa-solid fa-inbox" style="font-size:2rem; margin-bottom:0.75rem; display:block; opacity:0.5;"></i>
                                         No records match the selected filter configuration.
                                     </td>
                                 </tr>
-                            <?php else: 
+                            <?php
+else: 
                                 // Preview first 15 records for UI performance
                                 $previewRecords = array_slice($records, 0, 15);
                                 foreach ($previewRecords as $r):
@@ -864,63 +896,89 @@ if (!empty($exportFormat) && in_array($exportFormat, ['csv', 'excel'])) {
                             ?>
                                 <tr>
                                     <td>
-                                        <strong style="color:var(--gray-900); font-size:0.86rem;"><?php echo htmlspecialchars(cleanPlainText($r['user_name'])); ?></strong>
-                                        <div style="font-size:0.76rem; color:var(--gray-500);"><?php echo htmlspecialchars(cleanPlainText($r['user_email'])); ?></div>
+                                        <strong style="color:var(--gray-900); font-size:0.86rem;"><?php
+echo htmlspecialchars(cleanPlainText($r['user_name'])); ?></strong>
+                                        <div style="font-size:0.76rem; color:var(--gray-500);"><?php
+echo htmlspecialchars(cleanPlainText($r['user_email'])); ?></div>
                                         <div style="margin-top:0.25rem;">
-                                            <span class="phone-plain-text"><i class="fa-solid fa-phone" style="font-size:0.65rem; margin-right:3px; color:var(--green-600);"></i><?php echo htmlspecialchars($userPhone); ?></span>
+                                            <span class="phone-plain-text"><i class="fa-solid fa-phone" style="font-size:0.65rem; margin-right:3px; color:var(--green-600);"></i><?php
+echo htmlspecialchars($userPhone); ?></span>
                                         </div>
                                     </td>
                                     <td>
-                                        <?php if (!empty(trim((string)$r['business_name']))): ?>
-                                            <strong style="color:var(--gray-900);"><?php echo htmlspecialchars($r['business_name']); ?></strong>
-                                            <?php if (!empty($r['business_website']) && $r['business_website'] !== 'N/A'): ?>
-                                                <div style="font-size:0.73rem;"><a href="<?php echo htmlspecialchars($r['business_website']); ?>" target="_blank" style="color:var(--green-600); text-decoration:none;"><i class="fa-solid fa-link" style="font-size:0.65rem;"></i> <?php echo htmlspecialchars($r['business_website']); ?></a></div>
-                                            <?php endif; ?>
-                                            <?php if (!empty($r['business_address']) && $r['business_address'] !== 'N/A'): ?>
-                                                <div style="font-size:0.73rem; color:var(--gray-500); line-height:1.3; margin-top:2px;"><i class="fa-solid fa-location-dot" style="font-size:0.65rem; color:var(--gray-400);"></i> <?php echo htmlspecialchars($r['business_address']); ?></div>
-                                            <?php endif; ?>
-                                            <?php if ($bizPhone !== 'N/A'): ?>
-                                                <div style="margin-top:0.2rem;"><span class="phone-plain-text" style="font-size:0.72rem;"><i class="fa-solid fa-phone-volume" style="font-size:0.62rem; margin-right:2px; color:var(--gray-500);"></i><?php echo htmlspecialchars($bizPhone); ?></span></div>
-                                            <?php endif; ?>
-                                        <?php else: ?>
+                                        <?php
+if (!empty(trim((string)$r['business_name']))): ?>
+                                            <strong style="color:var(--gray-900);"><?php
+echo htmlspecialchars($r['business_name']); ?></strong>
+                                            <?php
+if (!empty($r['business_website']) && $r['business_website'] !== 'N/A'): ?>
+                                                <div style="font-size:0.73rem;"><a href="<?php
+echo htmlspecialchars($r['business_website']); ?>" target="_blank" style="color:var(--green-600); text-decoration:none;"><i class="fa-solid fa-link" style="font-size:0.65rem;"></i> <?php
+echo htmlspecialchars($r['business_website']); ?></a></div>
+                                            <?php
+endif; ?>
+                                            <?php
+if (!empty($r['business_address']) && $r['business_address'] !== 'N/A'): ?>
+                                                <div style="font-size:0.73rem; color:var(--gray-500); line-height:1.3; margin-top:2px;"><i class="fa-solid fa-location-dot" style="font-size:0.65rem; color:var(--gray-400);"></i> <?php
+echo htmlspecialchars($r['business_address']); ?></div>
+                                            <?php
+endif; ?>
+                                            <?php
+if ($bizPhone !== 'N/A'): ?>
+                                                <div style="margin-top:0.2rem;"><span class="phone-plain-text" style="font-size:0.72rem;"><i class="fa-solid fa-phone-volume" style="font-size:0.62rem; margin-right:2px; color:var(--gray-500);"></i><?php
+echo htmlspecialchars($bizPhone); ?></span></div>
+                                            <?php
+endif; ?>
+                                        <?php
+else: ?>
                                             <span style="color:var(--gray-400); font-style:italic;">No business profile</span>
-                                        <?php endif; ?>
+                                        <?php
+endif; ?>
                                     </td>
                                     <td>
-                                        <?php 
-                                            $st = strtolower($r['account_status'] ?? 'active');
+                                        <?php
+$st = strtolower($r['account_status'] ?? 'active');
                                             $badgeClass = ($st === 'active') ? 'badge-success' : (($st === 'deleted') ? 'badge-danger' : 'badge-gray');
                                         ?>
-                                        <span class="badge <?php echo $badgeClass; ?>">
-                                            <?php echo htmlspecialchars(ucfirst($st)); ?>
+                                        <span class="badge <?php
+echo $badgeClass; ?>">
+                                            <?php
+echo htmlspecialchars(ucfirst($st)); ?>
                                         </span>
                                     </td>
                                     <td>
-                                        <?php if (!empty($r['is_deleted_account'])): ?>
+                                        <?php
+if (!empty($r['is_deleted_account'])): ?>
                                             <span class="badge badge-danger"><i class="fa-solid fa-trash-can" style="font-size:0.6rem;"></i> Deleted Lead</span>
-                                        <?php else: ?>
+                                        <?php
+else: ?>
                                             <span class="badge badge-success"><i class="fa-solid fa-circle-check" style="font-size:0.6rem;"></i> Active Account</span>
-                                        <?php endif; ?>
+                                        <?php
+endif; ?>
                                     </td>
                                     <td>
-                                        <span class="badge badge-info"><?php echo htmlspecialchars(cleanPlainText($r['current_plan'] ?? 'Free Trial')); ?></span>
+                                        <span class="badge badge-info"><?php
+echo htmlspecialchars(cleanPlainText($r['current_plan'] ?? 'Free Trial')); ?></span>
                                     </td>
                                     <td style="color:var(--gray-500); font-size:0.8rem; white-space:nowrap;">
-                                        <?php echo !empty($r['registration_date']) ? date('M d, Y', strtotime($r['registration_date'])) : 'N/A'; ?>
-                                        <div style="font-size:0.7rem; color:var(--gray-400);"><?php echo !empty($r['registration_date']) ? date('h:i A', strtotime($r['registration_date'])) : ''; ?></div>
+                                        <?php
+echo !empty($r['registration_date']) ? date('M d, Y', strtotime($r['registration_date'])) : 'N/A'; ?>
+                                        <div style="font-size:0.7rem; color:var(--gray-400);"><?php
+echo !empty($r['registration_date']) ? date('h:i A', strtotime($r['registration_date'])) : ''; ?></div>
                                     </td>
                                 </tr>
-                            <?php 
-                                endforeach;
+                            <?php
+endforeach;
                                 if (count($records) > 15):
                             ?>
                                 <tr>
                                     <td colspan="6" style="text-align:center; background:var(--gray-50); font-weight:600; color:var(--gray-500); font-size:0.82rem; padding:1rem;">
-                                        <i class="fa-solid fa-ellipsis" style="margin-right:6px;"></i> Showing first 15 of <?php echo count($records); ?> records. Click <strong>Export CSV</strong> or <strong>Export Excel</strong> to download all records.
+                                        <i class="fa-solid fa-ellipsis" style="margin-right:6px;"></i> Showing first 15 of <?php
+echo count($records); ?> records. Click <strong>Export CSV</strong> or <strong>Export Excel</strong> to download all records.
                                     </td>
                                 </tr>
-                            <?php 
-                                endif;
+                            <?php
+endif;
                             endif; 
                             ?>
                         </tbody>

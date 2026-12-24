@@ -1,4 +1,7 @@
 <?php
+require_once __DIR__ . '/../../modules/auth/auth.php';
+SuperAdminAccess::requirePage();
+
 /**
  * database.php
  * Administrative Database Health, Storage Size, Table Metrics & Telemetry Console.
@@ -10,7 +13,6 @@
  * administrator explicitly clicks the "Fetch Database Data" button.
  */
 
-require_once __DIR__ . '/../../modules/auth/auth.php';
 require_once __DIR__ . '/../../modules/backup/backup_manager.php';
 require_once __DIR__ . '/../../modules/security/security_helper.php';
 
@@ -399,7 +401,8 @@ if (!function_exists('formatUptime')) {
 </head>
 <body>
 <div class="layout-container">
-    <?php include __DIR__ . '/sidebar.php'; ?>
+    <?php
+include __DIR__ . '/sidebar.php'; ?>
 
     <main class="main-content">
         <!-- ═══════ PAGE HEADER ═══════ -->
@@ -419,12 +422,15 @@ if (!function_exists('formatUptime')) {
             </div>
 
             <div class="header-actions">
-                <?php if ($telemetry): ?>
+                <?php
+if ($telemetry): ?>
                     <span class="badge badge-green" style="font-size:0.75rem;padding:0.4rem 0.85rem;">
-                        ⚡ Fetched at <?php echo date('H:i:s', strtotime($telemetry['fetched_at'])); ?>
+                        ⚡ Fetched at <?php
+echo date('H:i:s', strtotime($telemetry['fetched_at'])); ?>
                     </span>
                     <form method="POST" action="index.php?route=admin/database" style="display:inline;">
-                        <input type="hidden" name="csrf_token" value="<?php echo Csrf::generateToken(); ?>">
+                        <input type="hidden" name="csrf_token" value="<?php
+echo Csrf::generateToken(); ?>">
                         <input type="hidden" name="action" value="fetch_data">
                         <button type="submit" class="btn btn-outline btn-sm">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
@@ -432,35 +438,46 @@ if (!function_exists('formatUptime')) {
                         </button>
                     </form>
                     <form method="POST" action="index.php?route=admin/database" style="display:inline;">
-                        <input type="hidden" name="csrf_token" value="<?php echo Csrf::generateToken(); ?>">
+                        <input type="hidden" name="csrf_token" value="<?php
+echo Csrf::generateToken(); ?>">
                         <input type="hidden" name="action" value="backup_now">
                         <button type="submit" class="btn btn-primary btn-sm">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
                             Backup Database
                         </button>
                     </form>
-                <?php else: ?>
+                <?php
+else: ?>
                     <form method="POST" action="index.php?route=admin/database" style="display:inline;">
-                        <input type="hidden" name="csrf_token" value="<?php echo Csrf::generateToken(); ?>">
+                        <input type="hidden" name="csrf_token" value="<?php
+echo Csrf::generateToken(); ?>">
                         <input type="hidden" name="action" value="fetch_data">
                         <button type="submit" class="btn btn-primary" id="btnFetchPrimary">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
                             Fetch Database Data Now
                         </button>
                     </form>
-                <?php endif; ?>
+                <?php
+endif; ?>
             </div>
         </div>
 
         <!-- ═══════ ALERTS ═══════ -->
-        <?php if (!empty($success)): ?>
-            <div class="alert alert-success">✅ <?php echo htmlspecialchars($success); ?></div>
-        <?php endif; ?>
-        <?php if (!empty($error)): ?>
-            <div class="alert alert-error">⚠️ <?php echo htmlspecialchars($error); ?></div>
-        <?php endif; ?>
+        <?php
+if (!empty($success)): ?>
+            <div class="alert alert-success">✅ <?php
+echo htmlspecialchars($success); ?></div>
+        <?php
+endif; ?>
+        <?php
+if (!empty($error)): ?>
+            <div class="alert alert-error">⚠️ <?php
+echo htmlspecialchars($error); ?></div>
+        <?php
+endif; ?>
 
-        <?php if (!$telemetry): ?>
+        <?php
+if (!$telemetry): ?>
             <!-- ═══════ STANDBY HERO STATE (NO DATABASE LOAD) ═══════ -->
             <div class="standby-card">
                 <div class="standby-icon">
@@ -484,7 +501,8 @@ if (!function_exists('formatUptime')) {
                 </div>
 
                 <form method="POST" action="index.php?route=admin/database">
-                    <input type="hidden" name="csrf_token" value="<?php echo Csrf::generateToken(); ?>">
+                    <input type="hidden" name="csrf_token" value="<?php
+echo Csrf::generateToken(); ?>">
                     <input type="hidden" name="action" value="fetch_data">
                     <button type="submit" class="btn btn-primary" style="padding:0.8rem 2rem; font-size:0.95rem;">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
@@ -492,7 +510,8 @@ if (!function_exists('formatUptime')) {
                     </button>
                 </form>
             </div>
-        <?php else: ?>
+        <?php
+else: ?>
             <!-- ═══════ ACTIVE TELEMETRY REPORTS ═══════ -->
 
             <!-- 1. KPI Stats Grid -->
@@ -505,7 +524,8 @@ if (!function_exists('formatUptime')) {
                         </div>
                     </div>
                     <div class="stat-val" style="color:var(--green-600);">Optimal</div>
-                    <div class="stat-sub">Ping Latency: <strong><?php echo $telemetry['ping_latency_ms']; ?> ms</strong></div>
+                    <div class="stat-sub">Ping Latency: <strong><?php
+echo $telemetry['ping_latency_ms']; ?> ms</strong></div>
                 </div>
 
                 <div class="stat-card">
@@ -515,8 +535,11 @@ if (!function_exists('formatUptime')) {
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
                         </div>
                     </div>
-                    <div class="stat-val"><?php echo formatBytes($telemetry['total_disk_bytes']); ?></div>
-                    <div class="stat-sub">Data: <?php echo formatBytes($telemetry['total_data_bytes']); ?> | Index: <?php echo formatBytes($telemetry['total_index_bytes']); ?></div>
+                    <div class="stat-val"><?php
+echo formatBytes($telemetry['total_disk_bytes']); ?></div>
+                    <div class="stat-sub">Data: <?php
+echo formatBytes($telemetry['total_data_bytes']); ?> | Index: <?php
+echo formatBytes($telemetry['total_index_bytes']); ?></div>
                 </div>
 
                 <div class="stat-card">
@@ -526,8 +549,10 @@ if (!function_exists('formatUptime')) {
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M3 3h18v18H3z"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
                         </div>
                     </div>
-                    <div class="stat-val"><?php echo (int)($telemetry['totals']['total_tables'] ?? 0); ?></div>
-                    <div class="stat-sub">Across database <strong><?php echo htmlspecialchars($telemetry['db_name']); ?></strong></div>
+                    <div class="stat-val"><?php
+echo (int)($telemetry['totals']['total_tables'] ?? 0); ?></div>
+                    <div class="stat-sub">Across database <strong><?php
+echo htmlspecialchars($telemetry['db_name']); ?></strong></div>
                 </div>
 
                 <div class="stat-card">
@@ -537,8 +562,10 @@ if (!function_exists('formatUptime')) {
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
                         </div>
                     </div>
-                    <div class="stat-val"><?php echo number_format((int)($telemetry['totals']['total_rows'] ?? 0)); ?></div>
-                    <div class="stat-sub">Schema Version: <strong>v<?php echo htmlspecialchars($telemetry['schema_version']); ?></strong></div>
+                    <div class="stat-val"><?php
+echo number_format((int)($telemetry['totals']['total_rows'] ?? 0)); ?></div>
+                    <div class="stat-sub">Schema Version: <strong>v<?php
+echo htmlspecialchars($telemetry['schema_version']); ?></strong></div>
                 </div>
             </div>
 
@@ -549,29 +576,35 @@ if (!function_exists('formatUptime')) {
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
                         MySQL Engine & Connection Parameters
                     </div>
-                    <span class="badge badge-blue"><?php echo htmlspecialchars($telemetry['server_version']); ?></span>
+                    <span class="badge badge-blue"><?php
+echo htmlspecialchars($telemetry['server_version']); ?></span>
                 </div>
                 <div class="section-body">
                     <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:1rem;">
                         <div>
                             <span style="font-size:0.75rem;color:var(--gray-500);font-weight:600;text-transform:uppercase;">Uptime</span>
-                            <p style="font-size:1.05rem;font-weight:700;color:var(--gray-900);"><?php echo formatUptime($telemetry['uptime_seconds']); ?></p>
+                            <p style="font-size:1.05rem;font-weight:700;color:var(--gray-900);"><?php
+echo formatUptime($telemetry['uptime_seconds']); ?></p>
                         </div>
                         <div>
                             <span style="font-size:0.75rem;color:var(--gray-500);font-weight:600;text-transform:uppercase;">Connected Threads</span>
-                            <p style="font-size:1.05rem;font-weight:700;color:var(--gray-900);"><?php echo $telemetry['threads_connected']; ?> active</p>
+                            <p style="font-size:1.05rem;font-weight:700;color:var(--gray-900);"><?php
+echo $telemetry['threads_connected']; ?> active</p>
                         </div>
                         <div>
                             <div style="display:flex; align-items:center; justify-content:space-between; gap:4px;">
                                 <span style="font-size:0.75rem;color:var(--gray-500);font-weight:600;text-transform:uppercase;">Slow Queries</span>
                                 <form method="POST" action="index.php?route=admin/database" style="display:inline; margin:0;">
-                                    <?php echo Csrf::inputField(); ?>
+                                    <?php
+echo Csrf::inputField(); ?>
                                     <input type="hidden" name="action" value="flush_status">
                                     <button type="submit" style="background:none; border:none; color:var(--blue-600); font-size:0.68rem; font-weight:700; cursor:pointer; text-decoration:underline; padding:0;" title="Reset accumulated MySQL status counters back to 0">Reset Counter</button>
                                 </form>
                             </div>
-                            <p style="font-size:1.05rem;font-weight:700;color:<?php echo $telemetry['slow_queries'] > 0 ? 'var(--red-600)' : 'var(--green-600)'; ?>;">
-                                <?php echo number_format($telemetry['slow_queries']); ?>
+                            <p style="font-size:1.05rem;font-weight:700;color:<?php
+echo $telemetry['slow_queries'] > 0 ? 'var(--red-600)' : 'var(--green-600)'; ?>;">
+                                <?php
+echo number_format($telemetry['slow_queries']); ?>
                             </p>
                             <span style="font-size:0.7rem; color:var(--gray-500); display:block; margin-top:2px;" title="Cumulative count of queries exceeding execution threshold or lacking composite indexes since MySQL server daemon start.">
                                 Server Lifetime Metric (Indexes Active)
@@ -579,30 +612,43 @@ if (!function_exists('formatUptime')) {
                         </div>
                         <div>
                             <span style="font-size:0.75rem;color:var(--gray-500);font-weight:600;text-transform:uppercase;">Total Lifetime Queries</span>
-                            <p style="font-size:1.05rem;font-weight:700;color:var(--gray-900);"><?php echo number_format($telemetry['total_queries']); ?></p>
+                            <p style="font-size:1.05rem;font-weight:700;color:var(--gray-900);"><?php
+echo number_format($telemetry['total_queries']); ?></p>
                         </div>
                     </div>
 
                     <!-- Storage Bar -->
                     <?php
-                        $dataPct = $telemetry['total_disk_bytes'] > 0 ? round(($telemetry['total_data_bytes'] / $telemetry['total_disk_bytes']) * 100, 1) : 60;
+$dataPct = $telemetry['total_disk_bytes'] > 0 ? round(($telemetry['total_data_bytes'] / $telemetry['total_disk_bytes']) * 100, 1) : 60;
                         $indexPct = $telemetry['total_disk_bytes'] > 0 ? (100 - $dataPct) : 40;
                     ?>
                     <div style="margin-top:1.5rem; padding-top:1.25rem; border-top:1px solid var(--gray-200);">
                         <div style="display:flex; justify-content:space-between; align-items:center;">
                             <span style="font-size:0.8rem; font-weight:700; color:var(--gray-700);">Storage Footprint Breakdown</span>
-                            <span style="font-size:0.75rem; color:var(--gray-500);"><?php echo formatBytes($telemetry['total_disk_bytes']); ?> Total Disk Allocation</span>
+                            <span style="font-size:0.75rem; color:var(--gray-500);"><?php
+echo formatBytes($telemetry['total_disk_bytes']); ?> Total Disk Allocation</span>
                         </div>
                         <div class="storage-bar-track">
-                            <div class="storage-seg-data" style="width: <?php echo $dataPct; ?>%;" title="Table Data: <?php echo formatBytes($telemetry['total_data_bytes']); ?>"></div>
-                            <div class="storage-seg-index" style="width: <?php echo $indexPct; ?>%;" title="Indexes: <?php echo formatBytes($telemetry['total_index_bytes']); ?>"></div>
+                            <div class="storage-seg-data" style="width: <?php
+echo $dataPct; ?>%;" title="Table Data: <?php
+echo formatBytes($telemetry['total_data_bytes']); ?>"></div>
+                            <div class="storage-seg-index" style="width: <?php
+echo $indexPct; ?>%;" title="Indexes: <?php
+echo formatBytes($telemetry['total_index_bytes']); ?>"></div>
                         </div>
                         <div class="storage-legend">
-                            <div><span class="legend-dot" style="background:var(--green-500);"></span> Table Records Data: <strong><?php echo formatBytes($telemetry['total_data_bytes']); ?> (<?php echo $dataPct; ?>%)</strong></div>
-                            <div><span class="legend-dot" style="background:var(--blue-500);"></span> Index Memory & Disk: <strong><?php echo formatBytes($telemetry['total_index_bytes']); ?> (<?php echo $indexPct; ?>%)</strong></div>
-                            <?php if ($telemetry['total_free_bytes'] > 0): ?>
-                                <div><span class="legend-dot" style="background:var(--amber-400);"></span> Free Extents: <strong><?php echo formatBytes($telemetry['total_free_bytes']); ?></strong></div>
-                            <?php endif; ?>
+                            <div><span class="legend-dot" style="background:var(--green-500);"></span> Table Records Data: <strong><?php
+echo formatBytes($telemetry['total_data_bytes']); ?> (<?php
+echo $dataPct; ?>%)</strong></div>
+                            <div><span class="legend-dot" style="background:var(--blue-500);"></span> Index Memory & Disk: <strong><?php
+echo formatBytes($telemetry['total_index_bytes']); ?> (<?php
+echo $indexPct; ?>%)</strong></div>
+                            <?php
+if ($telemetry['total_free_bytes'] > 0): ?>
+                                <div><span class="legend-dot" style="background:var(--amber-400);"></span> Free Extents: <strong><?php
+echo formatBytes($telemetry['total_free_bytes']); ?></strong></div>
+                            <?php
+endif; ?>
                         </div>
                     </div>
                 </div>
@@ -616,7 +662,8 @@ if (!function_exists('formatUptime')) {
                         Critical Platform Tables Health & Index Coverage
                     </div>
                     <form method="POST" action="index.php?route=admin/database" style="display:inline;">
-                        <input type="hidden" name="csrf_token" value="<?php echo Csrf::generateToken(); ?>">
+                        <input type="hidden" name="csrf_token" value="<?php
+echo Csrf::generateToken(); ?>">
                         <input type="hidden" name="action" value="optimize_tables">
                         <button type="submit" class="btn btn-secondary btn-sm" onclick="return confirm('Optimize all database tables? This reorganizes storage and re-indexes in place.');">
                             🧹 Optimize All Tables
@@ -635,21 +682,30 @@ if (!function_exists('formatUptime')) {
                             </tr>
                         </thead>
                         <tbody>
-                            <?php foreach ($telemetry['core_status'] as $cs): ?>
+                            <?php
+foreach ($telemetry['core_status'] as $cs): ?>
                                 <tr>
-                                    <td class="mono" style="font-weight:700; color:var(--gray-900);"><?php echo htmlspecialchars($cs['table_name']); ?></td>
-                                    <td><?php echo htmlspecialchars($cs['description']); ?></td>
-                                    <td><?php echo number_format($cs['rows']); ?></td>
-                                    <td><span class="badge badge-blue"><?php echo $cs['indexes']; ?> indexes</span></td>
+                                    <td class="mono" style="font-weight:700; color:var(--gray-900);"><?php
+echo htmlspecialchars($cs['table_name']); ?></td>
+                                    <td><?php
+echo htmlspecialchars($cs['description']); ?></td>
+                                    <td><?php
+echo number_format($cs['rows']); ?></td>
+                                    <td><span class="badge badge-blue"><?php
+echo $cs['indexes']; ?> indexes</span></td>
                                     <td>
-                                        <?php if ($cs['exists']): ?>
+                                        <?php
+if ($cs['exists']): ?>
                                             <span class="badge badge-green">Healthy</span>
-                                        <?php else: ?>
+                                        <?php
+else: ?>
                                             <span class="badge badge-red">Missing</span>
-                                        <?php endif; ?>
+                                        <?php
+endif; ?>
                                     </td>
                                 </tr>
-                            <?php endforeach; ?>
+                            <?php
+endforeach; ?>
                         </tbody>
                     </table>
                 </div>
@@ -660,7 +716,8 @@ if (!function_exists('formatUptime')) {
                 <div class="section-header">
                     <div class="section-title">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-                        Complete Table Inventory (<?php echo count($telemetry['tables']); ?> Tables)
+                        Complete Table Inventory (<?php
+echo count($telemetry['tables']); ?> Tables)
                     </div>
                     <div>
                         <input type="text" id="tableFilterInput" class="filter-search" placeholder="🔍 Filter tables..." onkeyup="filterTables()">
@@ -681,28 +738,42 @@ if (!function_exists('formatUptime')) {
                             </tr>
                         </thead>
                         <tbody>
-                            <?php foreach ($telemetry['tables'] as $tr): ?>
-                                <tr class="tbl-row" data-name="<?php echo strtolower($tr['table_name']); ?>">
+                            <?php
+foreach ($telemetry['tables'] as $tr): ?>
+                                <tr class="tbl-row" data-name="<?php
+echo strtolower($tr['table_name']); ?>">
                                     <td class="mono" style="font-weight:700; color:var(--gray-900);">
-                                        <?php echo htmlspecialchars($tr['table_name']); ?>
+                                        <?php
+echo htmlspecialchars($tr['table_name']); ?>
                                     </td>
-                                    <td><span class="badge badge-blue"><?php echo htmlspecialchars($tr['engine'] ?? 'InnoDB'); ?></span></td>
-                                    <td><?php echo number_format((int)($tr['table_rows'] ?? 0)); ?></td>
-                                    <td><?php echo formatBytes((int)($tr['data_bytes'] ?? 0)); ?></td>
-                                    <td><?php echo formatBytes((int)($tr['index_bytes'] ?? 0)); ?></td>
-                                    <td style="font-weight:700; color:var(--gray-900);"><?php echo formatBytes((int)($tr['total_bytes'] ?? 0)); ?></td>
+                                    <td><span class="badge badge-blue"><?php
+echo htmlspecialchars($tr['engine'] ?? 'InnoDB'); ?></span></td>
+                                    <td><?php
+echo number_format((int)($tr['table_rows'] ?? 0)); ?></td>
+                                    <td><?php
+echo formatBytes((int)($tr['data_bytes'] ?? 0)); ?></td>
+                                    <td><?php
+echo formatBytes((int)($tr['index_bytes'] ?? 0)); ?></td>
+                                    <td style="font-weight:700; color:var(--gray-900);"><?php
+echo formatBytes((int)($tr['total_bytes'] ?? 0)); ?></td>
                                     <td>
-                                        <?php if ((int)($tr['data_free_bytes'] ?? 0) > 0): ?>
-                                            <span style="color:var(--amber-600); font-weight:600;"><?php echo formatBytes($tr['data_free_bytes']); ?></span>
-                                        <?php else: ?>
+                                        <?php
+if ((int)($tr['data_free_bytes'] ?? 0) > 0): ?>
+                                            <span style="color:var(--amber-600); font-weight:600;"><?php
+echo formatBytes($tr['data_free_bytes']); ?></span>
+                                        <?php
+else: ?>
                                             <span style="color:var(--gray-400);">0 B</span>
-                                        <?php endif; ?>
+                                        <?php
+endif; ?>
                                     </td>
                                     <td class="mono" style="color:var(--gray-500);">
-                                        <?php echo !empty($tr['auto_increment']) ? number_format($tr['auto_increment']) : '&mdash;'; ?>
+                                        <?php
+echo !empty($tr['auto_increment']) ? number_format($tr['auto_increment']) : '&mdash;'; ?>
                                     </td>
                                 </tr>
-                            <?php endforeach; ?>
+                            <?php
+endforeach; ?>
                         </tbody>
                     </table>
                 </div>
@@ -716,7 +787,8 @@ if (!function_exists('formatUptime')) {
                         Protected Database Backups (7-Day Retention)
                     </div>
                     <form method="POST" action="index.php?route=admin/database" style="display:inline;">
-                        <input type="hidden" name="csrf_token" value="<?php echo Csrf::generateToken(); ?>">
+                        <input type="hidden" name="csrf_token" value="<?php
+echo Csrf::generateToken(); ?>">
                         <input type="hidden" name="action" value="backup_now">
                         <button type="submit" class="btn btn-primary btn-sm">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
@@ -725,12 +797,14 @@ if (!function_exists('formatUptime')) {
                     </form>
                 </div>
                 <div class="section-body" style="padding:0;">
-                    <?php if (empty($telemetry['backups'])): ?>
+                    <?php
+if (empty($telemetry['backups'])): ?>
                         <div style="text-align:center; padding:2rem; color:var(--gray-400);">
                             <p style="font-weight:600;">No backups created yet.</p>
                             <p style="font-size:0.75rem; color:var(--gray-400);">Click "Create Backup Now" to generate an on-demand compressed SQL dump.</p>
                         </div>
-                    <?php else: ?>
+                    <?php
+else: ?>
                         <div class="table-wrap">
                             <table>
                                 <thead>
@@ -743,24 +817,31 @@ if (!function_exists('formatUptime')) {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <?php foreach ($telemetry['backups'] as $bk): ?>
+                                    <?php
+foreach ($telemetry['backups'] as $bk): ?>
                                         <tr>
                                             <td class="mono" style="font-weight:700; color:var(--gray-900);">
-                                                <?php echo htmlspecialchars($bk['filename']); ?>
+                                                <?php
+echo htmlspecialchars($bk['filename']); ?>
                                             </td>
                                             <td><span class="badge badge-green">Gzip SQL</span></td>
-                                            <td style="font-weight:600;"><?php echo formatBytes($bk['size']); ?></td>
-                                            <td><?php echo date('M d, Y h:i A', strtotime($bk['created_at'])); ?></td>
+                                            <td style="font-weight:600;"><?php
+echo formatBytes($bk['size']); ?></td>
+                                            <td><?php
+echo date('M d, Y h:i A', strtotime($bk['created_at'])); ?></td>
                                             <td class="mono" style="font-size:0.75rem; color:var(--gray-500);">/storage/backups/ (.htaccess protected)</td>
                                         </tr>
-                                    <?php endforeach; ?>
+                                    <?php
+endforeach; ?>
                                 </tbody>
                             </table>
                         </div>
-                    <?php endif; ?>
+                    <?php
+endif; ?>
                 </div>
             </div>
-        <?php endif; ?>
+        <?php
+endif; ?>
     </main>
 </div>
 

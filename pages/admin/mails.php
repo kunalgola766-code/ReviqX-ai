@@ -1,10 +1,12 @@
 <?php
+require_once __DIR__ . '/../../modules/auth/auth.php';
+SuperAdminAccess::requirePage();
+
 /**
  * mails.php
  * Administrative panel to manage system email templates and view sent mail logs.
  */
 
-require_once __DIR__ . '/../../modules/auth/auth.php';
 require_once __DIR__ . '/../../modules/mail/mail_manager.php';
 require_once __DIR__ . '/../../modules/mail/mail_templates_data.php';
 
@@ -548,7 +550,8 @@ if ($selectedTemplate) {
 </head>
 <body>
     <div class="layout-container">
-        <?php include __DIR__ . '/sidebar.php'; ?>
+        <?php
+include __DIR__ . '/sidebar.php'; ?>
 
         <main class="main-content">
 
@@ -566,32 +569,42 @@ if ($selectedTemplate) {
             </div>
 
             <!-- ═══════ ALERTS ═══════ -->
-            <?php if (!empty($success)): ?>
+            <?php
+if (!empty($success)): ?>
                 <div class="alert alert-success animate-fade">
                     <div class="alert-icon"><i class="fas fa-check-circle" style="color:var(--green-500); font-size:16px;"></i></div>
-                    <div class="alert-content"><p class="alert-title">Success</p><p><?php echo $success; ?></p></div>
+                    <div class="alert-content"><p class="alert-title">Success</p><p><?php
+echo $success; ?></p></div>
                 </div>
-            <?php endif; ?>
+            <?php
+endif; ?>
 
-            <?php if (!empty($error)): ?>
+            <?php
+if (!empty($error)): ?>
                 <div class="alert alert-error animate-fade">
                     <div class="alert-icon"><i class="fas fa-exclamation-circle" style="color:var(--red-500); font-size:16px;"></i></div>
-                    <div class="alert-content"><p class="alert-title">Error</p><p><?php echo $error; ?></p></div>
+                    <div class="alert-content"><p class="alert-title">Error</p><p><?php
+echo $error; ?></p></div>
                 </div>
-            <?php endif; ?>
+            <?php
+endif; ?>
 
             <!-- ═══════ TABS ═══════ -->
             <div class="tabs-header animate-fade">
-                <a href="index.php?route=admin/mails&tab=templates" class="tab-link <?php echo $activeTab === 'templates' ? 'active' : ''; ?>">
+                <a href="index.php?route=admin/mails&tab=templates" class="tab-link <?php
+echo $activeTab === 'templates' ? 'active' : ''; ?>">
                     <i class="fas fa-code"></i> Email Templates
                 </a>
-                <a href="index.php?route=admin/mails&tab=smtp" class="tab-link <?php echo $activeTab === 'smtp' ? 'active' : ''; ?>">
+                <a href="index.php?route=admin/mails&tab=smtp" class="tab-link <?php
+echo $activeTab === 'smtp' ? 'active' : ''; ?>">
                     <i class="fas fa-cog"></i> SMTP Settings
                 </a>
-                <a href="index.php?route=admin/mails&tab=logs" class="tab-link <?php echo $activeTab === 'logs' ? 'active' : ''; ?>">
+                <a href="index.php?route=admin/mails&tab=logs" class="tab-link <?php
+echo $activeTab === 'logs' ? 'active' : ''; ?>">
                     <i class="fas fa-history"></i> Sent Mail History
                 </a>
-                <a href="index.php?route=admin/mails&tab=reminders" class="tab-link <?php echo $activeTab === 'reminders' ? 'active' : ''; ?>">
+                <a href="index.php?route=admin/mails&tab=reminders" class="tab-link <?php
+echo $activeTab === 'reminders' ? 'active' : ''; ?>">
                     <i class="fas fa-bell"></i> Reminder Control
                 </a>
                 <a href="index.php?route=admin/mail-debug" class="tab-link">
@@ -599,7 +612,8 @@ if ($selectedTemplate) {
                 </a>
             </div>
 
-            <?php if ($activeTab === 'templates'): ?>
+            <?php
+if ($activeTab === 'templates'): ?>
                 <!-- ═══════ TEMPLATES TAB ═══════ -->
                 <div class="template-tabs-container animate-fade">
                     
@@ -623,7 +637,8 @@ if ($selectedTemplate) {
 
                         <!-- Category Filters -->
                         <div class="tmpl-cat-filter">
-                            <button type="button" class="tmpl-cat-pill active" onclick="setCategoryFilter('all', this)">All (<?php echo count($templates); ?>)</button>
+                            <button type="button" class="tmpl-cat-pill active" onclick="setCategoryFilter('all', this)">All (<?php
+echo count($templates); ?>)</button>
                             <button type="button" class="tmpl-cat-pill" onclick="setCategoryFilter('auth', this)">Auth</button>
                             <button type="button" class="tmpl-cat-pill" onclick="setCategoryFilter('onboarding', this)">Onboarding</button>
                             <button type="button" class="tmpl-cat-pill" onclick="setCategoryFilter('billing', this)">Billing</button>
@@ -631,8 +646,8 @@ if ($selectedTemplate) {
                         </div>
 
                         <div class="template-list" id="template-list-container">
-                            <?php 
-                            $selectedType = isset($_GET['type']) ? $_GET['type'] : (isset($templates[0]) ? $templates[0]['template_type'] : 'welcome');
+                            <?php
+$selectedType = isset($_GET['type']) ? $_GET['type'] : (isset($templates[0]) ? $templates[0]['template_type'] : 'welcome');
                             $selectedTemplate = null;
                             $iconMap = [
                                 'welcome' => 'fa-star', 'registration' => 'fa-user-plus', 
@@ -667,29 +682,41 @@ if ($selectedTemplate) {
                                 $icon = $iconMap[$tmpl['template_type']] ?? 'fa-envelope';
                                 $catInfo = $categoriesMap[$tmpl['template_type']] ?? ['group' => 'other', 'label' => 'General'];
                             ?>
-                                <button type="button" class="template-item-btn <?php echo $isActive ? 'active' : ''; ?>" 
-                                    data-type="<?php echo htmlspecialchars($tmpl['template_type']); ?>"
-                                    data-category="<?php echo htmlspecialchars($catInfo['group']); ?>"
-                                    data-search="<?php echo htmlspecialchars(strtolower($tmpl['template_type'] . ' ' . ($tmpl['description'] ?? '') . ' ' . ($tmpl['variables'] ?? ''))); ?>"
-                                    onclick="window.location.href='index.php?route=admin/mails&tab=templates&type=<?php echo urlencode($tmpl['template_type']); ?>'">
+                                <button type="button" class="template-item-btn <?php
+echo $isActive ? 'active' : ''; ?>" 
+                                    data-type="<?php
+echo htmlspecialchars($tmpl['template_type']); ?>"
+                                    data-category="<?php
+echo htmlspecialchars($catInfo['group']); ?>"
+                                    data-search="<?php
+echo htmlspecialchars(strtolower($tmpl['template_type'] . ' ' . ($tmpl['description'] ?? '') . ' ' . ($tmpl['variables'] ?? ''))); ?>"
+                                    onclick="window.location.href='index.php?route=admin/mails&tab=templates&type=<?php
+echo urlencode($tmpl['template_type']); ?>'">
                                     <div style="display:flex;align-items:center;justify-content:space-between;width:100%;">
                                         <div class="template-title">
-                                            <i class="fas <?php echo $icon; ?>"></i>
-                                            <?php echo htmlspecialchars(ucwords(str_replace('_', ' ', $tmpl['template_type']))); ?>
+                                            <i class="fas <?php
+echo $icon; ?>"></i>
+                                            <?php
+echo htmlspecialchars(ucwords(str_replace('_', ' ', $tmpl['template_type']))); ?>
                                         </div>
-                                        <span class="badge badge-secondary" style="font-size:0.62rem;"><?php echo htmlspecialchars($catInfo['label']); ?></span>
+                                        <span class="badge badge-secondary" style="font-size:0.62rem;"><?php
+echo htmlspecialchars($catInfo['label']); ?></span>
                                     </div>
-                                    <div class="template-desc"><?php echo htmlspecialchars(substr($tmpl['description'] ?? '', 0, 56)); ?></div>
+                                    <div class="template-desc"><?php
+echo htmlspecialchars(substr($tmpl['description'] ?? '', 0, 56)); ?></div>
                                 </button>
-                            <?php } ?>
+                            <?php
+} ?>
                         </div>
 
                         <!-- Test Email Box -->
                         <div class="card" style="margin-top:0.85rem; padding:1rem;">
                             <h2 style="font-size:0.84rem; margin-bottom:0.65rem;"><i class="fas fa-paper-plane" style="color:var(--green-500); margin-right:0.35rem;"></i>Send Test Email</h2>
-                            <form method="POST" action="index.php?route=admin/mails&tab=templates&type=<?php echo urlencode($selectedType); ?>">
+                            <form method="POST" action="index.php?route=admin/mails&tab=templates&type=<?php
+echo urlencode($selectedType); ?>">
                                 <input type="hidden" name="action" value="send_test">
-                                <input type="hidden" name="template_type" value="<?php echo htmlspecialchars($selectedType); ?>">
+                                <input type="hidden" name="template_type" value="<?php
+echo htmlspecialchars($selectedType); ?>">
                                 <div class="form-group" style="margin-bottom:0.65rem;">
                                     <label class="form-label">Recipient Email</label>
                                     <input type="email" class="form-control" name="test_email" placeholder="test@example.com" required>
@@ -703,15 +730,19 @@ if ($selectedTemplate) {
 
                     <!-- Right: Template Editor & Simulated Email Client -->
                     <div>
-                        <?php if ($selectedTemplate): ?>
+                        <?php
+if ($selectedTemplate): ?>
                             <div class="email-client-card">
                                 <div style="padding:0.95rem 1.15rem;border-bottom:1px solid var(--rx-cloud-white);display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;background:var(--rx-white);">
                                     <div>
                                         <h2 style="margin-bottom:0.12rem;display:flex;align-items:center;gap:0.45rem;font-size:0.98rem;color:var(--rx-navy);">
-                                            <i class="fas <?php echo $iconMap[$selectedTemplate['template_type']] ?? 'fa-envelope'; ?>" style="color:var(--green-500);"></i>
-                                            <?php echo htmlspecialchars(ucwords(str_replace('_', ' ', $selectedTemplate['template_type']))); ?> Email Template
+                                            <i class="fas <?php
+echo $iconMap[$selectedTemplate['template_type']] ?? 'fa-envelope'; ?>" style="color:var(--green-500);"></i>
+                                            <?php
+echo htmlspecialchars(ucwords(str_replace('_', ' ', $selectedTemplate['template_type']))); ?> Email Template
                                         </h2>
-                                        <p class="card-subtitle" style="margin-bottom:0;color:var(--rx-text-secondary);font-size:0.76rem;"><?php echo htmlspecialchars($selectedTemplate['description'] ?? ''); ?></p>
+                                        <p class="card-subtitle" style="margin-bottom:0;color:var(--rx-text-secondary);font-size:0.76rem;"><?php
+echo htmlspecialchars($selectedTemplate['description'] ?? ''); ?></p>
                                     </div>
                                     <div style="display:flex;align-items:center;gap:0.5rem;">
                                         <button type="button" class="btn btn-outline btn-sm" onclick="confirmResetCurrentTemplate()" style="color:#dc2626;border-color:#fecaca;">
@@ -720,9 +751,11 @@ if ($selectedTemplate) {
                                     </div>
                                 </div>
 
-                                <form id="template-editor-form" method="POST" action="index.php?route=admin/mails&tab=templates&type=<?php echo urlencode($selectedTemplate['template_type']); ?>">
+                                <form id="template-editor-form" method="POST" action="index.php?route=admin/mails&tab=templates&type=<?php
+echo urlencode($selectedTemplate['template_type']); ?>">
                                     <input type="hidden" name="action" value="save_template">
-                                    <input type="hidden" name="template_type" value="<?php echo htmlspecialchars($selectedTemplate['template_type']); ?>">
+                                    <input type="hidden" name="template_type" value="<?php
+echo htmlspecialchars($selectedTemplate['template_type']); ?>">
 
                                     <div style="padding:0.9rem 1.15rem 0.5rem;background:var(--rx-white);">
                                         <div class="form-group" style="margin-bottom:0.5rem;">
@@ -731,7 +764,8 @@ if ($selectedTemplate) {
                                                 <span style="font-size:0.72rem;color:var(--gray-400);font-weight:normal;">Real-time sync to preview</span>
                                             </label>
                                             <input class="form-control" type="text" id="subject" name="subject"
-                                                   value="<?php echo htmlspecialchars($selectedTemplate['subject']); ?>" required oninput="updateSubjectPreview()">
+                                                   value="<?php
+echo htmlspecialchars($selectedTemplate['subject']); ?>" required oninput="updateSubjectPreview()">
                                         </div>
                                     </div>
 
@@ -746,7 +780,8 @@ if ($selectedTemplate) {
                                             <textarea id="body_html" name="body_html" oninput="updatePreview()"
                                                 placeholder="Enter complete email template HTML/CSS code here..."
                                                 style="flex:1;border:none;outline:none;resize:vertical;padding:1.1rem;font-family:'SF Mono','Fira Code','Courier New',monospace;font-size:0.82rem;line-height:1.65;color:var(--rx-navy);background:var(--rx-white);min-height:560px;"
-                                                required><?php echo htmlspecialchars($selectedTemplate['body_html']); ?></textarea>
+                                                required><?php
+echo htmlspecialchars($selectedTemplate['body_html']); ?></textarea>
                                         </div>
 
                                         <!-- RIGHT: Simple Live Preview -->
@@ -771,15 +806,18 @@ if ($selectedTemplate) {
                                         </div>
                                         <div style="display:flex;flex-wrap:wrap;gap:0.35rem;">
                                             <?php
-                                             $vars = explode(',', $selectedTemplate['variables'] ?? '');
+$vars = explode(',', $selectedTemplate['variables'] ?? '');
                                              foreach ($vars as $var):
                                                  $v = trim($var);
                                                  if (!$v) continue;
                                             ?>
-                                            <span class="vars-pill" onclick="insertVariable('{{<?php echo htmlspecialchars($v); ?>}}', this)" title="Click to insert at cursor & copy">
-                                                + {{<?php echo htmlspecialchars($v); ?>}}
+                                            <span class="vars-pill" onclick="insertVariable('{{<?php
+echo htmlspecialchars($v); ?>}}', this)" title="Click to insert at cursor & copy">
+                                                + {{<?php
+echo htmlspecialchars($v); ?>}}
                                             </span>
-                                            <?php endforeach; ?>
+                                            <?php
+endforeach; ?>
                                         </div>
                                         <p style="font-size:0.72rem;color:var(--gray-400);margin-top:0.6rem;margin-bottom:0;">Dynamic variables are automatically injected with real live data when transactional emails are dispatched.</p>
                                     </div>
@@ -795,25 +833,30 @@ if ($selectedTemplate) {
                                     </div>
                                 </form>
 
-                                <form id="reset-template-form" method="POST" action="index.php?route=admin/mails&tab=templates&type=<?php echo urlencode($selectedTemplate['template_type']); ?>" 
+                                <form id="reset-template-form" method="POST" action="index.php?route=admin/mails&tab=templates&type=<?php
+echo urlencode($selectedTemplate['template_type']); ?>" 
                                     style="display:none;">
                                     <input type="hidden" name="action" value="reset_template">
-                                    <input type="hidden" name="template_type" value="<?php echo htmlspecialchars($selectedTemplate['template_type']); ?>">
+                                    <input type="hidden" name="template_type" value="<?php
+echo htmlspecialchars($selectedTemplate['template_type']); ?>">
                                 </form>
                             </div>
-                        <?php else: ?>
+                        <?php
+else: ?>
                             <div class="card" style="text-align:center; padding:3rem; color:var(--gray-400)">
                                 <i class="fas fa-arrow-left" style="font-size:2rem; margin-bottom:1rem; display:block;"></i>
                                 Select a template from the left to start editing.
                             </div>
-                        <?php endif; ?>
+                        <?php
+endif; ?>
                     </div>
                 </div>
 
-            <?php elseif ($activeTab === 'smtp'): ?>
+            <?php
+elseif ($activeTab === 'smtp'): ?>
                 <!-- ═══════ SMTP SETTINGS TAB ═══════ -->
                 <?php
-                $smtpKeys = ['smtp_host', 'smtp_port', 'smtp_user', 'smtp_pass', 'smtp_encryption', 'smtp_from_name', 'smtp_from_email'];
+$smtpKeys = ['smtp_host', 'smtp_port', 'smtp_user', 'smtp_pass', 'smtp_encryption', 'smtp_from_name', 'smtp_from_email'];
                 $smtpVals = [];
                 foreach ($smtpKeys as $k) { $smtpVals[$k] = $db->getAppSetting($k, ''); }
                 ?>
@@ -827,41 +870,50 @@ if ($selectedTemplate) {
                         <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.25rem;">
                             <div class="form-group">
                                 <label class="form-label" for="smtp_host">SMTP Host</label>
-                                <input class="form-control" type="text" id="smtp_host" name="smtp_host" value="<?php echo htmlspecialchars($smtpVals['smtp_host']); ?>" placeholder="smtp.gmail.com">
+                                <input class="form-control" type="text" id="smtp_host" name="smtp_host" value="<?php
+echo htmlspecialchars($smtpVals['smtp_host']); ?>" placeholder="smtp.gmail.com">
                                 <p class="form-hint">Your SMTP server hostname (e.g., smtp.gmail.com, smtp.sendgrid.net)</p>
                             </div>
                             <div class="form-group">
                                 <label class="form-label" for="smtp_port">SMTP Port</label>
-                                <input class="form-control" type="number" id="smtp_port" name="smtp_port" value="<?php echo htmlspecialchars($smtpVals['smtp_port'] ?: '587'); ?>" placeholder="587">
+                                <input class="form-control" type="number" id="smtp_port" name="smtp_port" value="<?php
+echo htmlspecialchars($smtpVals['smtp_port'] ?: '587'); ?>" placeholder="587">
                                 <p class="form-hint">Common ports: 587 (TLS), 465 (SSL), 25 (plain)</p>
                             </div>
                             <div class="form-group">
                                 <label class="form-label" for="smtp_user">SMTP Username</label>
-                                <input class="form-control" type="text" id="smtp_user" name="smtp_user" value="<?php echo htmlspecialchars($smtpVals['smtp_user']); ?>" placeholder="your@email.com">
+                                <input class="form-control" type="text" id="smtp_user" name="smtp_user" value="<?php
+echo htmlspecialchars($smtpVals['smtp_user']); ?>" placeholder="your@email.com">
                                 <p class="form-hint">Usually your email address or API key</p>
                             </div>
                             <div class="form-group">
                                 <label class="form-label" for="smtp_pass">SMTP Password</label>
-                                <input class="form-control" type="password" id="smtp_pass" name="smtp_pass" value="<?php echo htmlspecialchars($smtpVals['smtp_pass']); ?>" placeholder="••••••••">
+                                <input class="form-control" type="password" id="smtp_pass" name="smtp_pass" value="<?php
+echo htmlspecialchars($smtpVals['smtp_pass']); ?>" placeholder="••••••••">
                                 <p class="form-hint">Use App Password for Gmail</p>
                             </div>
                             <div class="form-group">
                                 <label class="form-label" for="smtp_encryption">Encryption</label>
                                 <select class="form-control" id="smtp_encryption" name="smtp_encryption">
-                                    <option value="tls" <?php echo ($smtpVals['smtp_encryption'] === 'tls' || empty($smtpVals['smtp_encryption'])) ? 'selected' : ''; ?>>TLS / STARTTLS (Recommended)</option>
-                                    <option value="ssl" <?php echo $smtpVals['smtp_encryption'] === 'ssl' ? 'selected' : ''; ?>>SSL</option>
-                                    <option value="none" <?php echo $smtpVals['smtp_encryption'] === 'none' ? 'selected' : ''; ?>>None (Plain)</option>
+                                    <option value="tls" <?php
+echo ($smtpVals['smtp_encryption'] === 'tls' || empty($smtpVals['smtp_encryption'])) ? 'selected' : ''; ?>>TLS / STARTTLS (Recommended)</option>
+                                    <option value="ssl" <?php
+echo $smtpVals['smtp_encryption'] === 'ssl' ? 'selected' : ''; ?>>SSL</option>
+                                    <option value="none" <?php
+echo $smtpVals['smtp_encryption'] === 'none' ? 'selected' : ''; ?>>None (Plain)</option>
                                 </select>
                             </div>
                             <div class="form-group">
                                 <label class="form-label" for="smtp_from_name">From Name</label>
-                                <input class="form-control" type="text" id="smtp_from_name" name="smtp_from_name" value="<?php echo htmlspecialchars($smtpVals['smtp_from_name'] ?: 'Reviqx AI'); ?>" placeholder="Reviqx AI">
+                                <input class="form-control" type="text" id="smtp_from_name" name="smtp_from_name" value="<?php
+echo htmlspecialchars($smtpVals['smtp_from_name'] ?: 'Reviqx AI'); ?>" placeholder="Reviqx AI">
                             </div>
                         </div>
                         
                         <div class="form-group" style="margin-top:1.25rem;">
                             <label class="form-label" for="smtp_from_email">From Email</label>
-                            <input class="form-control" type="email" id="smtp_from_email" name="smtp_from_email" value="<?php echo htmlspecialchars($smtpVals['smtp_from_email']); ?>" placeholder="noreply@yourdomain.com">
+                            <input class="form-control" type="email" id="smtp_from_email" name="smtp_from_email" value="<?php
+echo htmlspecialchars($smtpVals['smtp_from_email']); ?>" placeholder="noreply@yourdomain.com">
                         </div>
 
                         <button class="btn btn-primary" type="submit" style="margin-top:0.5rem;">
@@ -870,7 +922,8 @@ if ($selectedTemplate) {
                     </form>
                 </div>
 
-            <?php elseif ($activeTab === 'logs'): ?>
+            <?php
+elseif ($activeTab === 'logs'): ?>
                 <div class="card animate-fade">
                     <h2><i class="fas fa-history" style="color:var(--green-500); margin-right:0.35rem;"></i>Sent Email History</h2>
                     <p class="card-subtitle">Detailed logs of the last 50 emails triggered by the system.</p>
@@ -887,41 +940,59 @@ if ($selectedTemplate) {
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php if (empty($mailLogs)): ?>
+                                <?php
+if (empty($mailLogs)): ?>
                                     <tr><td colspan="6" style="text-align:center; padding:2rem; color:var(--gray-400);">
                                         <i class="fas fa-inbox" style="font-size:1.5rem; display:block; margin-bottom:0.5rem;"></i>
                                         No system email transmissions logged yet.
                                     </td></tr>
-                                <?php else: ?>
-                                    <?php foreach ($mailLogs as $log): ?>
+                                <?php
+else: ?>
+                                    <?php
+foreach ($mailLogs as $log): ?>
                                         <tr>
-                                            <td style="white-space:nowrap;"><?php echo date('Y-m-d H:i', strtotime($log['sent_at'])); ?></td>
-                                            <td><span class="badge badge-info"><?php echo htmlspecialchars(ucfirst($log['template_type'])); ?></span></td>
-                                            <td><?php echo htmlspecialchars($log['recipient']); ?></td>
-                                            <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><?php echo htmlspecialchars($log['subject']); ?></td>
+                                            <td style="white-space:nowrap;"><?php
+echo date('Y-m-d H:i', strtotime($log['sent_at'])); ?></td>
+                                            <td><span class="badge badge-info"><?php
+echo htmlspecialchars(ucfirst($log['template_type'])); ?></span></td>
+                                            <td><?php
+echo htmlspecialchars($log['recipient']); ?></td>
+                                            <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><?php
+echo htmlspecialchars($log['subject']); ?></td>
                                             <td>
-                                                <?php if ($log['status'] === 'sent'): ?>
+                                                <?php
+if ($log['status'] === 'sent'): ?>
                                                     <span class="badge badge-success"><i class="fas fa-check"></i> Sent</span>
-                                                <?php else: ?>
+                                                <?php
+else: ?>
                                                     <span class="badge badge-danger"><i class="fas fa-times"></i> Failed</span>
-                                                <?php endif; ?>
+                                                <?php
+endif; ?>
                                             </td>
                                             <td>
-                                                <?php if (!empty($log['error_message'])): ?>
-                                                    <span class="error-text" title="<?php echo htmlspecialchars($log['error_message']); ?>"><?php echo htmlspecialchars(substr($log['error_message'], 0, 50)); ?></span>
-                                                <?php else: ?>
+                                                <?php
+if (!empty($log['error_message'])): ?>
+                                                    <span class="error-text" title="<?php
+echo htmlspecialchars($log['error_message']); ?>"><?php
+echo htmlspecialchars(substr($log['error_message'], 0, 50)); ?></span>
+                                                <?php
+else: ?>
                                                     <span style="color:var(--gray-400);">—</span>
-                                                <?php endif; ?>
+                                                <?php
+endif; ?>
                                             </td>
                                         </tr>
-                                    <?php endforeach; ?>
-                                <?php endif; ?>
+                                    <?php
+endforeach; ?>
+                                <?php
+endif; ?>
                             </tbody>
                         </table>
                     </div>
                 </div>
 
-            <?php elseif ($activeTab === 'reminders'): ?>
+            <?php
+elseif ($activeTab === 'reminders'): ?>
                 <!-- ═══════ REMINDERS TAB ═══════ -->
                 <div class="card animate-fade" style="margin-bottom: 1rem;">
                     <h3 style="font-weight: 800; margin-bottom: 0.35rem; color: var(--gray-800); font-size: 0.95rem;">Automated Reminders System Control</h3>
@@ -933,16 +1004,18 @@ if ($selectedTemplate) {
                         <div>
                             <div style="font-size: 0.7rem; font-weight: 700; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.05em;">Current System Status</div>
                             <div style="display: flex; align-items: center; margin-top: 0.25rem;">
-                                <?php 
-                                $remEnabled = $db->getAppSetting('reminder_system_enabled', '0') === '1'; 
+                                <?php
+$remEnabled = $db->getAppSetting('reminder_system_enabled', '0') === '1'; 
                                 if ($remEnabled): 
                                 ?>
                                     <span class="status-dot active" style="display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--green-500); margin-right:6px;"></span>
                                     <strong style="font-size: 1.05rem; color: var(--green-700);">Active / Enabled</strong>
-                                <?php else: ?>
+                                <?php
+else: ?>
                                     <span class="status-dot danger" style="display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--red-500); margin-right:6px;"></span>
                                     <strong style="font-size: 1.05rem; color: var(--red-600);">Inactive / Disabled</strong>
-                                <?php endif; ?>
+                                <?php
+endif; ?>
                             </div>
                             <span style="font-size: 0.74rem; color: var(--gray-400); margin-top: 0.2rem; display: block;">
                                 System queues reminders automatically. Processing crons check scheduled logs hourly.
@@ -951,9 +1024,12 @@ if ($selectedTemplate) {
                         
                         <form method="POST" action="index.php?route=admin/mails&tab=reminders" style="display: flex; gap: 0.5rem;">
                             <input type="hidden" name="action" value="save_reminder_status">
-                            <input type="hidden" name="status" value="<?php echo $remEnabled ? '0' : '1'; ?>">
-                            <button type="submit" class="btn <?php echo $remEnabled ? 'btn-secondary' : 'btn-primary'; ?>" style="border:none;">
-                                <?php echo $remEnabled ? 'Disable Reminder System' : 'Enable Reminder System'; ?>
+                            <input type="hidden" name="status" value="<?php
+echo $remEnabled ? '0' : '1'; ?>">
+                            <button type="submit" class="btn <?php
+echo $remEnabled ? 'btn-secondary' : 'btn-primary'; ?>" style="border:none;">
+                                <?php
+echo $remEnabled ? 'Disable Reminder System' : 'Enable Reminder System'; ?>
                             </button>
                         </form>
                     </div>
@@ -969,11 +1045,16 @@ if ($selectedTemplate) {
                         
                         <!-- Filtering controls -->
                         <div style="display: flex; border: 1px solid var(--gray-200); border-radius: var(--radius-sm); overflow: hidden; background: var(--gray-100); padding: 3px; gap: 3px;">
-                            <?php $remFilter = $_GET['rem_status'] ?? 'all'; ?>
-                            <a href="index.php?route=admin/mails&tab=reminders&rem_status=all" class="btn btn-sm btn-secondary <?php echo $remFilter === 'all' ? 'active' : ''; ?>" style="border-radius: 6px; text-decoration:none;">All</a>
-                            <a href="index.php?route=admin/mails&tab=reminders&rem_status=pending" class="btn btn-sm btn-secondary <?php echo $remFilter === 'pending' ? 'active' : ''; ?>" style="border-radius: 6px; text-decoration:none;">Pending</a>
-                            <a href="index.php?route=admin/mails&tab=reminders&rem_status=sent" class="btn btn-sm btn-secondary <?php echo $remFilter === 'sent' ? 'active' : ''; ?>" style="border-radius: 6px; text-decoration:none;">Sent</a>
-                            <a href="index.php?route=admin/mails&tab=reminders&rem_status=failed" class="btn btn-sm btn-secondary <?php echo $remFilter === 'failed' ? 'active' : ''; ?>" style="border-radius: 6px; text-decoration:none;">Failed</a>
+                            <?php
+$remFilter = $_GET['rem_status'] ?? 'all'; ?>
+                            <a href="index.php?route=admin/mails&tab=reminders&rem_status=all" class="btn btn-sm btn-secondary <?php
+echo $remFilter === 'all' ? 'active' : ''; ?>" style="border-radius: 6px; text-decoration:none;">All</a>
+                            <a href="index.php?route=admin/mails&tab=reminders&rem_status=pending" class="btn btn-sm btn-secondary <?php
+echo $remFilter === 'pending' ? 'active' : ''; ?>" style="border-radius: 6px; text-decoration:none;">Pending</a>
+                            <a href="index.php?route=admin/mails&tab=reminders&rem_status=sent" class="btn btn-sm btn-secondary <?php
+echo $remFilter === 'sent' ? 'active' : ''; ?>" style="border-radius: 6px; text-decoration:none;">Sent</a>
+                            <a href="index.php?route=admin/mails&tab=reminders&rem_status=failed" class="btn btn-sm btn-secondary <?php
+echo $remFilter === 'failed' ? 'active' : ''; ?>" style="border-radius: 6px; text-decoration:none;">Failed</a>
                         </div>
                     </div>
 
@@ -992,7 +1073,7 @@ if ($selectedTemplate) {
                             </thead>
                             <tbody>
                                 <?php
-                                $remQuery = "
+$remQuery = "
                                     SELECT ar.*, u.name, u.email, u.phone
                                     FROM automated_reminders ar
                                     JOIN users u ON ar.user_id = u.id
@@ -1031,7 +1112,7 @@ if ($selectedTemplate) {
                                         </td>
                                     </tr>
                                 <?php
-                                else:
+else:
                                     foreach ($allReminders as $rem):
                                         $typeLabel = str_replace('_', ' ', $rem['reminder_type']);
                                         $statusClass = '';
@@ -1044,65 +1125,89 @@ if ($selectedTemplate) {
                                         <td>
                                             <div style="display:flex; align-items:center; gap:0.5rem;">
                                                 <div style="width:30px; height:30px; border-radius:50%; background:var(--green-gradient); display:flex; align-items:center; justify-content:center; font-size:0.65rem; font-weight:700; color:var(--rx-white); flex-shrink:0;">
-                                                    <?php echo strtoupper(substr($rem['name'], 0, 1)); ?>
+                                                    <?php
+echo strtoupper(substr($rem['name'], 0, 1)); ?>
                                                 </div>
                                                 <div>
-                                                    <strong style="font-weight:700; color:var(--gray-900); font-size:0.84rem; display:block;"><?php echo htmlspecialchars($rem['name']); ?></strong>
-                                                    <div style="font-size:0.73rem; color:var(--gray-500); font-family:monospace;"><?php echo htmlspecialchars($rem['email']); ?></div>
-                                                    <?php if (!empty($rem['phone'])): ?>
-                                                        <div style="font-size:0.68rem; color:var(--gray-400);"><?php echo htmlspecialchars($rem['phone']); ?></div>
-                                                    <?php endif; ?>
+                                                    <strong style="font-weight:700; color:var(--gray-900); font-size:0.84rem; display:block;"><?php
+echo htmlspecialchars($rem['name']); ?></strong>
+                                                    <div style="font-size:0.73rem; color:var(--gray-500); font-family:monospace;"><?php
+echo htmlspecialchars($rem['email']); ?></div>
+                                                    <?php
+if (!empty($rem['phone'])): ?>
+                                                        <div style="font-size:0.68rem; color:var(--gray-400);"><?php
+echo htmlspecialchars($rem['phone']); ?></div>
+                                                    <?php
+endif; ?>
                                                 </div>
                                             </div>
                                         </td>
                                         <td>
                                             <span class="badge badge-info" style="text-transform: capitalize; font-weight: 700; font-size: 0.72rem;">
-                                                <?php echo htmlspecialchars($typeLabel); ?>
+                                                <?php
+echo htmlspecialchars($typeLabel); ?>
                                             </span>
                                         </td>
-                                        <td style="font-size:0.8rem; color:var(--gray-700); font-family:monospace;"><?php echo formatTimeIST($rem['scheduled_at']); ?></td>
-                                        <td style="font-size:0.8rem; color:var(--gray-700); font-family:monospace;"><?php echo formatTimeIST($rem['sent_at']); ?></td>
+                                        <td style="font-size:0.8rem; color:var(--gray-700); font-family:monospace;"><?php
+echo formatTimeIST($rem['scheduled_at']); ?></td>
+                                        <td style="font-size:0.8rem; color:var(--gray-700); font-family:monospace;"><?php
+echo formatTimeIST($rem['sent_at']); ?></td>
                                         <td>
-                                            <span class="badge <?php echo $statusClass; ?>"><?php echo strtoupper($rem['status']); ?></span>
-                                            <div style="font-size: 0.68rem; color: var(--gray-400); margin-top: 0.2rem;">Retries: <?php echo (int)$rem['retry_count']; ?>/3</div>
+                                            <span class="badge <?php
+echo $statusClass; ?>"><?php
+echo strtoupper($rem['status']); ?></span>
+                                            <div style="font-size: 0.68rem; color: var(--gray-400); margin-top: 0.2rem;">Retries: <?php
+echo (int)$rem['retry_count']; ?>/3</div>
                                         </td>
                                         <td>
-                                            <?php if (!empty($rem['error_message']) && $rem['error_message'] !== 'None'): ?>
-                                                <span class="error-text" title="<?php echo htmlspecialchars($rem['error_message']); ?>">
-                                                    <?php echo htmlspecialchars($rem['error_message']); ?>
+                                            <?php
+if (!empty($rem['error_message']) && $rem['error_message'] !== 'None'): ?>
+                                                <span class="error-text" title="<?php
+echo htmlspecialchars($rem['error_message']); ?>">
+                                                    <?php
+echo htmlspecialchars($rem['error_message']); ?>
                                                 </span>
-                                            <?php else: ?>
+                                            <?php
+else: ?>
                                                 <span style="color:var(--gray-400); font-size:0.78rem;">None</span>
-                                            <?php endif; ?>
+                                            <?php
+endif; ?>
                                         </td>
                                         <td style="text-align: right;">
                                             <div style="display: flex; gap: 0.35rem; justify-content: flex-end;">
-                                                <?php if ($rem['status'] === 'failed' || $rem['status'] === 'sent' || $rem['status'] === 'cancelled'): ?>
+                                                <?php
+if ($rem['status'] === 'failed' || $rem['status'] === 'sent' || $rem['status'] === 'cancelled'): ?>
                                                     <form method="POST" action="index.php?route=admin/mails&tab=reminders" style="display:inline;">
                                                         <input type="hidden" name="action" value="retry_reminder">
-                                                        <input type="hidden" name="reminder_id" value="<?php echo $rem['id']; ?>">
+                                                        <input type="hidden" name="reminder_id" value="<?php
+echo $rem['id']; ?>">
                                                         <button type="submit" class="btn btn-outline btn-sm" style="color:var(--green-600); border-color:var(--green-300);">Resend</button>
                                                     </form>
-                                                <?php endif; ?>
-                                                <?php if ($rem['status'] === 'pending' || $rem['status'] === 'failed'): ?>
+                                                <?php
+endif; ?>
+                                                <?php
+if ($rem['status'] === 'pending' || $rem['status'] === 'failed'): ?>
                                                     <form method="POST" action="index.php?route=admin/mails&tab=reminders" style="display:inline;">
                                                         <input type="hidden" name="action" value="cancel_reminder">
-                                                        <input type="hidden" name="reminder_id" value="<?php echo $rem['id']; ?>">
+                                                        <input type="hidden" name="reminder_id" value="<?php
+echo $rem['id']; ?>">
                                                         <button type="submit" class="btn btn-outline btn-sm" style="color:var(--red-600); border-color:var(--red-300);" onclick="return confirm('Cancel this scheduled reminder?');">Cancel</button>
                                                     </form>
-                                                <?php endif; ?>
+                                                <?php
+endif; ?>
                                             </div>
                                         </td>
                                     </tr>
                                 <?php
-                                    endforeach;
+endforeach;
                                 endif;
                                 ?>
                             </tbody>
                         </table>
                     </div>
                 </div>
-            <?php endif; ?>
+            <?php
+endif; ?>
 
         </main>
     </div>
@@ -1183,7 +1288,6 @@ function updatePreview() {
     frame.srcdoc = doc;
     updateSubjectPreview();
 }
-
 
 // ── Variable Insertion at Cursor & Clipboard Copy ──
 function insertVariable(text, btn) {

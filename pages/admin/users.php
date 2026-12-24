@@ -1,10 +1,12 @@
 <?php
+require_once __DIR__ . '/../../modules/auth/auth.php';
+SuperAdminAccess::requirePage();
+
 /**
  * users.php
  * Administrative users directory list — Improved UI/UX.
  */
 
-require_once __DIR__ . '/../../modules/auth/auth.php';
 require_once __DIR__ . '/../../modules/mail/mail_manager.php';
 
 if (!isset($_SESSION['user']) || $_SESSION['user']['role'] !== 'admin') {
@@ -441,7 +443,8 @@ $unonboardedUsersCount = max(0, $totalUsers - $onboardedUsers);
 </head>
 <body>
     <div class="layout-container">
-        <?php include __DIR__ . '/sidebar.php'; ?>
+        <?php
+include __DIR__ . '/sidebar.php'; ?>
         <main class="main-content">
 
             <!-- ═══════ PAGE HEADER ═══════ -->
@@ -461,57 +464,79 @@ $unonboardedUsersCount = max(0, $totalUsers - $onboardedUsers);
             <div class="stats-row animate-in delay-1">
                 <div class="stat-card">
                     <div class="stat-icon blue">👥</div>
-                    <div class="stat-info"><span class="stat-value"><?php echo $totalUsers; ?></span><span class="stat-label">Total Users</span></div>
+                    <div class="stat-info"><span class="stat-value"><?php
+echo $totalUsers; ?></span><span class="stat-label">Total Users</span></div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-icon green">✅</div>
-                    <div class="stat-info"><span class="stat-value"><?php echo $activeUsers; ?></span><span class="stat-label">Active</span></div>
+                    <div class="stat-info"><span class="stat-value"><?php
+echo $activeUsers; ?></span><span class="stat-label">Active</span></div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-icon teal">🏢</div>
-                    <div class="stat-info"><span class="stat-value"><?php echo $onboardedUsers; ?></span><span class="stat-label">Onboarded</span></div>
+                    <div class="stat-info"><span class="stat-value"><?php
+echo $onboardedUsers; ?></span><span class="stat-label">Onboarded</span></div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-icon amber">⏳</div>
-                    <div class="stat-info"><span class="stat-value"><?php echo $unonboardedUsersCount; ?></span><span class="stat-label">Unonboarded</span></div>
+                    <div class="stat-info"><span class="stat-value"><?php
+echo $unonboardedUsersCount; ?></span><span class="stat-label">Unonboarded</span></div>
                 </div>
             </div>
 
             <!-- ═══════ ALERTS ═══════ -->
-            <?php if (!empty($success)): ?>
-                <div class="alert alert-success animate-in">✅ <?php echo htmlspecialchars($success); ?></div>
-            <?php endif; ?>
+            <?php
+if (!empty($success)): ?>
+                <div class="alert alert-success animate-in">✅ <?php
+echo htmlspecialchars($success); ?></div>
+            <?php
+endif; ?>
 
             <!-- ═══════ SEARCH & FILTER BAR ═══════ -->
             <div class="filter-bar animate-in delay-2">
                 <form method="GET" action="index.php" style="display:contents;">
                     <input type="hidden" name="route" value="admin/users">
-                    <input type="text" name="search" class="filter-input" placeholder="🔍 Search by name or email..." value="<?php echo htmlspecialchars($search); ?>">
+                    <input type="text" name="search" class="filter-input" placeholder="🔍 Search by name or email..." value="<?php
+echo htmlspecialchars($search); ?>">
                     <select name="filter_plan" onchange="this.form.submit()" class="filter-select">
                         <option value="">All Plans</option>
-                        <option value="Free Plan" <?php echo ($filterPlan === 'Free Plan') ? 'selected' : ''; ?>>Legacy access (older)</option>
+                        <option value="Free Plan" <?php
+echo ($filterPlan === 'Free Plan') ? 'selected' : ''; ?>>Legacy access (older)</option>
                         <option value="Unpaid" <?= $filterPlan === 'Unpaid' ? 'selected' : '' ?>>Awaiting payment</option>
-                        <option value="Free Trial" <?php echo ($filterPlan === 'Free Trial') ? 'selected' : ''; ?>>Legacy access</option>
-                        <option value="Starter" <?php echo ($filterPlan === 'Starter') ? 'selected' : ''; ?>>Starter</option>
-                        <option value="Individual" <?php echo ($filterPlan === 'Individual') ? 'selected' : ''; ?>>Individual</option>
-                        <option value="Pro_Monthly" <?php echo ($filterPlan === 'Pro_Monthly') ? 'selected' : ''; ?>>Pro Monthly</option>
-                        <option value="Pro_Quarterly" <?php echo ($filterPlan === 'Pro_Quarterly') ? 'selected' : ''; ?>>Pro Quarterly</option>
-                        <option value="Pro_Yearly" <?php echo ($filterPlan === 'Pro_Yearly') ? 'selected' : ''; ?>>Pro Yearly</option>
-                        <option value="Expired" <?php echo ($filterPlan === 'Expired') ? 'selected' : ''; ?>>Expired</option>
+                        <option value="Free Trial" <?php
+echo ($filterPlan === 'Free Trial') ? 'selected' : ''; ?>>Legacy access</option>
+                        <option value="Starter" <?php
+echo ($filterPlan === 'Starter') ? 'selected' : ''; ?>>Starter</option>
+                        <option value="Individual" <?php
+echo ($filterPlan === 'Individual') ? 'selected' : ''; ?>>Individual</option>
+                        <option value="Pro_Monthly" <?php
+echo ($filterPlan === 'Pro_Monthly') ? 'selected' : ''; ?>>Pro Monthly</option>
+                        <option value="Pro_Quarterly" <?php
+echo ($filterPlan === 'Pro_Quarterly') ? 'selected' : ''; ?>>Pro Quarterly</option>
+                        <option value="Pro_Yearly" <?php
+echo ($filterPlan === 'Pro_Yearly') ? 'selected' : ''; ?>>Pro Yearly</option>
+                        <option value="Expired" <?php
+echo ($filterPlan === 'Expired') ? 'selected' : ''; ?>>Expired</option>
                     </select>
                     <select name="filter_status" onchange="this.form.submit()" class="filter-select">
                         <option value="">All Status</option>
-                        <option value="active" <?php echo ($filterStatus === 'active') ? 'selected' : ''; ?>>Active</option>
-                        <option value="suspended" <?php echo ($filterStatus === 'suspended') ? 'selected' : ''; ?>>Suspended</option>
+                        <option value="active" <?php
+echo ($filterStatus === 'active') ? 'selected' : ''; ?>>Active</option>
+                        <option value="suspended" <?php
+echo ($filterStatus === 'suspended') ? 'selected' : ''; ?>>Suspended</option>
                     </select>
                     <select name="filter_onboarding" onchange="this.form.submit()" class="filter-select">
                         <option value="">All Onboarding</option>
-                        <option value="completed" <?php echo ($filterOnboarding === 'completed') ? 'selected' : ''; ?>>Completed</option>
-                        <option value="pending" <?php echo ($filterOnboarding === 'pending') ? 'selected' : ''; ?>>Pending</option>
+                        <option value="completed" <?php
+echo ($filterOnboarding === 'completed') ? 'selected' : ''; ?>>Completed</option>
+                        <option value="pending" <?php
+echo ($filterOnboarding === 'pending') ? 'selected' : ''; ?>>Pending</option>
                     </select>
-                    <?php if (!empty($search) || !empty($filterPlan) || !empty($filterStatus) || !empty($filterOnboarding)): ?>
+                    <?php
+if (!empty($search) || !empty($filterPlan) || !empty($filterStatus) || !empty($filterOnboarding)): ?>
                         <a href="index.php?route=admin/users" class="btn btn-outline" style="height:38px;">Clear Filters</a>
-                    <?php endif; ?>
+                    <?php
+endif; ?>
                 </form>
             </div>
 
@@ -519,7 +544,9 @@ $unonboardedUsersCount = max(0, $totalUsers - $onboardedUsers);
             <div class="table-card animate-in delay-3">
                 <div class="table-card-header">
                     <h3>User Directory</h3>
-                    <span class="result-count"><?php echo $totalFilteredUsers; ?> user<?php echo $totalFilteredUsers !== 1 ? 's' : ''; ?></span>
+                    <span class="result-count"><?php
+echo $totalFilteredUsers; ?> user<?php
+echo $totalFilteredUsers !== 1 ? 's' : ''; ?></span>
                 </div>
                 <div class="table-wrap">
                     <table>
@@ -535,7 +562,8 @@ $unonboardedUsersCount = max(0, $totalUsers - $onboardedUsers);
                             </tr>
                         </thead>
                         <tbody>
-                            <?php if (empty($paginatedUsers)): ?>
+                            <?php
+if (empty($paginatedUsers)): ?>
                                 <tr>
                                     <td colspan="7">
                                         <div class="empty-state">
@@ -545,23 +573,31 @@ $unonboardedUsersCount = max(0, $totalUsers - $onboardedUsers);
                                         </div>
                                     </td>
                                 </tr>
-                            <?php else: ?>
-                                <?php foreach ($paginatedUsers as $user): ?>
-                                    <?php $isAdmin = (($user['role'] ?? '') === 'admin'); ?>
+                            <?php
+else: ?>
+                                <?php
+foreach ($paginatedUsers as $user): ?>
+                                    <?php
+$isAdmin = (($user['role'] ?? '') === 'admin'); ?>
                                     <tr>
                                         <!-- User -->
                                         <td>
                                             <div class="user-cell">
-                                                <div class="user-avatar" <?php echo $isAdmin ? 'style="background: linear-gradient(135deg, var(--rx-navy) 0%, var(--rx-navy) 100%);"' : ''; ?>>
-                                                    <?php echo strtoupper(substr($user['name'] ?? 'U', 0, 1)); ?>
+                                                <div class="user-avatar" <?php
+echo $isAdmin ? 'style="background: linear-gradient(135deg, var(--rx-navy) 0%, var(--rx-navy) 100%);"' : ''; ?>>
+                                                    <?php
+echo strtoupper(substr($user['name'] ?? 'U', 0, 1)); ?>
                                                 </div>
                                                 <div class="user-info">
-                                                    <span class="user-name"><?php echo htmlspecialchars($user['name']); ?></span>
-                                                    <span class="user-email"><?php echo htmlspecialchars($user['email']); ?></span>
+                                                    <span class="user-name"><?php
+echo htmlspecialchars($user['name']); ?></span>
+                                                    <span class="user-email"><?php
+echo htmlspecialchars($user['email']); ?></span>
                                                 </div>
                                             </div>
                                         </td>
-                                        <?php if ($isAdmin): ?>
+                                        <?php
+if ($isAdmin): ?>
                                             <!-- System Admin - clean and without extra options or information -->
                                             <td colspan="5">
                                                 <span class="badge" style="background: var(--rx-navy); color: var(--rx-white); padding: 0.3rem 0.8rem; font-size: 0.72rem; letter-spacing: 0.06em;">System Admin</span>
@@ -570,94 +606,138 @@ $unonboardedUsersCount = max(0, $totalUsers - $onboardedUsers);
                                             <td>
                                                 <span style="color: var(--gray-400); font-size: 0.75rem; font-weight: 500;">&mdash;</span>
                                             </td>
-                                        <?php else: ?>
+                                        <?php
+else: ?>
                                             <!-- Plan -->
                                             <td>
-                                                <?php if (!empty($user['is_expired'])): ?>
+                                                <?php
+if (!empty($user['is_expired'])): ?>
                                                     <span class="badge badge-red" title="Subscription Expired"> Expired</span>
-                                                <?php elseif ($user['payment_plan'] === 'Starter'): ?>
-                                                    <span class="badge badge-purple"><?php echo htmlspecialchars($user['payment_plan']); ?></span>
-                                                <?php else: ?>
-                                                    <span class="badge badge-blue"><?php echo htmlspecialchars($user['payment_plan']); ?></span>
-                                                <?php endif; ?>
+                                                <?php
+elseif ($user['payment_plan'] === 'Starter'): ?>
+                                                    <span class="badge badge-purple"><?php
+echo htmlspecialchars($user['payment_plan']); ?></span>
+                                                <?php
+else: ?>
+                                                    <span class="badge badge-blue"><?php
+echo htmlspecialchars($user['payment_plan']); ?></span>
+                                                <?php
+endif; ?>
                                             </td>
                                             <!-- Onboarding -->
                                             <td>
-                                                <?php 
-                                                $bizCount = (int)($user['business_count'] ?? 1);
+                                                <?php
+$bizCount = (int)($user['business_count'] ?? 1);
                                                 if (!empty($user['has_onboarded'])): ?>
-                                                    <span class="badge badge-green"><?php echo $bizCount > 1 ? 'Done (' . $bizCount . ' Biz)' : 'Done'; ?></span>
-                                                <?php else: ?>
+                                                    <span class="badge badge-green"><?php
+echo $bizCount > 1 ? 'Done (' . $bizCount . ' Biz)' : 'Done'; ?></span>
+                                                <?php
+else: ?>
                                                     <span class="badge badge-red">Pending</span>
-                                                <?php endif; ?>
+                                                <?php
+endif; ?>
                                             </td>
                                             <!-- Referral Information (Replaces Status) -->
                                             <td>
-                                                <?php if (!empty($user['referred_by_code'])): ?>
-                                                    <span class="badge badge-purple" style="font-family:monospace;letter-spacing:0.04em;font-weight:700;"><?php echo htmlspecialchars($user['referred_by_code']); ?></span>
-                                                <?php endif; ?>
+                                                <?php
+if (!empty($user['referred_by_code'])): ?>
+                                                    <span class="badge badge-purple" style="font-family:monospace;letter-spacing:0.04em;font-weight:700;"><?php
+echo htmlspecialchars($user['referred_by_code']); ?></span>
+                                                <?php
+endif; ?>
                                             </td>
                                             <!-- Registered -->
-                                            <td style="color:var(--gray-500);font-size:0.8rem;white-space:nowrap;"><?php echo date('M d, Y', strtotime($user['created_at'])); ?></td>
+                                            <td style="color:var(--gray-500);font-size:0.8rem;white-space:nowrap;"><?php
+echo date('M d, Y', strtotime($user['created_at'])); ?></td>
                                             <!-- Last Login -->
                                             <td style="white-space:nowrap;">
-                                                <?php if (!empty($user['last_login_at'])): ?>
-                                                    <span class="login-active"><span class="login-dot"></span><?php echo htmlspecialchars(formatLastLoginRelative($user['last_login_at'])); ?></span>
-                                                <?php else: ?>
+                                                <?php
+if (!empty($user['last_login_at'])): ?>
+                                                    <span class="login-active"><span class="login-dot"></span><?php
+echo htmlspecialchars(formatLastLoginRelative($user['last_login_at'])); ?></span>
+                                                <?php
+else: ?>
                                                     <span class="login-inactive">Never</span>
-                                                <?php endif; ?>
+                                                <?php
+endif; ?>
                                             </td>
                                             <!-- Actions -->
                                             <td>
                                                 <div class="actions-cell">
-                                                    <a href="index.php?route=admin/user-detail&id=<?php echo $user['id']; ?>" class="btn-icon view" data-tooltip="View Details">
+                                                    <a href="index.php?route=admin/user-detail&id=<?php
+echo $user['id']; ?>" class="btn-icon view" data-tooltip="View Details">
                                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                                                     </a>
-                                                    <?php if ($user['email'] !== $_SESSION['user']['email']): ?>
-                                                        <a href="index.php?route=admin/users&login_as_id=<?php echo $user['id']; ?>" class="btn-icon login" data-tooltip="Login as User">
+                                                    <?php
+if ($user['email'] !== $_SESSION['user']['email']): ?>
+                                                        <a href="index.php?route=admin/users&login_as_id=<?php
+echo $user['id']; ?>" class="btn-icon login" data-tooltip="Login as User">
                                                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
                                                         </a>
-                                                        <?php if (!empty($user['has_onboarded'])): ?>
-                                                            <a href="index.php?route=admin/users&disconnect_id=<?php echo $user['id']; ?>" class="btn-icon disconnect" data-tooltip="Disconnect Business"
-                                                               onclick="return confirm('Disconnect business for <?php echo htmlspecialchars(addslashes($user['name'])); ?>?\n\nThis resets their onboarding so they can connect a new business. The account will NOT be deleted.');">
+                                                        <?php
+if (!empty($user['has_onboarded'])): ?>
+                                                            <a href="index.php?route=admin/users&disconnect_id=<?php
+echo $user['id']; ?>" class="btn-icon disconnect" data-tooltip="Disconnect Business"
+                                                               onclick="return confirm('Disconnect business for <?php
+echo htmlspecialchars(addslashes($user['name'])); ?>?\n\nThis resets their onboarding so they can connect a new business. The account will NOT be deleted.');">
                                                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18.84 8.16a6 6 0 0 0-8.49 0L7.47 11.04a6 6 0 0 0 0 8.49l1.41 1.41M5.16 15.84a6 6 0 0 0 8.49 0l2.88-2.88a6 6 0 0 0 0-8.49L15.12 3.06"/></svg>
                                                             </a>
-                                                        <?php endif; ?>
-                                                        <?php if ($user['status'] === 'active'): ?>
-                                                            <a href="index.php?route=admin/users&toggle_id=<?php echo $user['id']; ?>&status=<?php echo $user['status']; ?>" class="btn-icon suspend" data-tooltip="Suspend">
+                                                        <?php
+endif; ?>
+                                                        <?php
+if ($user['status'] === 'active'): ?>
+                                                            <a href="index.php?route=admin/users&toggle_id=<?php
+echo $user['id']; ?>&status=<?php
+echo $user['status']; ?>" class="btn-icon suspend" data-tooltip="Suspend">
                                                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
                                                             </a>
-                                                        <?php else: ?>
-                                                            <a href="index.php?route=admin/users&toggle_id=<?php echo $user['id']; ?>&status=<?php echo $user['status']; ?>" class="btn-icon activate" data-tooltip="Activate">
+                                                        <?php
+else: ?>
+                                                            <a href="index.php?route=admin/users&toggle_id=<?php
+echo $user['id']; ?>&status=<?php
+echo $user['status']; ?>" class="btn-icon activate" data-tooltip="Activate">
                                                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
                                                             </a>
-                                                        <?php endif; ?>
-                                                        <a href="index.php?route=admin/users&delete_id=<?php echo $user['id']; ?>" class="btn-icon delete" data-tooltip="Delete"
-                                                           onclick="return confirm('Permanently delete <?php echo htmlspecialchars(addslashes($user['name'])); ?> and all data? This CANNOT be undone.');">
+                                                        <?php
+endif; ?>
+                                                        <a href="index.php?route=admin/users&delete_id=<?php
+echo $user['id']; ?>" class="btn-icon delete" data-tooltip="Delete"
+                                                           onclick="return confirm('Permanently delete <?php
+echo htmlspecialchars(addslashes($user['name'])); ?> and all data? This CANNOT be undone.');">
                                                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                                                         </a>
-                                                    <?php endif; ?>
+                                                    <?php
+endif; ?>
                                                 </div>
                                             </td>
-                                        <?php endif; ?>
+                                        <?php
+endif; ?>
                                     </tr>
-                                <?php endforeach; ?>
-                            <?php endif; ?>
+                                <?php
+endforeach; ?>
+                            <?php
+endif; ?>
                         </tbody>
                     </table>
                 </div>
 
-                <?php if ($totalPages > 1): ?>
+                <?php
+if ($totalPages > 1): ?>
                     <div class="pagination-container">
                         <div class="pagination-info">
-                            Showing <strong><?php echo $totalFilteredUsers > 0 ? ($offset + 1) : 0; ?></strong> to <strong><?php echo min($offset + $limit, $totalFilteredUsers); ?></strong> of <strong><?php echo $totalFilteredUsers; ?></strong> users
+                            Showing <strong><?php
+echo $totalFilteredUsers > 0 ? ($offset + 1) : 0; ?></strong> to <strong><?php
+echo min($offset + $limit, $totalFilteredUsers); ?></strong> of <strong><?php
+echo $totalFilteredUsers; ?></strong> users
                         </div>
                         <div class="pagination-links">
-                            <a href="<?php echo ($page > 1) ? getUsersPageUrl($page - 1) : '#'; ?>" class="pagination-link <?php echo ($page <= 1) ? 'disabled' : ''; ?>" aria-label="Previous Page">
+                            <a href="<?php
+echo ($page > 1) ? getUsersPageUrl($page - 1) : '#'; ?>" class="pagination-link <?php
+echo ($page <= 1) ? 'disabled' : ''; ?>" aria-label="Previous Page">
                                 &laquo; Prev
                             </a>
                             <?php
-                            $startPage = max(1, $page - 2);
+$startPage = max(1, $page - 2);
                             $endPage = min($totalPages, $page + 2);
 
                             if ($startPage > 1) {
@@ -679,12 +759,15 @@ $unonboardedUsersCount = max(0, $totalUsers - $onboardedUsers);
                                 echo '<a href="' . getUsersPageUrl($totalPages) . '" class="pagination-link">' . $totalPages . '</a>';
                             }
                             ?>
-                            <a href="<?php echo ($page < $totalPages) ? getUsersPageUrl($page + 1) : '#'; ?>" class="pagination-link <?php echo ($page >= $totalPages) ? 'disabled' : ''; ?>" aria-label="Next Page">
+                            <a href="<?php
+echo ($page < $totalPages) ? getUsersPageUrl($page + 1) : '#'; ?>" class="pagination-link <?php
+echo ($page >= $totalPages) ? 'disabled' : ''; ?>" aria-label="Next Page">
                                 Next &raquo;
                             </a>
                         </div>
                     </div>
-                <?php endif; ?>
+                <?php
+endif; ?>
             </div>
         </main>
     </div>

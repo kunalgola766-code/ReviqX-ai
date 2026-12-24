@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . '/../../modules/auth/auth.php';
+SuperAdminAccess::requirePage();
+
 if (($_SESSION['user']['role'] ?? '') !== 'admin') redirect('/?route=login');
 
 global $db;
@@ -37,6 +39,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['store_admin_notice'] = $nextStatus === 'suspended'
                     ? 'Owner access suspended for this account and its connected stores.'
                     : 'Owner access reactivated for this account and its connected stores.';
+            } elseif ($action === 'preview_owner' && $ownerId > 0) {
+                $owner = $db->getUserById($ownerId);
+                if (!$owner || ($owner['role'] ?? '') !== 'business') {
+                    throw new RuntimeException('Store owner account was not found.');
+                }
+                $storeCheck = $pdo->prepare('SELECT id FROM businesses WHERE id=? AND owner_id=? AND archived_at IS NULL');
+                $storeCheck->execute([$storeId,$ownerId]);
+                if (!$storeId || !$storeCheck->fetchColumn()) throw new RuntimeException('Choose an active store owned by this account.');
+                $_SESSION['original_admin'] = $_SESSION['user'];
+                $_SESSION['original_admin_referrer'] = '/?route=admin/stores';
+                $_SESSION['admin_preview_mode'] = true;
+                $_SESSION['user'] = [
+                    'id' => (int)$owner['id'],
+                    'email' => (string)$owner['email'],
+                    'role' => 'business',
+                    'name' => (string)$owner['name'],
+                    'onboarding_completed' => (int)($owner['onboarding_completed'] ?? 0),
+                ];
+                $_SESSION['active_business_id'] = $storeId;
+                SecurityHelper::logAdminAction('preview_store_panel', 'store #' . $storeId . ', user #' . $ownerId);
+                redirect('/?route=business/dashboard');
             } else {
                 throw new RuntimeException('Invalid store action.');
             }
@@ -150,51 +173,83 @@ $pageUrl = static function (int $pageNumber) use ($pageParams): string { $pagePa
 @media(max-width:1100px){.stores-stats{grid-template-columns:repeat(3,minmax(130px,1fr))}.stores-filter{grid-template-columns:repeat(3,minmax(130px,1fr))}.stores-filter-extra{grid-template-columns:repeat(3,minmax(130px,1fr))}}
 @media(max-width:640px){.stores-page{padding:18px 12px 28px}.stores-head{align-items:flex-start}.stores-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stores-stat{padding:12px}.stores-stat strong{font-size:1.16rem}.stores-filter{grid-template-columns:1fr 1fr;padding:11px}.stores-filter input[type=search],.stores-filter-extra{grid-column:1/-1}.stores-filter-extra{grid-template-columns:1fr 1fr}.stores-footer{align-items:flex-start;flex-direction:column}}
 </style></head><body>
-<div class="layout-container"><?php include __DIR__ . '/sidebar.php'; ?><main class="main-content stores-page">
+<div class="layout-container"><?php
+include __DIR__ . '/sidebar.php'; ?><main class="main-content stores-page">
 <header class="stores-head" style="justify-content:flex-end"><a class="store-action" style="background:#052659;color:white" href="index.php?route=admin/create-store">+ Create New Store</a></header>
-<?php if ($notice !== ''): ?><div class="stores-alert" role="status"><?= $escape($notice) ?></div><?php endif; ?>
-<?php if ($error !== ''): ?><div class="stores-alert" role="alert"><?= $escape($error) ?></div><?php endif; ?>
-<section class="stores-stats" aria-label="Store overview">
-<?php foreach ([['Total Stores',(int)$stats['total_stores']],['Active Stores',(int)$stats['active_stores']],['Expired Subscriptions',(int)$stats['expired_subscriptions']],['Pending Activations',(int)$stats['pending_activations']],['Total Revenue','₹'.number_format((float)$stats['revenue'],2)],['AI Review Drafts',number_format((int)$stats['ai_review_drafts'])]] as [$label,$value]): ?>
-<div class="stores-stat"><strong><?= $escape($value) ?></strong><span><?= $escape($label) ?></span></div>
-<?php endforeach; ?></section>
 <?php
-$pending = $pdo->prepare("SELECT d.id, d.data, p.status FROM admin_store_drafts d LEFT JOIN payments p ON p.order_id=d.order_id
-    WHERE d.admin_id=? AND d.store_id IS NULL AND (d.data<>'{}' OR d.order_id IS NOT NULL) ORDER BY d.updated_at DESC LIMIT 25");
-$pending->execute([(int)$_SESSION['user']['id']]);
-$drafts = $pending->fetchAll();
+if ($notice !== ''): ?><div class="stores-alert" role="status"><?= $escape($notice) ?></div><?php
+endif; ?>
+<?php
+if ($error !== ''): ?><div class="stores-alert" role="alert"><?= $escape($error) ?></div><?php
+endif; ?>
+<section class="stores-stats" aria-label="Store overview">
+<?php
+foreach ([['Total Stores',(int)$stats['total_stores']],['Active Stores',(int)$stats['active_stores']],['Expired Subscriptions',(int)$stats['expired_subscriptions']],['Pending Activations',(int)$stats['pending_activations']],['Total Revenue','₹'.number_format((float)$stats['revenue'],2)],['AI Review Drafts',number_format((int)$stats['ai_review_drafts'])]] as [$label,$value]): ?>
+<div class="stores-stat"><strong><?= $escape($value) ?></strong><span><?= $escape($label) ?></span></div>
+<?php
+endforeach; ?></section>
+<?php
+$drafts = [];
+try {
+    $pending = $pdo->prepare("SELECT d.id, d.data, p.status FROM admin_store_drafts d LEFT JOIN payments p ON p.order_id=d.order_id
+        WHERE d.admin_id=? AND d.store_id IS NULL AND (d.data<>'{}' OR d.order_id IS NOT NULL) ORDER BY d.updated_at DESC LIMIT 25");
+    $pending->execute([(int)$_SESSION['user']['id']]);
+    $drafts = $pending->fetchAll();
+} catch (Throwable $e) {
+    // Pending drafts are optional; a missing drafts table must not break store management.
+    if (function_exists('write_debug_log')) {
+        write_debug_log('Admin Stores', 'Pending store drafts are unavailable; the store list remains available.');
+    }
+}
 ?>
-<?php if ($drafts): ?>
+<?php
+if ($drafts): ?>
 <section class="stores-panel" style="margin-bottom:18px;padding:16px">
 <h2>Pending stores</h2>
-<?php foreach ($drafts as $item): $info=json_decode($item['data'],true); ?>
+<?php
+foreach ($drafts as $item): $info=json_decode($item['data'],true); ?>
 <div class="stores-footer">
 <span><?= $escape(($info['name'] ?? '') ?: ($info['email'] ?? 'New store')) ?> · <?= $escape($item['status'] ? ucfirst($item['status']).' payment' : 'Draft') ?></span>
 <a class="store-action" href="index.php?route=admin/create-store&amp;id=<?= $escape($item['id']) ?>">Resume</a>
 </div>
-<?php endforeach ?>
+<?php
+endforeach ?>
 </section>
-<?php endif ?>
+<?php
+endif ?>
 <section class="stores-panel">
 <form class="stores-filter" method="get" action="index.php">
 <input type="hidden" name="route" value="admin/stores">
 <input type="search" name="q" value="<?= $escape($search) ?>" placeholder="Search store, owner, email, phone or ID" aria-label="Search stores">
-<select name="status" aria-label="Store status"><option value="">All store statuses</option><?php foreach (['Active','Expired','Suspended','Inactive','Pending activation','Archived'] as $v): ?><option value="<?= $escape(strtolower(str_replace(' ','_',$v))) ?>" <?= $statusFilter===strtolower(str_replace(' ','_',$v))?'selected':'' ?>><?= $escape($v) ?></option><?php endforeach; ?></select>
-<select name="category" aria-label="Category"><option value="">All categories</option><?php foreach ($categories as $category): ?><option value="<?= $escape($category) ?>" <?= $categoryFilter===$category?'selected':'' ?>><?= $escape($category) ?></option><?php endforeach; ?></select>
-<select name="plan" aria-label="Subscription plan"><option value="">All plans</option><?php foreach ($plans as $planOption): ?><option value="<?= $escape($planOption) ?>" <?= $planFilter===$planOption?'selected':'' ?>><?= $escape($planOption) ?></option><?php endforeach; ?></select>
-<select name="payment" aria-label="Payment status"><option value="">All payment statuses</option><?php foreach (['completed'=>'Completed','pending'=>'Pending','failed'=>'Failed','cancelled'=>'Cancelled','none'=>'No payment'] as $v=>$label): ?><option value="<?= $v ?>" <?= $paymentFilter===$v?'selected':'' ?>><?= $escape($label) ?></option><?php endforeach; ?></select>
+<select name="status" aria-label="Store status"><option value="">All store statuses</option><?php
+foreach (['Active','Expired','Suspended','Inactive','Pending activation','Archived'] as $v): ?><option value="<?= $escape(strtolower(str_replace(' ','_',$v))) ?>" <?= $statusFilter===strtolower(str_replace(' ','_',$v))?'selected':'' ?>><?= $escape($v) ?></option><?php
+endforeach; ?></select>
+<select name="category" aria-label="Category"><option value="">All categories</option><?php
+foreach ($categories as $category): ?><option value="<?= $escape($category) ?>" <?= $categoryFilter===$category?'selected':'' ?>><?= $escape($category) ?></option><?php
+endforeach; ?></select>
+<select name="plan" aria-label="Subscription plan"><option value="">All plans</option><?php
+foreach ($plans as $planOption): ?><option value="<?= $escape($planOption) ?>" <?= $planFilter===$planOption?'selected':'' ?>><?= $escape($planOption) ?></option><?php
+endforeach; ?></select>
+<select name="payment" aria-label="Payment status"><option value="">All payment statuses</option><?php
+foreach (['completed'=>'Completed','pending'=>'Pending','failed'=>'Failed','cancelled'=>'Cancelled','none'=>'No payment'] as $v=>$label): ?><option value="<?= $v ?>" <?= $paymentFilter===$v?'selected':'' ?>><?= $escape($label) ?></option><?php
+endforeach; ?></select>
 <div class="stores-filter-extra" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
 <fieldset style="grid-column:1/-1;display:flex;align-items:flex-end;flex-wrap:wrap;gap:10px;border:0;padding:0;margin:0;min-width:0"><legend class="sr-only">Date range</legend><select style="flex:1 1 140px" name="date_type" aria-label="Date type"><option value="registered">Registered</option><option value="expiry" <?= $dateType==="expiry"?"selected":"" ?>>Expires</option></select>
 <label style="flex:1 1 160px">From<input type="date" name="date_from" value="<?= $escape($dateFrom) ?>"></label>
 <label style="flex:1 1 160px">To<input type="date" name="date_to" value="<?= $escape($dateTo) ?>"></label></fieldset>
 
 <select name="sort" aria-label="Sort stores"><option value="newest" <?= $sort==='newest'?'selected':'' ?>>Newest</option><option value="oldest" <?= $sort==='oldest'?'selected':'' ?>>Oldest</option><option value="expiry_asc" <?= $sort==='expiry_asc'?'selected':'' ?>>Expiry soonest</option><option value="expiry_desc" <?= $sort==='expiry_desc'?'selected':'' ?>>Expiry latest</option><option value="name" <?= $sort==='name'?'selected':'' ?>>Business name</option></select>
-<select name="limit" aria-label="Rows per page"><?php foreach ([10,25,50,100] as $size): ?><option value="<?= $size ?>" <?= $limit===$size?'selected':'' ?>><?= $size ?> per page</option><?php endforeach; ?></select>
+<select name="limit" aria-label="Rows per page"><?php
+foreach ([10,25,50,100] as $size): ?><option value="<?= $size ?>" <?= $limit===$size?'selected':'' ?>><?= $size ?> per page</option><?php
+endforeach; ?></select>
 <button class="filter-submit" type="submit">Apply filters</button><a class="stores-reset" href="index.php?route=admin/stores">Reset</a>
 </div></form>
 <div class="stores-table-wrap"><table class="stores-table"><thead><tr><th>Store ID</th><th>Business</th><th>Owner</th><th>Mobile</th><th>Category</th><th>Plan</th><th>Status</th><th>Expires</th><th>Payment</th><th>Actions</th></tr></thead><tbody>
-<?php if (!$stores): ?><tr><td colspan="10" class="stores-empty">No stores match these filters.</td></tr><?php endif; ?>
-<?php foreach ($stores as $store):
+<?php
+if (!$stores): ?><tr><td colspan="10" class="stores-empty">No stores match these filters.</td></tr><?php
+endif; ?>
+<?php
+foreach ($stores as $store):
     $isPending = $store['record_type'] === 'pending';
     $statusClass = strtolower(str_replace(' ', '-', (string)$store['store_status']));
     $category = $store['custom_category'] ?: ($store['business_type'] ?: '—');
@@ -202,20 +257,39 @@ $drafts = $pending->fetchAll();
     $logoPath = (preg_match('~^(?:uploads/|/uploads/)~', $logoPath) && !str_contains($logoPath, '..')) ? $logoPath : '';
 ?>
 <tr><td><?= $isPending ? '—' : '#'.(int)$store['store_id'] ?></td>
-<td><div class="store-identity"><div class="store-avatar"><?php if ($logoPath !== ''): ?><img src="<?= $escape($logoPath) ?>" alt="" class="store-avatar"><?php else: ?><?= $escape(strtoupper(substr((string)($store['business_name'] ?: $store['owner_name']),0,1))) ?><?php endif; ?></div><div><strong><?= $escape($store['business_name'] ?: 'Awaiting store setup') ?></strong><small><?= $escape($store['place_id'] ?: 'Paid account · setup pending') ?></small></div></div></td>
+<td><div class="store-identity"><div class="store-avatar"><?php
+if ($logoPath !== ''): ?><img src="<?= $escape($logoPath) ?>" alt="" class="store-avatar"><?php
+else: ?><?= $escape(strtoupper(substr((string)($store['business_name'] ?: $store['owner_name']),0,1))) ?><?php
+endif; ?></div><div><strong><?= $escape($store['business_name'] ?: 'Awaiting store setup') ?></strong><small><?= $escape($store['place_id'] ?: 'Paid account · setup pending') ?></small></div></div></td>
 <td><strong><?= $escape($store['owner_name']) ?></strong><small style="display:block;color:var(--rx-text-secondary)"><?= $escape($store['owner_email']) ?></small></td>
 <td><?= $escape($store['owner_phone'] ?: '—') ?></td><td><?= $escape($category) ?></td><td><?= $escape($store['payment_plan'] ?: 'Unassigned') ?></td>
 <td><span class="store-badge <?= $escape($statusClass) ?>"><?= $escape($store['store_status']) ?></span></td><td><?= $store['plan_expires_at'] ? $escape(date('d M Y',strtotime($store['plan_expires_at']))) : '—' ?></td>
 <td><?= $escape(ucfirst((string)($store['payment_status'] ?: 'none'))) ?></td>
 <td><div class="store-row-actions">
-<?php if (!$isPending): ?><a class="store-action" href="index.php?route=admin/business-detail&amp;place_id=<?= rawurlencode((string)$store['place_id']) ?>">View details</a><?php else: ?><a class="store-action" href="index.php?route=admin/user-detail&amp;id=<?= (int)$store['owner_id'] ?>">View details</a><?php endif; ?>
+<?php
+if (!$isPending): ?><a class="store-action" href="index.php?route=admin/business-detail&amp;place_id=<?= rawurlencode((string)$store['place_id']) ?>">View details</a><?php
+else: ?><a class="store-action" href="index.php?route=admin/user-detail&amp;id=<?= (int)$store['owner_id'] ?>">View details</a><?php
+endif; ?>
+<?php
+if (!$isPending): ?><form method="post" action="index.php?route=admin/stores" class="store-preview-form" style="margin:0"><?= Csrf::inputField() ?><input type="hidden" name="action" value="preview_owner"><input type="hidden" name="owner_id" value="<?= (int)$store['owner_id'] ?>"><input type="hidden" name="store_id" value="<?= (int)$store['store_id'] ?>"><button class="store-action" type="submit">Preview owner panel</button></form><?php
+endif; ?>
 <details class="store-menu"><summary aria-label="More store actions">⋯</summary><div class="store-menu-items">
-<?php if (!$isPending): ?><?php if ($store['archived_at']): ?><form method="post"><?= Csrf::inputField() ?><input type="hidden" name="action" value="restore_store"><input type="hidden" name="store_id" value="<?= (int)$store['store_id'] ?>"><button>Restore store</button></form><?php else: ?><form method="post" onsubmit="return confirm('Archive this store? Its history will be preserved.')"><?= Csrf::inputField() ?><input type="hidden" name="action" value="archive_store"><input type="hidden" name="store_id" value="<?= (int)$store['store_id'] ?>"><button>Archive store</button></form><?php endif; ?><?php endif; ?>
+<?php
+if (!$isPending): ?><?php
+if ($store['archived_at']): ?><form method="post"><?= Csrf::inputField() ?><input type="hidden" name="action" value="restore_store"><input type="hidden" name="store_id" value="<?= (int)$store['store_id'] ?>"><button>Restore store</button></form><?php
+else: ?><form method="post" onsubmit="return confirm('Archive this store? Its history will be preserved.')"><?= Csrf::inputField() ?><input type="hidden" name="action" value="archive_store"><input type="hidden" name="store_id" value="<?= (int)$store['store_id'] ?>"><button>Archive store</button></form><?php
+endif; ?><?php
+endif; ?>
 <form method="post" onsubmit="return confirm('This changes access for every store connected to this owner account.')"><?= Csrf::inputField() ?><input type="hidden" name="action" value="toggle_owner"><input type="hidden" name="owner_id" value="<?= (int)$store['owner_id'] ?>"><button><?= $store['owner_status']==='suspended'?'Reactivate owner':'Suspend owner' ?></button></form>
 </div></details></div></td></tr>
-<?php endforeach; ?>
+<?php
+endforeach; ?>
 </tbody></table></div>
-<footer class="stores-footer"><span>Showing <?= $totalRows ? $offset+1 : 0 ?>–<?= min($offset+$limit,$totalRows) ?> of <?= number_format($totalRows) ?> records</span><nav class="stores-pager" aria-label="Store pages"><?php if ($page>1): ?><a href="<?= $escape($pageUrl($page-1)) ?>" aria-label="Previous page">‹</a><?php endif; ?><span class="current"><?= $page ?> / <?= $totalPages ?></span><?php if ($page<$totalPages): ?><a href="<?= $escape($pageUrl($page+1)) ?>" aria-label="Next page">›</a><?php endif; ?></nav></footer>
+<footer class="stores-footer"><span>Showing <?= $totalRows ? $offset+1 : 0 ?>–<?= min($offset+$limit,$totalRows) ?> of <?= number_format($totalRows) ?> records</span><nav class="stores-pager" aria-label="Store pages"><?php
+if ($page>1): ?><a href="<?= $escape($pageUrl($page-1)) ?>" aria-label="Previous page">‹</a><?php
+endif; ?><span class="current"><?= $page ?> / <?= $totalPages ?></span><?php
+if ($page<$totalPages): ?><a href="<?= $escape($pageUrl($page+1)) ?>" aria-label="Next page">›</a><?php
+endif; ?></nav></footer>
 </section></main></div>
 <script>document.querySelectorAll('.store-menu').forEach(menu=>menu.addEventListener('toggle',()=>{if(menu.open)document.querySelectorAll('.store-menu[open]').forEach(other=>{if(other!==menu)other.open=false})}));</script>
 </body></html>

@@ -1,4 +1,7 @@
 <?php
+require_once __DIR__ . '/../../modules/auth/auth.php';
+SuperAdminAccess::requirePage();
+
 require_once __DIR__ . '/../../modules/coupons/CouponService.php';
 if (($_SESSION['user']['role'] ?? '') !== 'admin') redirect('/?route=login');
 $pdo = $db->getPdo();
@@ -93,16 +96,21 @@ body{margin:0;background:#f5faff;color:#021024;font:15px/1.5 var(--rx-font-body,
 @media(max-width:900px){.cp-main{padding:24px 16px 30px}.cp-stats{margin:16px 0}}
 </style></head><body>
 <div class="layout-container">
-<?php include __DIR__ . '/sidebar.php'; ?>
+<?php
+include __DIR__ . '/sidebar.php'; ?>
 <main class="cp-main">
 <h1>Coupons</h1><p class="cp-muted">Manage subscription discounts and track redemptions.</p>
-<?php if ($error || $notice): ?><div class="cp-alert" role="status"><?= $h($error ?: $notice) ?></div><?php endif; ?>
+<?php
+if ($error || $notice): ?><div class="cp-alert" role="status"><?= $h($error ?: $notice) ?></div><?php
+endif; ?>
 <div class="cp-stats">
-<?php foreach (['Total coupons'=>$stats['total'], 'Active coupons'=>$stats['active'], 'Expired coupons'=>$stats['expired'],
+<?php
+foreach (['Total coupons'=>$stats['total'], 'Active coupons'=>$stats['active'], 'Expired coupons'=>$stats['expired'],
     'Successful redemptions'=>$sales['redemptions'], 'Discounts provided'=>'₹'.number_format($sales['discounts'],2),
     'Coupon revenue'=>'₹'.number_format($sales['revenue'],2)] as $label=>$value): ?>
     <div class="cp-box cp-stat"><strong><?= $h($value) ?></strong><span><?= $h($label) ?></span></div>
-<?php endforeach; ?>
+<?php
+endforeach; ?>
 </div>
 <details class="cp-box" id="coupon-form" <?= $editing || $error ? 'open' : '' ?>>
 <summary><?= $editing ? 'Edit coupon' : 'Create coupon' ?></summary>
@@ -111,13 +119,17 @@ body{margin:0;background:#f5faff;color:#021024;font:15px/1.5 var(--rx-font-body,
 <label>Coupon name<input name="name" required maxlength="150" value="<?= $h($form['name']) ?>"></label>
 <label>Code <small>Leave blank to generate</small><input name="code" maxlength="50" value="<?= $h($form['code']) ?>"></label>
 <label>Discount type<select name="discount_type">
-<?php foreach (['percent'=>'Percentage','fixed'=>'Fixed amount (₹)'] as $v=>$l): ?><option value="<?= $v ?>" <?= $form['discount_type']===$v?'selected':'' ?>><?= $l ?></option><?php endforeach; ?>
+<?php
+foreach (['percent'=>'Percentage','fixed'=>'Fixed amount (₹)'] as $v=>$l): ?><option value="<?= $v ?>" <?= $form['discount_type']===$v?'selected':'' ?>><?= $l ?></option><?php
+endforeach; ?>
 </select></label>
 <label>Discount value<input type="number" step="0.01" min="0.01" required name="discount_value" value="<?= $h($form['discount_value']) ?>"></label>
 <label>Maximum discount (₹, optional)<input type="number" step="0.01" min="0" name="max_discount" value="<?= $h($form['max_discount']) ?>"></label>
 <label>Minimum purchase (₹, optional)<input type="number" step="0.01" min="0" name="min_purchase" value="<?= $h($form['min_purchase']) ?>"></label>
 <label>Applicable purchases<select name="purchases">
-<?php foreach (['both'=>'Both','first'=>'First purchase','renewal'=>'Renewal'] as $v=>$l): ?><option value="<?= $v ?>" <?= $form['purchases']===$v?'selected':'' ?>><?= $l ?></option><?php endforeach; ?>
+<?php
+foreach (['both'=>'Both','first'=>'First purchase','renewal'=>'Renewal'] as $v=>$l): ?><option value="<?= $v ?>" <?= $form['purchases']===$v?'selected':'' ?>><?= $l ?></option><?php
+endforeach; ?>
 </select></label>
 <label>Status<select name="status"><option value="active" <?= $form['status']==='active'?'selected':'' ?>>Active</option>
 <option value="inactive" <?= $form['status']==='inactive'?'selected':'' ?>>Inactive</option></select></label>
@@ -128,7 +140,9 @@ body{margin:0;background:#f5faff;color:#021024;font:15px/1.5 var(--rx-font-body,
 <div class="cp-checks"><label><input type="checkbox" name="unlimited" value="1" <?= $form['usage_limit']===null?'checked':'' ?>> Unlimited total usage</label></div>
 <fieldset class="cp-checks"><legend>Applicable plans</legend>
 <label><input type="checkbox" id="cp-all"> All plans</label>
-<?php foreach (CouponService::PLANS as $i=>$plan): ?><label><input class="cp-plan" type="checkbox" name="plans[]" value="<?= $plan ?>" <?= in_array($plan,explode(',',$form['plans']),true)?'checked':'' ?>><?= ['Monthly','Quarterly','Annual'][$i] ?></label><?php endforeach; ?>
+<?php
+foreach (CouponService::PLANS as $i=>$plan): ?><label><input class="cp-plan" type="checkbox" name="plans[]" value="<?= $plan ?>" <?= in_array($plan,explode(',',$form['plans']),true)?'checked':'' ?>><?= ['Monthly','Quarterly','Annual'][$i] ?></label><?php
+endforeach; ?>
 </fieldset>
 <div><button class="cp-primary" type="submit">Save coupon</button></div>
 </form></details>
@@ -137,10 +151,13 @@ body{margin:0;background:#f5faff;color:#021024;font:15px/1.5 var(--rx-font-body,
 <form method="get" class="cp-actions"><input type="hidden" name="route" value="admin/coupons">
 <input name="q" placeholder="Search code or name" value="<?= $h($search) ?>" aria-label="Search coupons">
 <select name="status" aria-label="Filter status"><option value="">All statuses</option>
-<?php foreach ($filters as $v=>$unused): ?><option value="<?= $v ?>" <?= $filter===$v?'selected':'' ?>><?= ucfirst($v) ?></option><?php endforeach; ?></select>
+<?php
+foreach ($filters as $v=>$unused): ?><option value="<?= $v ?>" <?= $filter===$v?'selected':'' ?>><?= ucfirst($v) ?></option><?php
+endforeach; ?></select>
 <button>Filter</button></form>
 <table><thead><tr><th>Code</th><th>Discount</th><th>Plans</th><th>Usage</th><th>Expires (UTC)</th><th>Status</th><th>Actions</th></tr></thead><tbody>
-<?php foreach ($rows as $r):
+<?php
+foreach ($rows as $r):
     $state = $r['archived_at'] ? 'archived' : ($r['expires_at'] <= gmdate('Y-m-d H:i:s') ? 'expired' :
         ($r['status']==='inactive' ? 'inactive' : ($r['starts_at'] > gmdate('Y-m-d H:i:s') ? 'scheduled' : 'active')));
 ?>
@@ -150,18 +167,29 @@ body{margin:0;background:#f5faff;color:#021024;font:15px/1.5 var(--rx-font-body,
 <td><?= (int)$r['used'] ?> / <?= $r['usage_limit']===null?'∞':(int)$r['usage_limit'] ?></td>
 <td><?= $h($r['expires_at']) ?></td><td><span class="cp-status"><?= $h(ucfirst($state)) ?></span></td>
 <td><div class="cp-actions"><button type="button" data-copy="<?= $h($r['code']) ?>">Copy</button>
-<?php if (!$r['archived_at']): ?><a class="cp-action" href="?route=admin/coupons&amp;edit=<?= (int)$r['id'] ?>#coupon-form">Edit</a>
-<?php foreach ([$r['status']==='active'?'deactivate':'activate','archive'] as $action): ?>
+<?php
+if (!$r['archived_at']): ?><a class="cp-action" href="?route=admin/coupons&amp;edit=<?= (int)$r['id'] ?>#coupon-form">Edit</a>
+<?php
+foreach ([$r['status']==='active'?'deactivate':'activate','archive'] as $action): ?>
 <form method="post" <?= $action==='archive'?'onsubmit="return confirm(\'Archive this coupon?\')"':'' ?>>
 <?= Csrf::renderToken() ?><input type="hidden" name="id" value="<?= (int)$r['id'] ?>">
-<button name="action" value="<?= $action ?>"><?= ucfirst($action) ?></button></form><?php endforeach; ?>
-<?php endif; ?></div></td></tr>
-<?php endforeach; ?>
-<?php if (!$rows): ?><tr><td colspan="7">No matching coupons.</td></tr><?php endif; ?>
+<button name="action" value="<?= $action ?>"><?= ucfirst($action) ?></button></form><?php
+endforeach; ?>
+<?php
+endif; ?></div></td></tr>
+<?php
+endforeach; ?>
+<?php
+if (!$rows): ?><tr><td colspan="7">No matching coupons.</td></tr><?php
+endif; ?>
 </tbody></table>
 <p class="cp-muted">Page <?= $page ?> of <?= $pages ?>
-<?php if ($page>1): ?><a href="?<?= $h(http_build_query(['route'=>'admin/coupons','q'=>$search,'status'=>$filter,'page'=>$page-1])) ?>">Previous</a><?php endif; ?>
-<?php if ($page<$pages): ?><a href="?<?= $h(http_build_query(['route'=>'admin/coupons','q'=>$search,'status'=>$filter,'page'=>$page+1])) ?>">Next</a><?php endif; ?></p>
+<?php
+if ($page>1): ?><a href="?<?= $h(http_build_query(['route'=>'admin/coupons','q'=>$search,'status'=>$filter,'page'=>$page-1])) ?>">Previous</a><?php
+endif; ?>
+<?php
+if ($page<$pages): ?><a href="?<?= $h(http_build_query(['route'=>'admin/coupons','q'=>$search,'status'=>$filter,'page'=>$page+1])) ?>">Next</a><?php
+endif; ?></p>
 </section></main>
 </div>
 <script>

@@ -242,9 +242,9 @@ if (!empty($config['app_debug'])) {
     ini_set('display_errors', '1');
 }
 
-$isDbConfigured = ($config['db_provider'] ?? 'mysql') === 'mysql'
+$isDbConfigured = ($config['db_provider'] ?? '') === 'supabase' || (($config['db_provider'] ?? 'mysql') === 'mysql'
     ? (!empty($config['mysql']['host']) && !empty($config['mysql']['dbname']) && isset($config['mysql']['username']) && $config['mysql']['username'] !== '')
-    : (!empty($config['firebase']['project_id']) && !empty($config['firebase']['api_key']));
+    : (!empty($config['firebase']['project_id']) && !empty($config['firebase']['api_key'])));
 $isLicenseValid = !empty($config['license']['key']) && ($config['license']['status'] ?? '') === 'active';
 $localDevelopment = PHP_SAPI === 'cli-server' && !empty($config['local_development'])
     && in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true)
@@ -268,7 +268,10 @@ require_once __DIR__ . '/modules/db/db_interface.php';
 $db = null;
 
 try {
-    if ($config['db_provider'] === 'mysql') {
+    if ($config['db_provider'] === 'supabase') {
+        require_once __DIR__ . '/modules/db/supabase_driver.php';
+        $db = new SupabaseDriver();
+    } elseif ($config['db_provider'] === 'mysql') {
         require_once __DIR__ . '/modules/db/mysql_driver.php';
         $db = new MySQLDriver($config['mysql']);
     } else {
@@ -277,7 +280,7 @@ try {
     }
 } catch (Exception $e) {
     // Log exception to file and load error page
-    trigger_error("Database connection failure: " . $e->getMessage(), E_USER_WARNING);
+    trigger_error("Database connection failure.", E_USER_WARNING);
     http_response_code(500);
     include __DIR__ . '/pages/error.php';
     exit;
@@ -322,6 +325,14 @@ if (empty($route)) {
 // Normalize route (strip index.php if resolved as path)
 if ($route === 'index.php') {
     $route = '';
+}
+
+// Enforce platform-owner-only access before any admin route or admin endpoint runs.
+require_once __DIR__ . '/modules/auth/SuperAdminAccess.php';
+if (strpos($route, 'admin/') === 0 && $route !== 'admin/switch-back'
+    && !SuperAdminAccess::isCurrentUser()) {
+    http_response_code(isset($_SESSION['user']) ? 403 : 401);
+    exit('Super Admin access required.');
 }
 
 // Clean SEO URL normalization for public frontend routes
@@ -854,7 +865,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($isAdminRoute || $isBusinessRoute 
 // Check plan expiry and status for business users on system access (bypassed for review requests)
 // Cache the $user object here so business/agency route guards below can reuse it without a second query.
 $_cachedUser = null;
-if (!$isPublicReviewRequest && isset($_SESSION['user']) && in_array($_SESSION['user']['role'] ?? '', ['business', 'agency', 'admin'])) {
+if (!$isPublicReviewRequest && empty($_SESSION['admin_preview_mode']) && isset($_SESSION['user']) && in_array($_SESSION['user']['role'] ?? '', ['business', 'agency', 'admin'])) {
     $_cachedUser = $db->getUserById($_SESSION['user']['id']);
     if ($_cachedUser) {
         $user = $_cachedUser;
@@ -927,14 +938,17 @@ if (!$isPublicReviewRequest && $db && !in_array($route, $_skipCronRoutes)) {
 }
 
 if ($route === 'admin/switch-back') {
-    if (isset($_SESSION['original_admin'])) {
+    if (SuperAdminAccess::isAuthorizedUser($_SESSION['original_admin'] ?? null)) {
         $_SESSION['user'] = $_SESSION['original_admin'];
         unset($_SESSION['original_admin']);
+        unset($_SESSION['admin_preview_mode']);
+        unset($_SESSION['active_business_id']);
         $referrer = $_SESSION['original_admin_referrer'] ?? '/?route=admin/dashboard';
         unset($_SESSION['original_admin_referrer']);
         redirect($referrer);
     } else {
-        redirect('/');
+        http_response_code(403);
+        exit('Super Admin access required.');
     }
 }
 
@@ -952,6 +966,13 @@ if ($isAdminRoute || ($isBusinessRoute && !$guestPlanCheckout)) {
     }
     
     $currentUserRole = $_SESSION['user']['role'] ?? '';
+    $isAdminPreview = !empty($_SESSION['admin_preview_mode'])
+        && SuperAdminAccess::isAuthorizedUser($_SESSION['original_admin'] ?? null);
+
+    if ($isBusinessRoute && $isAdminPreview && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        http_response_code(403);
+        exit('Store panel preview is read-only. Return to the Super Admin panel to make changes.');
+    }
 
     // Admin routes protection: Only admins may access admin panel
     if ($isAdminRoute) {
@@ -962,12 +983,12 @@ if ($isAdminRoute || ($isBusinessRoute && !$guestPlanCheckout)) {
     
     // Business routes protection: Accessible to business, agency, and admin roles
     if ($isBusinessRoute) {
-        if (!in_array($currentUserRole, ['business', 'agency', 'admin'])) {
+        if (!in_array($currentUserRole, ['business', 'agency', 'admin']) && !$isAdminPreview) {
             redirect('/?route=login');
         }
 
         // For non-admin accounts, apply plan routing & feature gating
-        if ($currentUserRole !== 'admin') {
+        if ($currentUserRole !== 'admin' && !$isAdminPreview) {
             // Reuse $_cachedUser from plan-check block above to avoid a duplicate DB query
             $user = $_cachedUser ?? $db->getUserById($_SESSION['user']['id']);
             require_once __DIR__ . '/modules/auth/auth.php';
@@ -1215,6 +1236,22 @@ switch ($route) {
         
     case 'business/billing':
             include __DIR__ . '/pages/business/billing.php';
+        break;
+
+    case 'business/select-store':
+        if (($_SESSION['user']['role'] ?? '') !== 'business' || $_SERVER['REQUEST_METHOD'] !== 'POST' || !Csrf::validateRequest()) {
+            http_response_code(403);
+            exit('Store selection was not authorized.');
+        }
+        $selectedStoreId = (int)($_POST['store_id'] ?? 0);
+        $ownedStore = $db->getPdo()->prepare('SELECT id FROM businesses WHERE id=? AND owner_id=? AND archived_at IS NULL');
+        $ownedStore->execute([$selectedStoreId,(int)$_SESSION['user']['id']]);
+        if (!$selectedStoreId || !$ownedStore->fetchColumn()) {
+            http_response_code(404);
+            exit('That store is unavailable for this account.');
+        }
+        $_SESSION['active_business_id'] = $selectedStoreId;
+        redirect('/?route=business/dashboard');
         break;
 
     case 'business/plan-payment':

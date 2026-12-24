@@ -1,11 +1,12 @@
 <?php
+require_once __DIR__ . '/../../modules/auth/auth.php';
+SuperAdminAccess::requirePage();
+
 /**
  * payment_gateway.php
  * Premium SaaS Payment Gateway Console for ReviewFlow AI Admin Panel:
  * WebPress Pay, Razorpay, Cashfree, PayU, PayPal, and Manual UPI.
  */
-
-require_once __DIR__ . '/../../modules/auth/auth.php';
 
 if (!isset($_SESSION['user']) || $_SESSION['user']['role'] !== 'admin') {
     redirect('/?route=login');
@@ -1029,7 +1030,8 @@ $secondaryCatalogTitle = $gatewayCatalog[$secondaryPaymentGatewaySetting]['title
 </head>
 <body>
     <div class="layout-container">
-        <?php include __DIR__ . '/sidebar.php'; ?>
+        <?php
+include __DIR__ . '/sidebar.php'; ?>
 
         <main class="main-content">
 
@@ -1047,11 +1049,16 @@ $secondaryCatalogTitle = $gatewayCatalog[$secondaryPaymentGatewaySetting]['title
                 <div class="header-actions">
                     <span class="active-pill" id="headerActiveSummary">
                         <span class="active-dot"></span>
-                        <?php if ($dualGatewayEnabledSetting === '1'): ?>
-                            Dual Active: <?php echo htmlspecialchars($activeCatalogTitle . ' + ' . $secondaryCatalogTitle); ?>
-                        <?php else: ?>
-                            Primary: <?php echo htmlspecialchars($activeCatalogTitle); ?>
-                        <?php endif; ?>
+                        <?php
+if ($dualGatewayEnabledSetting === '1'): ?>
+                            Dual Active: <?php
+echo htmlspecialchars($activeCatalogTitle . ' + ' . $secondaryCatalogTitle); ?>
+                        <?php
+else: ?>
+                            Primary: <?php
+echo htmlspecialchars($activeCatalogTitle); ?>
+                        <?php
+endif; ?>
                     </span>
                     <a href="index.php?route=admin/payments" class="btn btn-secondary btn-sm">
                         Transactions &rarr;
@@ -1066,52 +1073,66 @@ $secondaryCatalogTitle = $gatewayCatalog[$secondaryPaymentGatewaySetting]['title
             <div class="overview-strip animate-fade">
                 <div class="ov-card">
                     <span class="ov-label">Checkout Mode</span>
-                    <div class="ov-value" id="ovModeText"><?php echo ($dualGatewayEnabledSetting === '1') ? 'Dual (2 Active)' : 'Single Gateway'; ?></div>
+                    <div class="ov-value" id="ovModeText"><?php
+echo ($dualGatewayEnabledSetting === '1') ? 'Dual (2 Active)' : 'Single Gateway'; ?></div>
                     <span class="ov-badge">Live Routing</span>
                 </div>
                 <div class="ov-card">
                     <span class="ov-label">1st Primary Gateway</span>
-                    <div class="ov-value" id="ovPrimaryText"><?php echo htmlspecialchars($activeCatalogTitle); ?></div>
+                    <div class="ov-value" id="ovPrimaryText"><?php
+echo htmlspecialchars($activeCatalogTitle); ?></div>
                     <span class="ov-badge">Active Default</span>
                 </div>
                 <div class="ov-card">
                     <span class="ov-label">2nd Simultaneous Gateway</span>
-                    <div class="ov-value" id="ovSecondaryText"><?php echo ($dualGatewayEnabledSetting === '1') ? htmlspecialchars($secondaryCatalogTitle) : 'Disabled'; ?></div>
-                    <span class="ov-badge <?php echo ($dualGatewayEnabledSetting === '1') ? '' : 'neutral'; ?>" id="ovSecondaryBadge">
-                        <?php echo ($dualGatewayEnabledSetting === '1') ? 'Co-Active' : 'Single Mode'; ?>
+                    <div class="ov-value" id="ovSecondaryText"><?php
+echo ($dualGatewayEnabledSetting === '1') ? htmlspecialchars($secondaryCatalogTitle) : 'Disabled'; ?></div>
+                    <span class="ov-badge <?php
+echo ($dualGatewayEnabledSetting === '1') ? '' : 'neutral'; ?>" id="ovSecondaryBadge">
+                        <?php
+echo ($dualGatewayEnabledSetting === '1') ? 'Co-Active' : 'Single Mode'; ?>
                     </span>
                 </div>
                 <div class="ov-card">
                     <span class="ov-label">Configured Modules</span>
-                    <div class="ov-value"><?php echo (int)$configuredCount; ?> / 6 Ready</div>
+                    <div class="ov-value"><?php
+echo (int)$configuredCount; ?> / 6 Ready</div>
                     <span class="ov-badge neutral">API Credentials</span>
                 </div>
             </div>
 
             <!-- ═══════ ALERTS ═══════ -->
-            <?php if (!empty($success)): ?>
+            <?php
+if (!empty($success)): ?>
                 <div class="alert alert-success animate-fade">
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0;margin-top:1px;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
                     <div>
                         <p class="alert-title">Settings Saved</p>
-                        <p><?php echo htmlspecialchars($success); ?></p>
+                        <p><?php
+echo htmlspecialchars($success); ?></p>
                     </div>
                 </div>
-            <?php endif; ?>
+            <?php
+endif; ?>
 
-            <?php if (!empty($error)): ?>
+            <?php
+if (!empty($error)): ?>
                 <div class="alert alert-error animate-fade">
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0;margin-top:1px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                     <div>
                         <p class="alert-title">Action Required</p>
-                        <p><?php echo htmlspecialchars($error); ?></p>
+                        <p><?php
+echo htmlspecialchars($error); ?></p>
                     </div>
                 </div>
-            <?php endif; ?>
+            <?php
+endif; ?>
 
             <form method="POST" action="index.php?route=admin/payment-gateway" enctype="multipart/form-data" id="gwConfigForm">
-                <?php echo Csrf::inputField(); ?>
-                <input type="hidden" name="active_gw_tab" id="active_gw_tab" value="<?php echo htmlspecialchars($activeGwTab); ?>">
+                <?php
+echo Csrf::inputField(); ?>
+                <input type="hidden" name="active_gw_tab" id="active_gw_tab" value="<?php
+echo htmlspecialchars($activeGwTab); ?>">
 
                 <!-- ═══════ CARD 1: CHECKOUT ROUTING & DUAL-GATEWAY SELECTOR ═══════ -->
                 <div class="card animate-fade">
@@ -1125,12 +1146,16 @@ $secondaryCatalogTitle = $gatewayCatalog[$secondaryPaymentGatewaySetting]['title
                         </div>
 
                         <div class="mode-switch-pill" id="modeSwitchPill">
-                            <label class="mode-opt <?php echo ($dualGatewayEnabledSetting !== '1') ? 'active' : ''; ?>" data-mode-opt="single">
-                                <input type="radio" name="gateway_mode" value="single" <?php echo ($dualGatewayEnabledSetting !== '1') ? 'checked' : ''; ?>>
+                            <label class="mode-opt <?php
+echo ($dualGatewayEnabledSetting !== '1') ? 'active' : ''; ?>" data-mode-opt="single">
+                                <input type="radio" name="gateway_mode" value="single" <?php
+echo ($dualGatewayEnabledSetting !== '1') ? 'checked' : ''; ?>>
                                 Single Gateway
                             </label>
-                            <label class="mode-opt <?php echo ($dualGatewayEnabledSetting === '1') ? 'active' : ''; ?>" data-mode-opt="dual">
-                                <input type="radio" name="gateway_mode" value="dual" <?php echo ($dualGatewayEnabledSetting === '1') ? 'checked' : ''; ?>>
+                            <label class="mode-opt <?php
+echo ($dualGatewayEnabledSetting === '1') ? 'active' : ''; ?>" data-mode-opt="dual">
+                                <input type="radio" name="gateway_mode" value="dual" <?php
+echo ($dualGatewayEnabledSetting === '1') ? 'checked' : ''; ?>>
                                 Enable Any 2 Simultaneously
                             </label>
                         </div>
@@ -1146,29 +1171,42 @@ $secondaryCatalogTitle = $gatewayCatalog[$secondaryPaymentGatewaySetting]['title
                     </div>
 
                     <div class="gateway-grid">
-                        <?php foreach ($gatewayCatalog as $gwKey => $gwMeta):
+                        <?php
+foreach ($gatewayCatalog as $gwKey => $gwMeta):
                             $isPrimary = ($activePaymentGatewaySetting === $gwKey);
                             $isEn = ($gwEnabled[$gwKey] ?? '0') === '1';
                         ?>
-                        <label class="gw-select-card <?php echo $isPrimary ? 'is-selected' : ''; ?>" data-gw-card="<?php echo htmlspecialchars($gwKey); ?>">
+                        <label class="gw-select-card <?php
+echo $isPrimary ? 'is-selected' : ''; ?>" data-gw-card="<?php
+echo htmlspecialchars($gwKey); ?>">
                             <div class="gw-select-top">
                                 <span class="gw-select-title">
-                                    <input type="radio" name="active_payment_gateway" value="<?php echo htmlspecialchars($gwKey); ?>" <?php echo $isPrimary ? 'checked' : ''; ?> style="accent-color:var(--green-600);">
-                                    <span><?php echo htmlspecialchars($gwMeta['short']); ?></span>
+                                    <input type="radio" name="active_payment_gateway" value="<?php
+echo htmlspecialchars($gwKey); ?>" <?php
+echo $isPrimary ? 'checked' : ''; ?> style="accent-color:var(--green-600);">
+                                    <span><?php
+echo htmlspecialchars($gwMeta['short']); ?></span>
                                 </span>
-                                <span class="gw-tag"><?php echo htmlspecialchars($gwMeta['tag']); ?></span>
+                                <span class="gw-tag"><?php
+echo htmlspecialchars($gwMeta['tag']); ?></span>
                             </div>
-                            <span class="gw-select-desc"><?php echo htmlspecialchars($gwMeta['desc']); ?></span>
-                            <span class="gw-select-state" style="color: <?php echo ($isPrimary || $isEn) ? 'var(--green-700)' : 'var(--gray-400)'; ?>;">
-                                <span class="tab-dot <?php echo ($isPrimary || $isEn) ? 'on' : ''; ?>"></span>
-                                <span class="gw-primary-state-text"><?php echo $isPrimary ? 'Primary Active' : ($isEn ? 'Enabled' : 'Standby'); ?></span>
+                            <span class="gw-select-desc"><?php
+echo htmlspecialchars($gwMeta['desc']); ?></span>
+                            <span class="gw-select-state" style="color: <?php
+echo ($isPrimary || $isEn) ? 'var(--green-700)' : 'var(--gray-400)'; ?>;">
+                                <span class="tab-dot <?php
+echo ($isPrimary || $isEn) ? 'on' : ''; ?>"></span>
+                                <span class="gw-primary-state-text"><?php
+echo $isPrimary ? 'Primary Active' : ($isEn ? 'Enabled' : 'Standby'); ?></span>
                             </span>
                         </label>
-                        <?php endforeach; ?>
+                        <?php
+endforeach; ?>
                     </div>
 
                     <!-- Secondary Simultaneous Gateway Row -->
-                    <div class="secondary-wrapper <?php echo ($dualGatewayEnabledSetting === '1') ? '' : 'hidden'; ?>" id="secondaryGatewaySection">
+                    <div class="secondary-wrapper <?php
+echo ($dualGatewayEnabledSetting === '1') ? '' : 'hidden'; ?>" id="secondaryGatewaySection">
                         <div class="selector-subhead">
                             <span class="selector-label">
                                 <span class="slot-badge secondary">2nd</span>
@@ -1178,30 +1216,46 @@ $secondaryCatalogTitle = $gatewayCatalog[$secondaryPaymentGatewaySetting]['title
                         </div>
 
                         <div class="gateway-grid">
-                            <?php foreach ($gatewayCatalog as $gwKey => $gwMeta):
+                            <?php
+foreach ($gatewayCatalog as $gwKey => $gwMeta):
                                 $isSecondary = ($secondaryPaymentGatewaySetting === $gwKey);
                                 $isSameAsPrimary = ($activePaymentGatewaySetting === $gwKey);
                             ?>
-                            <label class="gw-select-card <?php echo $isSecondary ? 'is-secondary-selected' : ''; ?> <?php echo $isSameAsPrimary ? 'is-conflict' : ''; ?>" data-gw2-card="<?php echo htmlspecialchars($gwKey); ?>">
+                            <label class="gw-select-card <?php
+echo $isSecondary ? 'is-secondary-selected' : ''; ?> <?php
+echo $isSameAsPrimary ? 'is-conflict' : ''; ?>" data-gw2-card="<?php
+echo htmlspecialchars($gwKey); ?>">
                                 <div class="gw-select-top">
                                     <span class="gw-select-title">
-                                        <input type="radio" name="secondary_payment_gateway" value="<?php echo htmlspecialchars($gwKey); ?>" <?php echo $isSecondary ? 'checked' : ''; ?> <?php echo $isSameAsPrimary ? 'disabled' : ''; ?> style="accent-color:var(--rx-steel-blue);">
-                                        <span><?php echo htmlspecialchars($gwMeta['short']); ?></span>
+                                        <input type="radio" name="secondary_payment_gateway" value="<?php
+echo htmlspecialchars($gwKey); ?>" <?php
+echo $isSecondary ? 'checked' : ''; ?> <?php
+echo $isSameAsPrimary ? 'disabled' : ''; ?> style="accent-color:var(--rx-steel-blue);">
+                                        <span><?php
+echo htmlspecialchars($gwMeta['short']); ?></span>
                                     </span>
-                                    <span class="gw-tag"><?php echo htmlspecialchars($gwMeta['tag']); ?></span>
+                                    <span class="gw-tag"><?php
+echo htmlspecialchars($gwMeta['tag']); ?></span>
                                 </div>
-                                <span class="gw-select-desc"><?php echo htmlspecialchars($gwMeta['desc']); ?></span>
-                                <span class="gw-select-state" style="color: <?php echo $isSecondary ? 'var(--blue-700)' : 'var(--gray-400)'; ?>;">
-                                    <span class="tab-dot" style="background: <?php echo $isSecondary ? '#2563EB' : 'var(--gray-300)'; ?>;"></span>
-                                    <span class="gw-secondary-state-text"><?php echo $isSameAsPrimary ? 'Selected as 1st' : ($isSecondary ? '2nd Active' : 'Select as 2nd'); ?></span>
+                                <span class="gw-select-desc"><?php
+echo htmlspecialchars($gwMeta['desc']); ?></span>
+                                <span class="gw-select-state" style="color: <?php
+echo $isSecondary ? 'var(--blue-700)' : 'var(--gray-400)'; ?>;">
+                                    <span class="tab-dot" style="background: <?php
+echo $isSecondary ? '#2563EB' : 'var(--gray-300)'; ?>;"></span>
+                                    <span class="gw-secondary-state-text"><?php
+echo $isSameAsPrimary ? 'Selected as 1st' : ($isSecondary ? '2nd Active' : 'Select as 2nd'); ?></span>
                                 </span>
                             </label>
-                            <?php endforeach; ?>
+                            <?php
+endforeach; ?>
                         </div>
                     </div>
 
-                    <label class="single-switch-bar <?php echo ($dualGatewayEnabledSetting === '1') ? 'hidden' : ''; ?>" for="checkout_allow_method_switch" id="singleSwitchBar">
-                        <input type="checkbox" id="checkout_allow_method_switch" name="checkout_allow_method_switch" value="1" <?php echo ($checkoutAllowMethodSwitch === '1') ? 'checked' : ''; ?> style="accent-color:var(--green-600);width:16px;height:16px;flex-shrink:0;">
+                    <label class="single-switch-bar <?php
+echo ($dualGatewayEnabledSetting === '1') ? 'hidden' : ''; ?>" for="checkout_allow_method_switch" id="singleSwitchBar">
+                        <input type="checkbox" id="checkout_allow_method_switch" name="checkout_allow_method_switch" value="1" <?php
+echo ($checkoutAllowMethodSwitch === '1') ? 'checked' : ''; ?> style="accent-color:var(--green-600);width:16px;height:16px;flex-shrink:0;">
                         <span><strong>Allow Customer Method Switching:</strong> Show any additional enabled options from the modules below alongside Primary Gateway (or select <em>Enable Any 2 Simultaneously</em> above).</span>
                     </label>
                 </div>
@@ -1219,7 +1273,8 @@ $secondaryCatalogTitle = $gatewayCatalog[$secondaryPaymentGatewaySetting]['title
                     </div>
 
                     <div class="gw-tabs-bar" id="gwTabsBar">
-                        <?php foreach ($gatewayCatalog as $gwKey => $gwMeta):
+                        <?php
+foreach ($gatewayCatalog as $gwKey => $gwMeta):
                             $isTabActive = ($activeGwTab === $gwKey);
                             $isEn = ($gwEnabled[$gwKey] ?? '0') === '1';
                             $isPrimary = ($activePaymentGatewaySetting === $gwKey);
@@ -1227,25 +1282,37 @@ $secondaryCatalogTitle = $gatewayCatalog[$secondaryPaymentGatewaySetting]['title
                             $roleClass = $isPrimary ? 'show-1st' : ($isSecondary ? 'show-2nd' : '');
                             $roleLabel = $isPrimary ? '1st' : ($isSecondary ? '2nd' : '');
                         ?>
-                        <button type="button" class="gw-tab-btn <?php echo $isTabActive ? 'active' : ''; ?>" data-gw-tab="<?php echo htmlspecialchars($gwKey); ?>">
+                        <button type="button" class="gw-tab-btn <?php
+echo $isTabActive ? 'active' : ''; ?>" data-gw-tab="<?php
+echo htmlspecialchars($gwKey); ?>">
                             <span class="gw-tab-left">
-                                <span class="tab-dot <?php echo $isEn ? 'on' : ''; ?>" data-tab-dot="<?php echo htmlspecialchars($gwKey); ?>"></span>
-                                <span class="gw-tab-name"><?php echo htmlspecialchars($gwMeta['short']); ?></span>
+                                <span class="tab-dot <?php
+echo $isEn ? 'on' : ''; ?>" data-tab-dot="<?php
+echo htmlspecialchars($gwKey); ?>"></span>
+                                <span class="gw-tab-name"><?php
+echo htmlspecialchars($gwMeta['short']); ?></span>
                             </span>
-                            <span class="gw-tab-role <?php echo $roleClass; ?>" data-tab-role="<?php echo htmlspecialchars($gwKey); ?>"><?php echo $roleLabel; ?></span>
+                            <span class="gw-tab-role <?php
+echo $roleClass; ?>" data-tab-role="<?php
+echo htmlspecialchars($gwKey); ?>"><?php
+echo $roleLabel; ?></span>
                         </button>
-                        <?php endforeach; ?>
+                        <?php
+endforeach; ?>
                     </div>
 
                     <!-- ── PANEL 1: WEBPRESS PAY ── -->
-                    <div class="gw-panel <?php echo ($activeGwTab === 'webpresspay') ? 'active' : ''; ?>" id="gw-panel-webpresspay">
-                        <div class="panel-compact-bar <?php echo ($gwEnabled['webpresspay'] === '1') ? 'enabled' : ''; ?>">
+                    <div class="gw-panel <?php
+echo ($activeGwTab === 'webpresspay') ? 'active' : ''; ?>" id="gw-panel-webpresspay">
+                        <div class="panel-compact-bar <?php
+echo ($gwEnabled['webpresspay'] === '1') ? 'enabled' : ''; ?>">
                             <div class="panel-compact-title">
                                 <strong>WebPress Pay Integration</strong>
                                 <span class="panel-compact-meta">Instant UPI redirect gateway</span>
                             </div>
                             <label class="gw-switch">
-                                <input type="checkbox" class="gw-enable-chk" data-gw-enable="webpresspay" name="webpresspay_enabled" value="1" <?php echo ($gwEnabled['webpresspay'] === '1') ? 'checked' : ''; ?>>
+                                <input type="checkbox" class="gw-enable-chk" data-gw-enable="webpresspay" name="webpresspay_enabled" value="1" <?php
+echo ($gwEnabled['webpresspay'] === '1') ? 'checked' : ''; ?>>
                                 <span class="gw-switch-track"></span>
                                 <span>Enable Module</span>
                             </label>
@@ -1254,12 +1321,14 @@ $secondaryCatalogTitle = $gatewayCatalog[$secondaryPaymentGatewaySetting]['title
                         <div class="compact-options-grid">
                             <div class="field-group">
                                 <label class="form-label" for="payment_gateway_url">Gateway Base URL</label>
-                                <input class="sa-input" type="url" id="payment_gateway_url" name="payment_gateway_url" value="<?php echo htmlspecialchars($gatewayUrlSetting); ?>" placeholder="https://pay.webpress.in">
+                                <input class="sa-input" type="url" id="payment_gateway_url" name="payment_gateway_url" value="<?php
+echo htmlspecialchars($gatewayUrlSetting); ?>" placeholder="https://pay.webpress.in">
                             </div>
                             <div class="field-group">
                                 <label class="form-label" for="payment_gateway_token">Merchant API Token</label>
                                 <div class="sa-pw-wrap">
-                                    <input class="sa-input has-eye" type="password" id="payment_gateway_token" name="payment_gateway_token" value="<?php echo htmlspecialchars($gatewayTokenSetting); ?>" placeholder="32-character merchant token" autocomplete="new-password" style="font-family:monospace;">
+                                    <input class="sa-input has-eye" type="password" id="payment_gateway_token" name="payment_gateway_token" value="<?php
+echo htmlspecialchars($gatewayTokenSetting); ?>" placeholder="32-character merchant token" autocomplete="new-password" style="font-family:monospace;">
                                     <button type="button" class="pw-eye-btn" onclick="toggleSecretField('payment_gateway_token', this)" title="Show/Hide Token">
                                         <svg class="eye-open" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                                         <svg class="eye-closed" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
@@ -1271,7 +1340,8 @@ $secondaryCatalogTitle = $gatewayCatalog[$secondaryPaymentGatewaySetting]['title
                         <div class="field-group" style="margin-bottom:0.85rem;">
                             <label class="form-label" for="webhook_url_input">Webhook URL (IPN)</label>
                             <div class="endpoint-inline">
-                                <input type="text" class="sa-input" readonly value="<?php echo htmlspecialchars($webhookUrl); ?>" id="webhook_url_input">
+                                <input type="text" class="sa-input" readonly value="<?php
+echo htmlspecialchars($webhookUrl); ?>" id="webhook_url_input">
                                 <button type="button" class="btn btn-secondary btn-sm" style="height:36px;box-shadow:none;" onclick="copyFieldValue('webhook_url_input', this)">Copy</button>
                             </div>
                         </div>
@@ -1286,14 +1356,17 @@ $secondaryCatalogTitle = $gatewayCatalog[$secondaryPaymentGatewaySetting]['title
                     </div>
 
                     <!-- ── PANEL 2: RAZORPAY ── -->
-                    <div class="gw-panel <?php echo ($activeGwTab === 'razorpay') ? 'active' : ''; ?>" id="gw-panel-razorpay">
-                        <div class="panel-compact-bar <?php echo ($gwEnabled['razorpay'] === '1') ? 'enabled' : ''; ?>">
+                    <div class="gw-panel <?php
+echo ($activeGwTab === 'razorpay') ? 'active' : ''; ?>" id="gw-panel-razorpay">
+                        <div class="panel-compact-bar <?php
+echo ($gwEnabled['razorpay'] === '1') ? 'enabled' : ''; ?>">
                             <div class="panel-compact-title">
                                 <strong>Razorpay Orders API</strong>
                                 <span class="panel-compact-meta">UPI, Cards, NetBanking &amp; HMAC-SHA256</span>
                             </div>
                             <label class="gw-switch">
-                                <input type="checkbox" class="gw-enable-chk" data-gw-enable="razorpay" name="razorpay_enabled" value="1" <?php echo ($gwEnabled['razorpay'] === '1') ? 'checked' : ''; ?>>
+                                <input type="checkbox" class="gw-enable-chk" data-gw-enable="razorpay" name="razorpay_enabled" value="1" <?php
+echo ($gwEnabled['razorpay'] === '1') ? 'checked' : ''; ?>>
                                 <span class="gw-switch-track"></span>
                                 <span>Enable Module</span>
                             </label>
@@ -1302,12 +1375,14 @@ $secondaryCatalogTitle = $gatewayCatalog[$secondaryPaymentGatewaySetting]['title
                         <div class="compact-options-grid">
                             <div class="field-group">
                                 <label class="form-label" for="razorpay_key_id">Razorpay Key ID</label>
-                                <input class="sa-input" type="text" id="razorpay_key_id" name="razorpay_key_id" value="<?php echo htmlspecialchars($razorpayKeyIdSetting); ?>" placeholder="rzp_test_... or rzp_live_..." style="font-family:monospace;">
+                                <input class="sa-input" type="text" id="razorpay_key_id" name="razorpay_key_id" value="<?php
+echo htmlspecialchars($razorpayKeyIdSetting); ?>" placeholder="rzp_test_... or rzp_live_..." style="font-family:monospace;">
                             </div>
                             <div class="field-group">
                                 <label class="form-label" for="razorpay_key_secret">Razorpay Key Secret</label>
                                 <div class="sa-pw-wrap">
-                                    <input class="sa-input has-eye" type="password" id="razorpay_key_secret" name="razorpay_key_secret" value="<?php echo htmlspecialchars($razorpayKeySecretSetting); ?>" placeholder="Enter Razorpay Key Secret" autocomplete="new-password" style="font-family:monospace;">
+                                    <input class="sa-input has-eye" type="password" id="razorpay_key_secret" name="razorpay_key_secret" value="<?php
+echo htmlspecialchars($razorpayKeySecretSetting); ?>" placeholder="Enter Razorpay Key Secret" autocomplete="new-password" style="font-family:monospace;">
                                     <button type="button" class="pw-eye-btn" onclick="toggleSecretField('razorpay_key_secret', this)" title="Show/Hide Secret">
                                         <svg class="eye-open" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                                         <svg class="eye-closed" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
@@ -1319,7 +1394,8 @@ $secondaryCatalogTitle = $gatewayCatalog[$secondaryPaymentGatewaySetting]['title
                         <div class="field-group" style="margin-bottom:0.85rem;">
                             <label class="form-label" for="rzp_cb_input">Callback URL</label>
                             <div class="endpoint-inline">
-                                <input type="text" class="sa-input" readonly value="<?php echo htmlspecialchars($razorpayCallbackUrl); ?>" id="rzp_cb_input">
+                                <input type="text" class="sa-input" readonly value="<?php
+echo htmlspecialchars($razorpayCallbackUrl); ?>" id="rzp_cb_input">
                                 <button type="button" class="btn btn-secondary btn-sm" style="height:36px;box-shadow:none;" onclick="copyFieldValue('rzp_cb_input', this)">Copy</button>
                             </div>
                         </div>
@@ -1334,14 +1410,17 @@ $secondaryCatalogTitle = $gatewayCatalog[$secondaryPaymentGatewaySetting]['title
                     </div>
 
                     <!-- ── PANEL 3: CASHFREE ── -->
-                    <div class="gw-panel <?php echo ($activeGwTab === 'cashfree') ? 'active' : ''; ?>" id="gw-panel-cashfree">
-                        <div class="panel-compact-bar <?php echo ($gwEnabled['cashfree'] === '1') ? 'enabled' : ''; ?>">
+                    <div class="gw-panel <?php
+echo ($activeGwTab === 'cashfree') ? 'active' : ''; ?>" id="gw-panel-cashfree">
+                        <div class="panel-compact-bar <?php
+echo ($gwEnabled['cashfree'] === '1') ? 'enabled' : ''; ?>">
                             <div class="panel-compact-title">
                                 <strong>Cashfree PG (v2023-08-01)</strong>
                                 <span class="panel-compact-meta">Orders API + JS SDK v3 checkout</span>
                             </div>
                             <label class="gw-switch">
-                                <input type="checkbox" class="gw-enable-chk" data-gw-enable="cashfree" name="cashfree_enabled" value="1" <?php echo ($gwEnabled['cashfree'] === '1') ? 'checked' : ''; ?>>
+                                <input type="checkbox" class="gw-enable-chk" data-gw-enable="cashfree" name="cashfree_enabled" value="1" <?php
+echo ($gwEnabled['cashfree'] === '1') ? 'checked' : ''; ?>>
                                 <span class="gw-switch-track"></span>
                                 <span>Enable Module</span>
                             </label>
@@ -1350,12 +1429,14 @@ $secondaryCatalogTitle = $gatewayCatalog[$secondaryPaymentGatewaySetting]['title
                         <div class="compact-options-grid cols-3">
                             <div class="field-group">
                                 <label class="form-label" for="cashfree_client_id">App ID (<code>x-client-id</code>)</label>
-                                <input class="sa-input" type="text" id="cashfree_client_id" name="cashfree_client_id" value="<?php echo htmlspecialchars($cashfreeClientIdSetting); ?>" placeholder="Cashfree App ID" style="font-family:monospace;">
+                                <input class="sa-input" type="text" id="cashfree_client_id" name="cashfree_client_id" value="<?php
+echo htmlspecialchars($cashfreeClientIdSetting); ?>" placeholder="Cashfree App ID" style="font-family:monospace;">
                             </div>
                             <div class="field-group">
                                 <label class="form-label" for="cashfree_client_secret">Secret Key</label>
                                 <div class="sa-pw-wrap">
-                                    <input class="sa-input has-eye" type="password" id="cashfree_client_secret" name="cashfree_client_secret" value="<?php echo htmlspecialchars($cashfreeClientSecretSetting); ?>" placeholder="Cashfree Secret Key" autocomplete="new-password" style="font-family:monospace;">
+                                    <input class="sa-input has-eye" type="password" id="cashfree_client_secret" name="cashfree_client_secret" value="<?php
+echo htmlspecialchars($cashfreeClientSecretSetting); ?>" placeholder="Cashfree Secret Key" autocomplete="new-password" style="font-family:monospace;">
                                     <button type="button" class="pw-eye-btn" onclick="toggleSecretField('cashfree_client_secret', this)" title="Show/Hide Secret">
                                         <svg class="eye-open" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                                         <svg class="eye-closed" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
@@ -1365,8 +1446,10 @@ $secondaryCatalogTitle = $gatewayCatalog[$secondaryPaymentGatewaySetting]['title
                             <div class="field-group">
                                 <label class="form-label" for="cashfree_env">Environment</label>
                                 <select class="sa-select" id="cashfree_env" name="cashfree_env">
-                                    <option value="sandbox" <?php echo ($cashfreeEnvSetting === 'sandbox') ? 'selected' : ''; ?>>Sandbox (sandbox.cashfree.com)</option>
-                                    <option value="production" <?php echo ($cashfreeEnvSetting === 'production') ? 'selected' : ''; ?>>Production (api.cashfree.com)</option>
+                                    <option value="sandbox" <?php
+echo ($cashfreeEnvSetting === 'sandbox') ? 'selected' : ''; ?>>Sandbox (sandbox.cashfree.com)</option>
+                                    <option value="production" <?php
+echo ($cashfreeEnvSetting === 'production') ? 'selected' : ''; ?>>Production (api.cashfree.com)</option>
                                 </select>
                             </div>
                         </div>
@@ -1374,7 +1457,8 @@ $secondaryCatalogTitle = $gatewayCatalog[$secondaryPaymentGatewaySetting]['title
                         <div class="field-group" style="margin-bottom:0.85rem;">
                             <label class="form-label" for="cf_cb_input">Return URL</label>
                             <div class="endpoint-inline">
-                                <input type="text" class="sa-input" readonly value="<?php echo htmlspecialchars($cashfreeReturnUrl); ?>" id="cf_cb_input">
+                                <input type="text" class="sa-input" readonly value="<?php
+echo htmlspecialchars($cashfreeReturnUrl); ?>" id="cf_cb_input">
                                 <button type="button" class="btn btn-secondary btn-sm" style="height:36px;box-shadow:none;" onclick="copyFieldValue('cf_cb_input', this)">Copy</button>
                             </div>
                         </div>
@@ -1389,14 +1473,17 @@ $secondaryCatalogTitle = $gatewayCatalog[$secondaryPaymentGatewaySetting]['title
                     </div>
 
                     <!-- ── PANEL 4: PAYU ── -->
-                    <div class="gw-panel <?php echo ($activeGwTab === 'payu') ? 'active' : ''; ?>" id="gw-panel-payu">
-                        <div class="panel-compact-bar <?php echo ($gwEnabled['payu'] === '1') ? 'enabled' : ''; ?>">
+                    <div class="gw-panel <?php
+echo ($activeGwTab === 'payu') ? 'active' : ''; ?>" id="gw-panel-payu">
+                        <div class="panel-compact-bar <?php
+echo ($gwEnabled['payu'] === '1') ? 'enabled' : ''; ?>">
                             <div class="panel-compact-title">
                                 <strong>PayU Hosted Checkout</strong>
                                 <span class="panel-compact-meta">SHA-512 forward/reverse hash + WS verification</span>
                             </div>
                             <label class="gw-switch">
-                                <input type="checkbox" class="gw-enable-chk" data-gw-enable="payu" name="payu_enabled" value="1" <?php echo ($gwEnabled['payu'] === '1') ? 'checked' : ''; ?>>
+                                <input type="checkbox" class="gw-enable-chk" data-gw-enable="payu" name="payu_enabled" value="1" <?php
+echo ($gwEnabled['payu'] === '1') ? 'checked' : ''; ?>>
                                 <span class="gw-switch-track"></span>
                                 <span>Enable Module</span>
                             </label>
@@ -1405,12 +1492,14 @@ $secondaryCatalogTitle = $gatewayCatalog[$secondaryPaymentGatewaySetting]['title
                         <div class="compact-options-grid cols-3">
                             <div class="field-group">
                                 <label class="form-label" for="payu_merchant_key">Merchant Key</label>
-                                <input class="sa-input" type="text" id="payu_merchant_key" name="payu_merchant_key" value="<?php echo htmlspecialchars($payuKeySetting); ?>" placeholder="PayU Merchant Key" style="font-family:monospace;">
+                                <input class="sa-input" type="text" id="payu_merchant_key" name="payu_merchant_key" value="<?php
+echo htmlspecialchars($payuKeySetting); ?>" placeholder="PayU Merchant Key" style="font-family:monospace;">
                             </div>
                             <div class="field-group">
                                 <label class="form-label" for="payu_merchant_salt">Merchant Salt</label>
                                 <div class="sa-pw-wrap">
-                                    <input class="sa-input has-eye" type="password" id="payu_merchant_salt" name="payu_merchant_salt" value="<?php echo htmlspecialchars($payuSaltSetting); ?>" placeholder="PayU Merchant Salt" autocomplete="new-password" style="font-family:monospace;">
+                                    <input class="sa-input has-eye" type="password" id="payu_merchant_salt" name="payu_merchant_salt" value="<?php
+echo htmlspecialchars($payuSaltSetting); ?>" placeholder="PayU Merchant Salt" autocomplete="new-password" style="font-family:monospace;">
                                     <button type="button" class="pw-eye-btn" onclick="toggleSecretField('payu_merchant_salt', this)" title="Show/Hide Salt">
                                         <svg class="eye-open" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                                         <svg class="eye-closed" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
@@ -1420,8 +1509,10 @@ $secondaryCatalogTitle = $gatewayCatalog[$secondaryPaymentGatewaySetting]['title
                             <div class="field-group">
                                 <label class="form-label" for="payu_env">Environment</label>
                                 <select class="sa-select" id="payu_env" name="payu_env">
-                                    <option value="test" <?php echo ($payuEnvSetting === 'test') ? 'selected' : ''; ?>>Test (test.payu.in)</option>
-                                    <option value="production" <?php echo ($payuEnvSetting === 'production') ? 'selected' : ''; ?>>Live (secure.payu.in)</option>
+                                    <option value="test" <?php
+echo ($payuEnvSetting === 'test') ? 'selected' : ''; ?>>Test (test.payu.in)</option>
+                                    <option value="production" <?php
+echo ($payuEnvSetting === 'production') ? 'selected' : ''; ?>>Live (secure.payu.in)</option>
                                 </select>
                             </div>
                         </div>
@@ -1429,7 +1520,8 @@ $secondaryCatalogTitle = $gatewayCatalog[$secondaryPaymentGatewaySetting]['title
                         <div class="field-group" style="margin-bottom:0.85rem;">
                             <label class="form-label" for="payu_cb_input">Success / Failure URL</label>
                             <div class="endpoint-inline">
-                                <input type="text" class="sa-input" readonly value="<?php echo htmlspecialchars($payuCallbackUrl); ?>" id="payu_cb_input">
+                                <input type="text" class="sa-input" readonly value="<?php
+echo htmlspecialchars($payuCallbackUrl); ?>" id="payu_cb_input">
                                 <button type="button" class="btn btn-secondary btn-sm" style="height:36px;box-shadow:none;" onclick="copyFieldValue('payu_cb_input', this)">Copy</button>
                             </div>
                         </div>
@@ -1444,14 +1536,17 @@ $secondaryCatalogTitle = $gatewayCatalog[$secondaryPaymentGatewaySetting]['title
                     </div>
 
                     <!-- ── PANEL 5: PAYPAL ── -->
-                    <div class="gw-panel <?php echo ($activeGwTab === 'paypal') ? 'active' : ''; ?>" id="gw-panel-paypal">
-                        <div class="panel-compact-bar <?php echo ($gwEnabled['paypal'] === '1') ? 'enabled' : ''; ?>">
+                    <div class="gw-panel <?php
+echo ($activeGwTab === 'paypal') ? 'active' : ''; ?>" id="gw-panel-paypal">
+                        <div class="panel-compact-bar <?php
+echo ($gwEnabled['paypal'] === '1') ? 'enabled' : ''; ?>">
                             <div class="panel-compact-title">
                                 <strong>PayPal REST Orders API v2</strong>
                                 <span class="panel-compact-meta">OAuth 2.0 + Server Order Capture</span>
                             </div>
                             <label class="gw-switch">
-                                <input type="checkbox" class="gw-enable-chk" data-gw-enable="paypal" name="paypal_enabled" value="1" <?php echo ($gwEnabled['paypal'] === '1') ? 'checked' : ''; ?>>
+                                <input type="checkbox" class="gw-enable-chk" data-gw-enable="paypal" name="paypal_enabled" value="1" <?php
+echo ($gwEnabled['paypal'] === '1') ? 'checked' : ''; ?>>
                                 <span class="gw-switch-track"></span>
                                 <span>Enable Module</span>
                             </label>
@@ -1460,12 +1555,14 @@ $secondaryCatalogTitle = $gatewayCatalog[$secondaryPaymentGatewaySetting]['title
                         <div class="compact-options-grid">
                             <div class="field-group">
                                 <label class="form-label" for="paypal_client_id">PayPal Client ID</label>
-                                <input class="sa-input" type="text" id="paypal_client_id" name="paypal_client_id" value="<?php echo htmlspecialchars($paypalClientIdSetting); ?>" placeholder="REST App Client ID" style="font-family:monospace;">
+                                <input class="sa-input" type="text" id="paypal_client_id" name="paypal_client_id" value="<?php
+echo htmlspecialchars($paypalClientIdSetting); ?>" placeholder="REST App Client ID" style="font-family:monospace;">
                             </div>
                             <div class="field-group">
                                 <label class="form-label" for="paypal_client_secret">PayPal Client Secret</label>
                                 <div class="sa-pw-wrap">
-                                    <input class="sa-input has-eye" type="password" id="paypal_client_secret" name="paypal_client_secret" value="<?php echo htmlspecialchars($paypalClientSecretSetting); ?>" placeholder="PayPal Client Secret" autocomplete="new-password" style="font-family:monospace;">
+                                    <input class="sa-input has-eye" type="password" id="paypal_client_secret" name="paypal_client_secret" value="<?php
+echo htmlspecialchars($paypalClientSecretSetting); ?>" placeholder="PayPal Client Secret" autocomplete="new-password" style="font-family:monospace;">
                                     <button type="button" class="pw-eye-btn" onclick="toggleSecretField('paypal_client_secret', this)" title="Show/Hide Secret">
                                         <svg class="eye-open" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                                         <svg class="eye-closed" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
@@ -1475,19 +1572,27 @@ $secondaryCatalogTitle = $gatewayCatalog[$secondaryPaymentGatewaySetting]['title
                             <div class="field-group">
                                 <label class="form-label" for="paypal_env">Environment</label>
                                 <select class="sa-select" id="paypal_env" name="paypal_env">
-                                    <option value="sandbox" <?php echo ($paypalEnvSetting === 'sandbox') ? 'selected' : ''; ?>>Sandbox (api-m.sandbox.paypal.com)</option>
-                                    <option value="live" <?php echo ($paypalEnvSetting === 'live') ? 'selected' : ''; ?>>Live (api-m.paypal.com)</option>
+                                    <option value="sandbox" <?php
+echo ($paypalEnvSetting === 'sandbox') ? 'selected' : ''; ?>>Sandbox (api-m.sandbox.paypal.com)</option>
+                                    <option value="live" <?php
+echo ($paypalEnvSetting === 'live') ? 'selected' : ''; ?>>Live (api-m.paypal.com)</option>
                                 </select>
                             </div>
                             <div class="field-group">
                                 <label class="form-label" for="paypal_currency">Currency &amp; INR Rate (1 unit = &#8377;)</label>
                                 <div class="split-pair">
                                     <select class="sa-select" id="paypal_currency" name="paypal_currency">
-                                        <?php foreach (['USD', 'EUR', 'GBP', 'INR', 'AUD', 'CAD', 'SGD'] as $ccy): ?>
-                                            <option value="<?php echo $ccy; ?>" <?php echo ($paypalCurrencySetting === $ccy) ? 'selected' : ''; ?>><?php echo $ccy; ?></option>
-                                        <?php endforeach; ?>
+                                        <?php
+foreach (['USD', 'EUR', 'GBP', 'INR', 'AUD', 'CAD', 'SGD'] as $ccy): ?>
+                                            <option value="<?php
+echo $ccy; ?>" <?php
+echo ($paypalCurrencySetting === $ccy) ? 'selected' : ''; ?>><?php
+echo $ccy; ?></option>
+                                        <?php
+endforeach; ?>
                                     </select>
-                                    <input class="sa-input" type="number" step="0.01" min="1" id="paypal_inr_rate" name="paypal_inr_rate" value="<?php echo htmlspecialchars($paypalInrRateSetting); ?>" title="1 unit of currency in INR">
+                                    <input class="sa-input" type="number" step="0.01" min="1" id="paypal_inr_rate" name="paypal_inr_rate" value="<?php
+echo htmlspecialchars($paypalInrRateSetting); ?>" title="1 unit of currency in INR">
                                 </div>
                             </div>
                         </div>
@@ -1495,7 +1600,8 @@ $secondaryCatalogTitle = $gatewayCatalog[$secondaryPaymentGatewaySetting]['title
                         <div class="field-group" style="margin-bottom:0.85rem;">
                             <label class="form-label" for="pp_cb_input">Return / Callback URL</label>
                             <div class="endpoint-inline">
-                                <input type="text" class="sa-input" readonly value="<?php echo htmlspecialchars($paypalReturnUrl); ?>" id="pp_cb_input">
+                                <input type="text" class="sa-input" readonly value="<?php
+echo htmlspecialchars($paypalReturnUrl); ?>" id="pp_cb_input">
                                 <button type="button" class="btn btn-secondary btn-sm" style="height:36px;box-shadow:none;" onclick="copyFieldValue('pp_cb_input', this)">Copy</button>
                             </div>
                         </div>
@@ -1510,8 +1616,10 @@ $secondaryCatalogTitle = $gatewayCatalog[$secondaryPaymentGatewaySetting]['title
                     </div>
 
                     <!-- ── PANEL 6: MANUAL UPI ── -->
-                    <div class="gw-panel <?php echo ($activeGwTab === 'manual_upi') ? 'active' : ''; ?>" id="gw-panel-manual_upi">
-                        <div class="panel-compact-bar <?php echo ($gwEnabled['manual_upi'] === '1') ? 'enabled' : ''; ?>">
+                    <div class="gw-panel <?php
+echo ($activeGwTab === 'manual_upi') ? 'active' : ''; ?>" id="gw-panel-manual_upi">
+                        <div class="panel-compact-bar <?php
+echo ($gwEnabled['manual_upi'] === '1') ? 'enabled' : ''; ?>">
                             <div class="panel-compact-title">
                                 <strong>Manual UPI Payment</strong>
                                 <span class="panel-compact-meta">Timed QR popup + "I Paid" Admin Verification Queue</span>
@@ -1521,7 +1629,8 @@ $secondaryCatalogTitle = $gatewayCatalog[$secondaryPaymentGatewaySetting]['title
                                     Verification Queue &rarr;
                                 </a>
                                 <label class="gw-switch">
-                                    <input type="checkbox" class="gw-enable-chk" data-gw-enable="manual_upi" name="manual_upi_enabled" value="1" <?php echo ($gwEnabled['manual_upi'] === '1') ? 'checked' : ''; ?>>
+                                    <input type="checkbox" class="gw-enable-chk" data-gw-enable="manual_upi" name="manual_upi_enabled" value="1" <?php
+echo ($gwEnabled['manual_upi'] === '1') ? 'checked' : ''; ?>>
                                     <span class="gw-switch-track"></span>
                                     <span>Enable Module</span>
                                 </label>
@@ -1531,24 +1640,30 @@ $secondaryCatalogTitle = $gatewayCatalog[$secondaryPaymentGatewaySetting]['title
                         <div class="compact-options-grid">
                             <div class="field-group">
                                 <label class="form-label" for="payment_upi_id">Merchant UPI ID</label>
-                                <input class="sa-input" type="text" id="payment_upi_id" name="payment_upi_id" value="<?php echo htmlspecialchars($paymentUpiIdSetting); ?>" placeholder="yourname@okicici">
+                                <input class="sa-input" type="text" id="payment_upi_id" name="payment_upi_id" value="<?php
+echo htmlspecialchars($paymentUpiIdSetting); ?>" placeholder="yourname@okicici">
                             </div>
                             <div class="field-group">
                                 <label class="form-label" for="payment_upi_name">Payee Display Name</label>
-                                <input class="sa-input" type="text" id="payment_upi_name" name="payment_upi_name" value="<?php echo htmlspecialchars($paymentUpiNameSetting); ?>" placeholder="Reviqx AI">
+                                <input class="sa-input" type="text" id="payment_upi_name" name="payment_upi_name" value="<?php
+echo htmlspecialchars($paymentUpiNameSetting); ?>" placeholder="Reviqx AI">
                             </div>
                             <div class="field-group">
                                 <label class="form-label" for="payment_qr_code_file">Static UPI QR Image (Optional)</label>
                                 <div class="sa-file-row">
                                     <input class="sa-file-input" type="file" id="payment_qr_code_file" name="payment_qr_code_file" accept="image/png,image/jpeg,image/webp">
-                                    <?php if (!empty($paymentQrCodeSetting)): ?>
-                                        <img src="<?php echo htmlspecialchars(rtrim($config['app_url'], '/') . '/' . ltrim($paymentQrCodeSetting, '/')); ?>" alt="QR" style="width:28px;height:28px;object-fit:contain;border:1px solid var(--gray-200);border-radius:4px;background:var(--rx-white);flex-shrink:0;">
-                                    <?php endif; ?>
+                                    <?php
+if (!empty($paymentQrCodeSetting)): ?>
+                                        <img src="<?php
+echo htmlspecialchars(rtrim($config['app_url'], '/') . '/' . ltrim($paymentQrCodeSetting, '/')); ?>" alt="QR" style="width:28px;height:28px;object-fit:contain;border:1px solid var(--gray-200);border-radius:4px;background:var(--rx-white);flex-shrink:0;">
+                                    <?php
+endif; ?>
                                 </div>
                             </div>
                             <div class="field-group">
                                 <label class="form-label" for="payment_instructions">Manual UPI Instructions</label>
-                                <input class="sa-input" type="text" id="payment_instructions" name="payment_instructions" value="<?php echo htmlspecialchars($paymentInstructionsSetting); ?>" placeholder="Complete UPI payment and click I Paid...">
+                                <input class="sa-input" type="text" id="payment_instructions" name="payment_instructions" value="<?php
+echo htmlspecialchars($paymentInstructionsSetting); ?>" placeholder="Complete UPI payment and click I Paid...">
                             </div>
                         </div>
 

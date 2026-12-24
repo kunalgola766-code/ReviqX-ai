@@ -1,10 +1,12 @@
 <?php
+require_once __DIR__ . '/../../modules/auth/auth.php';
+SuperAdminAccess::requirePage();
+
 /**
  * mail_debug.php
  * Administrative page for mail system diagnostics, verification and debugging.
  */
 
-require_once __DIR__ . '/../../modules/auth/auth.php';
 require_once __DIR__ . '/../../modules/mail/mail_manager.php';
 
 if (!isset($_SESSION['user']) || $_SESSION['user']['role'] !== 'admin') {
@@ -984,7 +986,8 @@ $requiredTemplates = [
 </head>
 <body>
 <div class="layout-container">
-    <?php include __DIR__ . '/sidebar.php'; ?>
+    <?php
+include __DIR__ . '/sidebar.php'; ?>
 
     <main class="main-content">
         <!-- ═══════ PAGE HEADER BANNER ═══════ -->
@@ -999,8 +1002,10 @@ $requiredTemplates = [
                 </div>
             </div>
             <div style="display: flex; align-items: center; gap: 0.5rem; background: var(--white); border: 1px solid var(--green-200); border-radius: var(--radius-full); padding: 0.4rem 0.9rem; font-size: 0.75rem; font-weight: 600; color: var(--green-700); box-shadow: var(--shadow-sm);">
-                <span class="status-dot <?php echo $smtpConnectedLive ? 'active' : ($hasSmtpHost ? 'danger' : 'warning'); ?>"></span>
-                <?php echo htmlspecialchars($smtpStatusMessage); ?>
+                <span class="status-dot <?php
+echo $smtpConnectedLive ? 'active' : ($hasSmtpHost ? 'danger' : 'warning'); ?>"></span>
+                <?php
+echo htmlspecialchars($smtpStatusMessage); ?>
             </div>
         </div>
 
@@ -1018,13 +1023,17 @@ $requiredTemplates = [
             <!-- SMTP Status -->
             <div class="card metric-card">
                 <div>
-                    <div class="icon-box" style="background: <?php echo $smtpConnectedLive ? 'var(--green-50)' : 'var(--red-50)'; ?>;">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="<?php echo $smtpConnectedLive ? 'var(--green-500)' : 'var(--red-500)'; ?>" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                    <div class="icon-box" style="background: <?php
+echo $smtpConnectedLive ? 'var(--green-50)' : 'var(--red-50)'; ?>;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="<?php
+echo $smtpConnectedLive ? 'var(--green-500)' : 'var(--red-500)'; ?>" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
                     </div>
                     <p class="metric-label">SMTP Connection</p>
-                    <p class="metric-value"><?php echo $smtpConnectedLive ? 'CONNECTED' : ($hasSmtpHost ? 'OFFLINE' : 'UNSET'); ?></p>
+                    <p class="metric-value"><?php
+echo $smtpConnectedLive ? 'CONNECTED' : ($hasSmtpHost ? 'OFFLINE' : 'UNSET'); ?></p>
                 </div>
-                <p class="metric-sub"><?php echo htmlspecialchars($smtpSettings['smtp_host'] ?: 'No Host configured'); ?></p>
+                <p class="metric-sub"><?php
+echo htmlspecialchars($smtpSettings['smtp_host'] ?: 'No Host configured'); ?></p>
             </div>
 
             <!-- Mail Driver Status -->
@@ -1036,7 +1045,8 @@ $requiredTemplates = [
                     <p class="metric-label">Mail Driver Status</p>
                     <p class="metric-value">Active Socket</p>
                 </div>
-                <p class="metric-sub"><?php echo htmlspecialchars($driverStatus); ?></p>
+                <p class="metric-sub"><?php
+echo htmlspecialchars($driverStatus); ?></p>
             </div>
 
             <!-- Queue Status -->
@@ -1059,11 +1069,13 @@ $requiredTemplates = [
                     </div>
                     <p class="metric-label">Last Transmission</p>
                     <p class="metric-value" style="font-size: 1.1rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                        <?php echo $lastAttempt ? htmlspecialchars($lastAttempt['recipient']) : 'None recorded'; ?>
+                        <?php
+echo $lastAttempt ? htmlspecialchars($lastAttempt['recipient']) : 'None recorded'; ?>
                     </p>
                 </div>
                 <p class="metric-sub">
-                    <?php echo $lastAttempt ? date('d-M H:i:s', strtotime($lastAttempt['sent_at'])) . ' (' . $lastAttempt['status'] . ')' : 'No historical logs'; ?>
+                    <?php
+echo $lastAttempt ? date('d-M H:i:s', strtotime($lastAttempt['sent_at'])) . ' (' . $lastAttempt['status'] . ')' : 'No historical logs'; ?>
                 </p>
             </div>
         </section>
@@ -1072,7 +1084,8 @@ $requiredTemplates = [
         <div class="tabs-header-container">
             <button class="tab-btn active" onclick="switchTab('dashboard')">Dashboard & Config</button>
             <button class="tab-btn" onclick="switchTab('diagnostics')">Diagnostics & Tests</button>
-            <button class="tab-btn" onclick="switchTab('logs')">Mail Logs (<?php echo $totalCount; ?>)</button>
+            <button class="tab-btn" onclick="switchTab('logs')">Mail Logs (<?php
+echo $totalCount; ?>)</button>
         </div>
 
         <!-- ═══════ PANEL 1: DASHBOARD & CONFIGURATION CHECK ═══════ -->
@@ -1090,38 +1103,50 @@ $requiredTemplates = [
                             <tbody>
                                 <tr>
                                     <td><strong>SMTP Host</strong></td>
-                                    <td><code><?php echo htmlspecialchars($smtpSettings['smtp_host'] ?: '-'); ?></code></td>
-                                    <td><?php echo !empty($smtpSettings['smtp_host']) ? '<span class="badge badge-success">Set</span>' : '<span class="badge badge-danger">Missing</span>'; ?></td>
+                                    <td><code><?php
+echo htmlspecialchars($smtpSettings['smtp_host'] ?: '-'); ?></code></td>
+                                    <td><?php
+echo !empty($smtpSettings['smtp_host']) ? '<span class="badge badge-success">Set</span>' : '<span class="badge badge-danger">Missing</span>'; ?></td>
                                 </tr>
                                 <tr>
                                     <td><strong>SMTP Port</strong></td>
-                                    <td><code><?php echo htmlspecialchars($smtpSettings['smtp_port'] ?: '-'); ?></code></td>
-                                    <td><?php echo !empty($smtpSettings['smtp_port']) ? '<span class="badge badge-success">Set</span>' : '<span class="badge badge-danger">Missing</span>'; ?></td>
+                                    <td><code><?php
+echo htmlspecialchars($smtpSettings['smtp_port'] ?: '-'); ?></code></td>
+                                    <td><?php
+echo !empty($smtpSettings['smtp_port']) ? '<span class="badge badge-success">Set</span>' : '<span class="badge badge-danger">Missing</span>'; ?></td>
                                 </tr>
                                 <tr>
                                     <td><strong>Encryption Protocol</strong></td>
-                                    <td><code><?php echo htmlspecialchars($smtpSettings['smtp_encryption'] ?: 'none'); ?></code></td>
+                                    <td><code><?php
+echo htmlspecialchars($smtpSettings['smtp_encryption'] ?: 'none'); ?></code></td>
                                     <td><span class="badge badge-info">Verified</span></td>
                                 </tr>
                                 <tr>
                                     <td><strong>SMTP Username</strong></td>
-                                    <td><code><?php echo htmlspecialchars($smtpSettings['smtp_user'] ?: '-'); ?></code></td>
-                                    <td><?php echo !empty($smtpSettings['smtp_user']) ? '<span class="badge badge-success">Set</span>' : '<span class="badge badge-danger">Missing</span>'; ?></td>
+                                    <td><code><?php
+echo htmlspecialchars($smtpSettings['smtp_user'] ?: '-'); ?></code></td>
+                                    <td><?php
+echo !empty($smtpSettings['smtp_user']) ? '<span class="badge badge-success">Set</span>' : '<span class="badge badge-danger">Missing</span>'; ?></td>
                                 </tr>
                                 <tr>
                                     <td><strong>SMTP Password</strong></td>
                                     <td><code>[MASKED VALUE]</code></td>
-                                    <td><?php echo !empty($smtpSettings['smtp_pass']) ? '<span class="badge badge-success">Configured</span>' : '<span class="badge badge-danger">Missing</span>'; ?></td>
+                                    <td><?php
+echo !empty($smtpSettings['smtp_pass']) ? '<span class="badge badge-success">Configured</span>' : '<span class="badge badge-danger">Missing</span>'; ?></td>
                                 </tr>
                                 <tr>
                                     <td><strong>From Address</strong></td>
-                                    <td><code><?php echo htmlspecialchars($smtpSettings['smtp_from_email'] ?: '-'); ?></code></td>
-                                    <td><?php echo !empty($smtpSettings['smtp_from_email']) ? '<span class="badge badge-success">Set</span>' : '<span class="badge badge-danger">Missing</span>'; ?></td>
+                                    <td><code><?php
+echo htmlspecialchars($smtpSettings['smtp_from_email'] ?: '-'); ?></code></td>
+                                    <td><?php
+echo !empty($smtpSettings['smtp_from_email']) ? '<span class="badge badge-success">Set</span>' : '<span class="badge badge-danger">Missing</span>'; ?></td>
                                 </tr>
                                 <tr>
                                     <td><strong>From Name</strong></td>
-                                    <td><code><?php echo htmlspecialchars($smtpSettings['smtp_from_name'] ?: '-'); ?></code></td>
-                                    <td><?php echo !empty($smtpSettings['smtp_from_name']) ? '<span class="badge badge-success">Set</span>' : '<span class="badge badge-warning">Default</span>'; ?></td>
+                                    <td><code><?php
+echo htmlspecialchars($smtpSettings['smtp_from_name'] ?: '-'); ?></code></td>
+                                    <td><?php
+echo !empty($smtpSettings['smtp_from_name']) ? '<span class="badge badge-success">Set</span>' : '<span class="badge badge-warning">Default</span>'; ?></td>
                                 </tr>
                             </tbody>
                         </table>
@@ -1139,12 +1164,16 @@ $requiredTemplates = [
                                 <div>
                                     <div style="font-size: 0.7rem; font-weight: 700; color: var(--gray-400); text-transform: uppercase;">Last Mail Attempted</div>
                                     <div style="font-weight: 700; font-size: 0.85rem; color: var(--gray-800); margin-top: 0.1rem;">
-                                        <?php echo $lastAttempt ? htmlspecialchars($lastAttempt['recipient']) : 'None'; ?>
+                                        <?php
+echo $lastAttempt ? htmlspecialchars($lastAttempt['recipient']) : 'None'; ?>
                                     </div>
                                 </div>
                                 <div style="text-align: right;">
-                                    <div style="font-size: 0.75rem; color: var(--gray-400);"><?php echo $lastAttempt ? date('d M, H:i', strtotime($lastAttempt['sent_at'])) : '-'; ?></div>
-                                    <span class="badge <?php echo ($lastAttempt && $lastAttempt['status'] === 'sent') ? 'badge-success' : 'badge-danger'; ?>" style="font-size: 0.6rem; padding: 0.1rem 0.4rem; margin-top: 0.2rem;"><?php echo $lastAttempt ? $lastAttempt['status'] : 'None'; ?></span>
+                                    <div style="font-size: 0.75rem; color: var(--gray-400);"><?php
+echo $lastAttempt ? date('d M, H:i', strtotime($lastAttempt['sent_at'])) : '-'; ?></div>
+                                    <span class="badge <?php
+echo ($lastAttempt && $lastAttempt['status'] === 'sent') ? 'badge-success' : 'badge-danger'; ?>" style="font-size: 0.6rem; padding: 0.1rem 0.4rem; margin-top: 0.2rem;"><?php
+echo $lastAttempt ? $lastAttempt['status'] : 'None'; ?></span>
                                 </div>
                             </div>
 
@@ -1153,11 +1182,13 @@ $requiredTemplates = [
                                 <div>
                                     <div style="font-size: 0.7rem; font-weight: 700; color: var(--green-700); text-transform: uppercase;">Last Successful Mail</div>
                                     <div style="font-weight: 700; font-size: 0.85rem; color: var(--green-800); margin-top: 0.1rem;">
-                                        <?php echo $lastSuccess ? htmlspecialchars($lastSuccess['recipient']) : 'None'; ?>
+                                        <?php
+echo $lastSuccess ? htmlspecialchars($lastSuccess['recipient']) : 'None'; ?>
                                     </div>
                                 </div>
                                 <div style="text-align: right;">
-                                    <div style="font-size: 0.75rem; color: var(--green-700);"><?php echo $lastSuccess ? date('d M, H:i', strtotime($lastSuccess['sent_at'])) : '-'; ?></div>
+                                    <div style="font-size: 0.75rem; color: var(--green-700);"><?php
+echo $lastSuccess ? date('d M, H:i', strtotime($lastSuccess['sent_at'])) : '-'; ?></div>
                                     <span class="badge badge-success" style="font-size: 0.6rem; padding: 0.1rem 0.4rem; margin-top: 0.2rem;">Sent</span>
                                 </div>
                             </div>
@@ -1167,11 +1198,13 @@ $requiredTemplates = [
                                 <div>
                                     <div style="font-size: 0.7rem; font-weight: 700; color: var(--red-600); text-transform: uppercase;">Last Failed Mail</div>
                                     <div style="font-weight: 700; font-size: 0.85rem; color: var(--red-800); margin-top: 0.1rem;">
-                                        <?php echo $lastFailed ? htmlspecialchars($lastFailed['recipient']) : 'None'; ?>
+                                        <?php
+echo $lastFailed ? htmlspecialchars($lastFailed['recipient']) : 'None'; ?>
                                     </div>
                                 </div>
                                 <div style="text-align: right;">
-                                    <div style="font-size: 0.75rem; color: var(--red-500);"><?php echo $lastFailed ? date('d M, H:i', strtotime($lastFailed['sent_at'])) : '-'; ?></div>
+                                    <div style="font-size: 0.75rem; color: var(--red-500);"><?php
+echo $lastFailed ? date('d M, H:i', strtotime($lastFailed['sent_at'])) : '-'; ?></div>
                                     <span class="badge badge-danger" style="font-size: 0.6rem; padding: 0.1rem 0.4rem; margin-top: 0.2rem;">Failed</span>
                                 </div>
                             </div>
@@ -1283,37 +1316,53 @@ $requiredTemplates = [
                             <tr><th>Template</th><th>Variables Placeholders</th><th>Description</th><th>Verification</th><th>Action</th></tr>
                         </thead>
                         <tbody>
-                            <?php foreach ($requiredTemplates as $type => $tmpl): ?>
-                                <?php 
-                                    $data = $db->getMailTemplate($type);
+                            <?php
+foreach ($requiredTemplates as $type => $tmpl): ?>
+                                <?php
+$data = $db->getMailTemplate($type);
                                     $exists = !empty($data);
                                 ?>
                                 <tr>
-                                    <td><strong><?php echo htmlspecialchars($tmpl['name']); ?></strong><br><small style="color: var(--gray-400);">Type: <code><?php echo $type; ?></code></small></td>
+                                    <td><strong><?php
+echo htmlspecialchars($tmpl['name']); ?></strong><br><small style="color: var(--gray-400);">Type: <code><?php
+echo $type; ?></code></small></td>
                                     <td>
-                                        <?php foreach (explode(', ', $tmpl['vars']) as $v): ?>
-                                            <span style="font-size: 0.72rem; background: var(--gray-100); border: 1.5px solid var(--gray-200); padding: 0.1rem 0.35rem; border-radius: 4px; display: inline-block; margin: 1px;">{{<?php echo $v; ?>}}</span>
-                                        <?php endforeach; ?>
+                                        <?php
+foreach (explode(', ', $tmpl['vars']) as $v): ?>
+                                            <span style="font-size: 0.72rem; background: var(--gray-100); border: 1.5px solid var(--gray-200); padding: 0.1rem 0.35rem; border-radius: 4px; display: inline-block; margin: 1px;">{{<?php
+echo $v; ?>}}</span>
+                                        <?php
+endforeach; ?>
                                     </td>
-                                    <td style="color: var(--gray-500); font-size: 0.8rem;"><?php echo htmlspecialchars($tmpl['desc']); ?></td>
+                                    <td style="color: var(--gray-500); font-size: 0.8rem;"><?php
+echo htmlspecialchars($tmpl['desc']); ?></td>
                                     <td>
-                                        <?php if ($exists): ?>
+                                        <?php
+if ($exists): ?>
                                             <span class="badge badge-success">✓ Verified</span>
-                                        <?php else: ?>
+                                        <?php
+else: ?>
                                             <span class="badge badge-danger">✗ Missing</span>
-                                        <?php endif; ?>
+                                        <?php
+endif; ?>
                                     </td>
                                     <td>
-                                        <?php if ($exists): ?>
-                                            <button class="btn btn-secondary btn-sm" style="padding: 0.25rem 0.55rem; font-size: 0.72rem;" onclick="previewTemplate('<?php echo $type; ?>', '<?php echo htmlspecialchars($tmpl['name']); ?>')">
+                                        <?php
+if ($exists): ?>
+                                            <button class="btn btn-secondary btn-sm" style="padding: 0.25rem 0.55rem; font-size: 0.72rem;" onclick="previewTemplate('<?php
+echo $type; ?>', '<?php
+echo htmlspecialchars($tmpl['name']); ?>')">
                                                 Preview Render
                                             </button>
-                                        <?php else: ?>
+                                        <?php
+else: ?>
                                             <span style="color: var(--gray-400); font-size: 0.75rem;">Unavailable</span>
-                                        <?php endif; ?>
+                                        <?php
+endif; ?>
                                     </td>
                                 </tr>
-                            <?php endforeach; ?>
+                            <?php
+endforeach; ?>
                         </tbody>
                     </table>
                 </div>
@@ -1346,39 +1395,61 @@ $requiredTemplates = [
                             <tr><th>Date & Time</th><th>Recipient</th><th>Subject</th><th>Template Type</th><th>Status</th><th>Diagnostics Detail</th></tr>
                         </thead>
                         <tbody>
-                            <?php if (empty($logs)): ?>
+                            <?php
+if (empty($logs)): ?>
                                 <tr id="no-logs-row">
                                     <td colspan="6" style="text-align: center; padding: 3rem 1rem; color: var(--gray-400);">
                                         <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="display: block; margin: 0 auto 0.5rem;"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
                                         No outgoing mail transactions logged.
                                     </td>
                                 </tr>
-                            <?php else: ?>
-                                <?php foreach ($logs as $log): ?>
-                                    <tr class="log-row" data-status="<?php echo $log['status']; ?>" data-recipient="<?php echo strtolower(htmlspecialchars($log['recipient'])); ?>" data-subject="<?php echo strtolower(htmlspecialchars($log['subject'])); ?>">
-                                        <td style="white-space: nowrap;"><?php echo date('Y-m-d H:i:s', strtotime($log['sent_at'])); ?></td>
-                                        <td><strong><?php echo htmlspecialchars($log['recipient']); ?></strong></td>
-                                        <td><?php echo htmlspecialchars($log['subject']); ?></td>
-                                        <td><span class="badge badge-info"><?php echo htmlspecialchars($log['template_type']); ?></span></td>
+                            <?php
+else: ?>
+                                <?php
+foreach ($logs as $log): ?>
+                                    <tr class="log-row" data-status="<?php
+echo $log['status']; ?>" data-recipient="<?php
+echo strtolower(htmlspecialchars($log['recipient'])); ?>" data-subject="<?php
+echo strtolower(htmlspecialchars($log['subject'])); ?>">
+                                        <td style="white-space: nowrap;"><?php
+echo date('Y-m-d H:i:s', strtotime($log['sent_at'])); ?></td>
+                                        <td><strong><?php
+echo htmlspecialchars($log['recipient']); ?></strong></td>
+                                        <td><?php
+echo htmlspecialchars($log['subject']); ?></td>
+                                        <td><span class="badge badge-info"><?php
+echo htmlspecialchars($log['template_type']); ?></span></td>
                                         <td>
-                                            <?php if ($log['status'] === 'sent'): ?>
+                                            <?php
+if ($log['status'] === 'sent'): ?>
                                                 <span class="badge badge-success">Success</span>
-                                            <?php else: ?>
+                                            <?php
+else: ?>
                                                 <span class="badge badge-danger">Failed</span>
-                                            <?php endif; ?>
+                                            <?php
+endif; ?>
                                         </td>
                                         <td>
                                             <!-- Data mappings hidden for modal access -->
-                                            <div id="transcript-data-<?php echo $log['id']; ?>" style="display: none;"><?php echo htmlspecialchars($log['smtp_response'] ?? 'No SMTP transcript captured for native fallback or mock connection.'); ?></div>
-                                            <div id="error-data-<?php echo $log['id']; ?>" style="display: none;"><?php echo htmlspecialchars($log['error_message'] ?? 'None'); ?></div>
+                                            <div id="transcript-data-<?php
+echo $log['id']; ?>" style="display: none;"><?php
+echo htmlspecialchars($log['smtp_response'] ?? 'No SMTP transcript captured for native fallback or mock connection.'); ?></div>
+                                            <div id="error-data-<?php
+echo $log['id']; ?>" style="display: none;"><?php
+echo htmlspecialchars($log['error_message'] ?? 'None'); ?></div>
                                             
-                                            <button class="btn btn-secondary btn-sm" style="padding: 0.25rem 0.5rem; font-size: 0.72rem;" onclick="viewLogsTranscript(<?php echo $log['id']; ?>, '<?php echo htmlspecialchars($log['recipient']); ?>', '<?php echo $log['status']; ?>')">
+                                            <button class="btn btn-secondary btn-sm" style="padding: 0.25rem 0.5rem; font-size: 0.72rem;" onclick="viewLogsTranscript(<?php
+echo $log['id']; ?>, '<?php
+echo htmlspecialchars($log['recipient']); ?>', '<?php
+echo $log['status']; ?>')">
                                                 View Transcript
                                             </button>
                                         </td>
                                     </tr>
-                                <?php endforeach; ?>
-                            <?php endif; ?>
+                                <?php
+endforeach; ?>
+                            <?php
+endif; ?>
                             <!-- Empty row for search filtering fallback -->
                             <tr id="empty-search-row" style="display: none;">
                                 <td colspan="6" style="text-align: center; padding: 3rem 1rem; color: var(--gray-400);">

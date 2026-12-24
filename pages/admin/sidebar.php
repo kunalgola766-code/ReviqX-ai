@@ -1,4 +1,7 @@
 <?php
+require_once __DIR__ . '/../../modules/auth/auth.php';
+SuperAdminAccess::requirePage();
+
 /**
  * sidebar.php
  * Reusable sidebar navigation component for the Admin Console.
@@ -250,15 +253,20 @@ $initials = strtoupper(implode('', array_map(fn($w) => $w[0], array_slice(explod
 
     <!-- Footer: Admin Account card and Logout -->
     <div class="sb-footer">
-        <a href="<?php echo htmlspecialchars(rtrim($config['app_url'], '/'), ENT_QUOTES, 'UTF-8'); ?>/?live=1" class="sb-live" title="View live website">
+        <a href="<?php
+echo htmlspecialchars(rtrim($config['app_url'], '/'), ENT_QUOTES, 'UTF-8'); ?>/?live=1" class="sb-live" title="View live website">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>
             Live
         </a>
-        <a href="index.php?route=admin/account" class="sb-user-card <?php echo ($activeRoute === 'admin/account') ? 'active' : ''; ?>" title="Admin Account Settings">
-            <div class="sb-avatar"><?php echo $initials; ?></div>
+        <a href="index.php?route=admin/account" class="sb-user-card <?php
+echo ($activeRoute === 'admin/account') ? 'active' : ''; ?>" title="Admin Account Settings">
+            <div class="sb-avatar"><?php
+echo $initials; ?></div>
             <div class="sb-user-details">
-                <div class="sb-user-name"><?php echo $adminName; ?></div>
-                <div class="sb-user-role"><?php echo htmlspecialchars($_SESSION['user']['email'] ?? 'Admin Account', ENT_QUOTES, 'UTF-8'); ?></div>
+                <div class="sb-user-name"><?php
+echo $adminName; ?></div>
+                <div class="sb-user-role"><?php
+echo htmlspecialchars($_SESSION['user']['email'] ?? 'Admin Account', ENT_QUOTES, 'UTF-8'); ?></div>
             </div>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
         </a>
@@ -278,7 +286,8 @@ $initials = strtoupper(implode('', array_map(fn($w) => $w[0], array_slice(explod
     <ul class="sb-menu">
 
         <li class="sb-section-label">Overview</li>
-        <li class="sb-item <?php echo ($activeRoute === 'admin/dashboard') ? 'active' : ''; ?>">
+        <li class="sb-item <?php
+echo ($activeRoute === 'admin/dashboard') ? 'active' : ''; ?>">
             <a href="index.php?route=admin/dashboard" class="sb-link">
                 <span class="sb-icon">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
@@ -287,7 +296,8 @@ $initials = strtoupper(implode('', array_map(fn($w) => $w[0], array_slice(explod
             </a>
         </li>
 
-        <li class="sb-item <?php echo ($activeRoute === 'admin/analytics') ? 'active' : ''; ?>">
+        <li class="sb-item <?php
+echo ($activeRoute === 'admin/analytics') ? 'active' : ''; ?>">
             <a href="index.php?route=admin/analytics" class="sb-link">
                 <span class="sb-icon">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
@@ -297,7 +307,8 @@ $initials = strtoupper(implode('', array_map(fn($w) => $w[0], array_slice(explod
         </li>
 
         <li class="sb-section-label">Customers</li>
-        <li class="sb-item <?php echo in_array($activeRoute, ['admin/stores', 'admin/users', 'admin/user-detail', 'admin/businesses', 'admin/business-detail'], true) ? 'active' : ''; ?>">
+        <li class="sb-item <?php
+echo in_array($activeRoute, ['admin/stores', 'admin/users', 'admin/user-detail', 'admin/businesses', 'admin/business-detail'], true) ? 'active' : ''; ?>">
             <a href="index.php?route=admin/stores" class="sb-link">
                 <span class="sb-icon">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
@@ -306,15 +317,16 @@ $initials = strtoupper(implode('', array_map(fn($w) => $w[0], array_slice(explod
             </a>
         </li>
 
-
         <li class="sb-section-label">Payments &amp; orders</li>
-        <li class="sb-item <?php echo ($activeRoute === 'admin/coupons') ? 'active' : ''; ?>">
+        <li class="sb-item <?php
+echo ($activeRoute === 'admin/coupons') ? 'active' : ''; ?>">
             <a href="index.php?route=admin/coupons" class="sb-link">
                 <span class="sb-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l9-9h8v8l-9 9-8-8z"/><circle cx="16" cy="7" r="1.5"/></svg></span>
                 <span class="sb-link-label">Coupons</span>
             </a>
         </li>
-        <li class="sb-item <?php echo ($activeRoute === 'admin/payments') ? 'active' : ''; ?>">
+        <li class="sb-item <?php
+echo ($activeRoute === 'admin/payments') ? 'active' : ''; ?>">
             <a href="index.php?route=admin/payments" class="sb-link">
                 <span class="sb-icon">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
@@ -324,7 +336,7 @@ $initials = strtoupper(implode('', array_map(fn($w) => $w[0], array_slice(explod
         </li>
 
         <?php
-        $pendingManualUpiCount = 0;
+$pendingManualUpiCount = 0;
         if (isset($db) && method_exists($db, 'getPdo')) {
             try {
                 require_once __DIR__ . '/../../modules/manual_upi/ManualUpiController.php';
@@ -334,19 +346,24 @@ $initials = strtoupper(implode('', array_map(fn($w) => $w[0], array_slice(explod
             }
         }
         ?>
-        <li class="sb-item <?php echo ($activeRoute === 'admin/manual-upi') ? 'active' : ''; ?>">
+        <li class="sb-item <?php
+echo ($activeRoute === 'admin/manual-upi') ? 'active' : ''; ?>">
             <a href="index.php?route=admin/manual-upi" class="sb-link">
                 <span class="sb-icon">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3z"/><path d="M20 14v7h-6"/></svg>
                 </span>
                 <span class="sb-link-label">Manual UPI Payments</span>
-                <?php if ($pendingManualUpiCount > 0): ?>
-                    <span class="sb-badge"><?php echo $pendingManualUpiCount; ?></span>
-                <?php endif; ?>
+                <?php
+if ($pendingManualUpiCount > 0): ?>
+                    <span class="sb-badge"><?php
+echo $pendingManualUpiCount; ?></span>
+                <?php
+endif; ?>
             </a>
         </li>
 
-        <li class="sb-item <?php echo ($activeRoute === 'admin/payment-gateway') ? 'active' : ''; ?>">
+        <li class="sb-item <?php
+echo ($activeRoute === 'admin/payment-gateway') ? 'active' : ''; ?>">
             <a href="index.php?route=admin/payment-gateway" class="sb-link">
                 <span class="sb-icon">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
@@ -355,7 +372,8 @@ $initials = strtoupper(implode('', array_map(fn($w) => $w[0], array_slice(explod
             </a>
         </li>
 
-        <li class="sb-item <?php echo ($activeRoute === 'admin/referrals') ? 'active' : ''; ?>">
+        <li class="sb-item <?php
+echo ($activeRoute === 'admin/referrals') ? 'active' : ''; ?>">
             <a href="index.php?route=admin/referrals" class="sb-link">
                 <span class="sb-icon">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg>
@@ -364,7 +382,8 @@ $initials = strtoupper(implode('', array_map(fn($w) => $w[0], array_slice(explod
             </a>
         </li>
 
-        <li class="sb-item <?php echo ($activeRoute === 'admin/physical-orders') ? 'active' : ''; ?>">
+        <li class="sb-item <?php
+echo ($activeRoute === 'admin/physical-orders') ? 'active' : ''; ?>">
             <a href="index.php?route=admin/physical-orders" class="sb-link">
                 <span class="sb-icon">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
@@ -374,7 +393,8 @@ $initials = strtoupper(implode('', array_map(fn($w) => $w[0], array_slice(explod
         </li>
 
         <li class="sb-section-label">Administration</li>
-        <li class="sb-item <?php echo ($activeRoute === 'admin/api-settings' || $activeRoute === 'admin/api-monitor') ? 'active' : ''; ?>">
+        <li class="sb-item <?php
+echo ($activeRoute === 'admin/api-settings' || $activeRoute === 'admin/api-monitor') ? 'active' : ''; ?>">
             <a href="index.php?route=admin/api-settings" class="sb-link">
                 <span class="sb-icon">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
@@ -383,7 +403,8 @@ $initials = strtoupper(implode('', array_map(fn($w) => $w[0], array_slice(explod
             </a>
         </li>
 
-        <li class="sb-item <?php echo ($activeRoute === 'admin/mails' || $activeRoute === 'admin/mail-debug') ? 'active' : ''; ?>">
+        <li class="sb-item <?php
+echo ($activeRoute === 'admin/mails' || $activeRoute === 'admin/mail-debug') ? 'active' : ''; ?>">
             <a href="index.php?route=admin/mails" class="sb-link">
                 <span class="sb-icon">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
@@ -392,7 +413,8 @@ $initials = strtoupper(implode('', array_map(fn($w) => $w[0], array_slice(explod
             </a>
         </li>
 
-        <li class="sb-item <?php echo ($activeRoute === 'admin/debug-center') ? 'active' : ''; ?>">
+        <li class="sb-item <?php
+echo ($activeRoute === 'admin/debug-center') ? 'active' : ''; ?>">
             <a href="index.php?route=admin/debug-center" class="sb-link">
                 <span class="sb-icon">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
@@ -401,7 +423,8 @@ $initials = strtoupper(implode('', array_map(fn($w) => $w[0], array_slice(explod
             </a>
         </li>
 
-        <li class="sb-item <?php echo ($activeRoute === 'admin/settings') ? 'active' : ''; ?>">
+        <li class="sb-item <?php
+echo ($activeRoute === 'admin/settings') ? 'active' : ''; ?>">
             <a href="index.php?route=admin/settings" class="sb-link">
                 <span class="sb-icon">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83-2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -410,7 +433,8 @@ $initials = strtoupper(implode('', array_map(fn($w) => $w[0], array_slice(explod
             </a>
         </li>
 
-        <li class="sb-item <?php echo ($activeRoute === 'admin/database' || $activeRoute === 'admin/database-health') ? 'active' : ''; ?>">
+        <li class="sb-item <?php
+echo ($activeRoute === 'admin/database' || $activeRoute === 'admin/database-health') ? 'active' : ''; ?>">
             <a href="index.php?route=admin/database" class="sb-link">
                 <span class="sb-icon">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
@@ -419,7 +443,8 @@ $initials = strtoupper(implode('', array_map(fn($w) => $w[0], array_slice(explod
             </a>
         </li>
 
-        <li class="sb-item <?php echo ($activeRoute === 'admin/exports') ? 'active' : ''; ?>">
+        <li class="sb-item <?php
+echo ($activeRoute === 'admin/exports') ? 'active' : ''; ?>">
             <a href="index.php?route=admin/exports" class="sb-link">
                 <span class="sb-icon">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
@@ -463,15 +488,19 @@ if (isset($_SESSION['user']) && $_SESSION['user']['role'] === 'admin' && isset($
     }
 }
 ?>
-<?php if ($hasRecentErrors && $errorCount > 0): ?>
-<div class="admin-error-notification" id="admin-err-toast" data-max-error-id="<?php echo $maxErrId; ?>" style="display: none; position: fixed; top: 1.25rem; right: 1.25rem; z-index: 9999; max-width: 380px; background: #FEF2F2; border: 1.5px solid #FEE2E2; border-left: 4px solid #EF4444; border-radius: 12px; padding: 1rem; box-shadow: 0 10px 25px rgba(239, 68, 68, 0.15); font-family: var(--rx-font-body); gap: 0.75rem; align-items: flex-start; animation: slideInRight 0.3s cubic-bezier(0.4, 0, 0.2, 1);">
+<?php
+if ($hasRecentErrors && $errorCount > 0): ?>
+<div class="admin-error-notification" id="admin-err-toast" data-max-error-id="<?php
+echo $maxErrId; ?>" style="display: none; position: fixed; top: 1.25rem; right: 1.25rem; z-index: 9999; max-width: 380px; background: #FEF2F2; border: 1.5px solid #FEE2E2; border-left: 4px solid #EF4444; border-radius: 12px; padding: 1rem; box-shadow: 0 10px 25px rgba(239, 68, 68, 0.15); font-family: var(--rx-font-body); gap: 0.75rem; align-items: flex-start; animation: slideInRight 0.3s cubic-bezier(0.4, 0, 0.2, 1);">
     <div style="color: #EF4444; font-size: 1.2rem; line-height: 1; margin-top: 2px;">⚠️</div>
     <div style="flex: 1;">
         <div style="font-weight: 800; color: #991B1B; font-size: 0.85rem; margin-bottom: 0.15rem; text-transform: uppercase; letter-spacing: 0.03em;">System Errors Detected</div>
-        <p style="font-size: 0.78rem; color: #B91C1C; margin: 0 0 0.5rem; line-height: 1.4; font-weight: 550;"><?php echo $errorCount; ?> unresolved error(s) logged in the last 24 hours.</p>
+        <p style="font-size: 0.78rem; color: #B91C1C; margin: 0 0 0.5rem; line-height: 1.4; font-weight: 550;"><?php
+echo $errorCount; ?> unresolved error(s) logged in the last 24 hours.</p>
         <a href="index.php?route=admin/debug-center" style="font-size: 0.76rem; font-weight: 700; color: #EF4444; text-decoration: none; display: inline-flex; align-items: center; gap: 0.25rem;">View in Debug Center &rarr;</a>
     </div>
-    <button onclick="dismissAdminError(<?php echo $maxErrId; ?>)" style="background: none; border: none; color: #F87171; cursor: pointer; padding: 0.2rem; font-size: 1.2rem; line-height: 1; margin-top: -4px;">&times;</button>
+    <button onclick="dismissAdminError(<?php
+echo $maxErrId; ?>)" style="background: none; border: none; color: #F87171; cursor: pointer; padding: 0.2rem; font-size: 1.2rem; line-height: 1; margin-top: -4px;">&times;</button>
 </div>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
@@ -499,5 +528,7 @@ function dismissAdminError(maxId) {
     to { transform: translateX(0); opacity: 1; }
 }
 </style>
-<?php endif; ?>
-<?php if (class_exists('Csrf')) { echo Csrf::renderClientScript(); } ?>
+<?php
+endif; ?>
+<?php
+if (class_exists('Csrf')) { echo Csrf::renderClientScript(); } ?>

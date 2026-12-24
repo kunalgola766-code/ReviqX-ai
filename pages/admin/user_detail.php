@@ -1,10 +1,11 @@
 <?php
+require_once __DIR__ . '/../../modules/auth/auth.php';
+SuperAdminAccess::requirePage();
+
 /**
  * user_detail.php
  * Administrative view for a single user's detailed information.
  */
-
-require_once __DIR__ . '/../../modules/auth/auth.php';
 
 if (!isset($_SESSION['user']) || $_SESSION['user']['role'] !== 'admin') {
     redirect('/?route=login');
@@ -27,7 +28,6 @@ if (!$user) {
     echo "User not found.";
     exit;
 }
-
 
 $success = '';
 $error = '';
@@ -418,7 +418,8 @@ if ($business) {
 </head>
 <body>
     <div class="layout-container">
-        <?php include __DIR__ . '/sidebar.php'; ?>
+        <?php
+include __DIR__ . '/sidebar.php'; ?>
 
         <main class="main-content">
 
@@ -426,11 +427,14 @@ if ($business) {
             <div class="page-header-banner animate-fade">
                 <div class="header-banner-left">
                     <div class="header-banner-icon">
-                        <?php echo strtoupper(substr($user['name'], 0, 1)); ?>
+                        <?php
+echo strtoupper(substr($user['name'], 0, 1)); ?>
                     </div>
                     <div class="header-banner-info">
-                        <h1><?php echo htmlspecialchars($user['name']); ?></h1>
-                        <p class="header-subtitle">User account details · <?php echo htmlspecialchars($user['email']); ?></p>
+                        <h1><?php
+echo htmlspecialchars($user['name']); ?></h1>
+                        <p class="header-subtitle">User account details · <?php
+echo htmlspecialchars($user['email']); ?></p>
                     </div>
                 </div>
                 <a href="index.php?route=admin/users" class="btn btn-outline" style="font-size:0.82rem;">
@@ -439,32 +443,39 @@ if ($business) {
                 </a>
             </div>
 
-            <?php if (($user['role'] ?? '') === 'admin'): ?>
+            <?php
+if (($user['role'] ?? '') === 'admin'): ?>
                 <!-- ═══════ SYSTEM ADMIN PROFILE (CLEAN - NO OPTIONS OR STATUS INFORMATION) ═══════ -->
                 <div class="animate-fade d1" style="max-width: 680px; margin: 1rem 0;">
                     <div class="card" style="border: 1px solid var(--gray-200); border-radius: var(--radius-lg); padding: 2rem; background: var(--white); box-shadow: var(--shadow-sm);">
                         <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--gray-100);">
                             <div style="width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, var(--rx-navy) 0%, var(--rx-navy) 100%); display: flex; align-items: center; justify-content: center; font-size: 1.25rem; font-weight: 800; color: var(--rx-white);">
-                                <?php echo strtoupper(substr($user['name'], 0, 1)); ?>
+                                <?php
+echo strtoupper(substr($user['name'], 0, 1)); ?>
                             </div>
                             <div>
-                                <h2 style="font-size: 1.2rem; font-weight: 800; color: var(--gray-900); margin: 0;"><?php echo htmlspecialchars($user['name']); ?></h2>
-                                <p style="font-size: 0.85rem; color: var(--gray-500); margin: 2px 0 6px 0;"><?php echo htmlspecialchars($user['email']); ?></p>
+                                <h2 style="font-size: 1.2rem; font-weight: 800; color: var(--gray-900); margin: 0;"><?php
+echo htmlspecialchars($user['name']); ?></h2>
+                                <p style="font-size: 0.85rem; color: var(--gray-500); margin: 2px 0 6px 0;"><?php
+echo htmlspecialchars($user['email']); ?></p>
                                 <span class="badge" style="background: var(--rx-navy); color: var(--rx-white); padding: 0.25rem 0.75rem; font-size: 0.72rem; letter-spacing: 0.05em;">System Admin</span>
                             </div>
                         </div>
                         <ul class="meta-list">
                             <li class="meta-item">
                                 <span class="meta-label">User ID</span>
-                                <span class="meta-value">#<?php echo $user['id']; ?></span>
+                                <span class="meta-value">#<?php
+echo $user['id']; ?></span>
                             </li>
                             <li class="meta-item">
                                 <span class="meta-label">Full Name</span>
-                                <span class="meta-value"><strong><?php echo htmlspecialchars($user['name']); ?></strong></span>
+                                <span class="meta-value"><strong><?php
+echo htmlspecialchars($user['name']); ?></strong></span>
                             </li>
                             <li class="meta-item">
                                 <span class="meta-label">Email Address</span>
-                                <span class="meta-value"><?php echo htmlspecialchars($user['email']); ?></span>
+                                <span class="meta-value"><?php
+echo htmlspecialchars($user['email']); ?></span>
                             </li>
                             <li class="meta-item">
                                 <span class="meta-label">Role</span>
@@ -473,7 +484,8 @@ if ($business) {
                         </ul>
                     </div>
                 </div>
-            <?php else: ?>
+            <?php
+else: ?>
                 <div class="details-grid">
 
                     <!-- ═══════ LEFT COLUMN ═══════ -->
@@ -488,43 +500,53 @@ if ($business) {
                             <ul class="meta-list">
                                 <li class="meta-item">
                                     <span class="meta-label">User ID</span>
-                                    <span class="meta-value">#<?php echo $user['id']; ?></span>
+                                    <span class="meta-value">#<?php
+echo $user['id']; ?></span>
                                 </li>
                                 <li class="meta-item">
                                     <span class="meta-label">Full Name</span>
-                                    <span class="meta-value"><strong><?php echo htmlspecialchars($user['name']); ?></strong></span>
+                                    <span class="meta-value"><strong><?php
+echo htmlspecialchars($user['name']); ?></strong></span>
                                 </li>
                                 <li class="meta-item">
                                     <span class="meta-label">Email Address</span>
-                                    <span class="meta-value"><?php echo htmlspecialchars($user['email']); ?></span>
+                                    <span class="meta-value"><?php
+echo htmlspecialchars($user['email']); ?></span>
                                 </li>
                                 <li class="meta-item">
                                     <span class="meta-label">Phone Number</span>
-                                    <span class="meta-value"><?php echo htmlspecialchars($user['phone'] ?? 'Not Provided'); ?></span>
+                                    <span class="meta-value"><?php
+echo htmlspecialchars($user['phone'] ?? 'Not Provided'); ?></span>
                                 </li>
                                 <li class="meta-item">
                                     <span class="meta-label">Role</span>
-                                    <span class="meta-value"><span class="badge badge-info"><?php echo strtoupper($user['role']); ?></span></span>
+                                    <span class="meta-value"><span class="badge badge-info"><?php
+echo strtoupper($user['role']); ?></span></span>
                                 </li>
                                 <li class="meta-item">
                                     <span class="meta-label">Subscription</span>
-                                    <span class="meta-value"><span class="badge badge-teal"><?php echo htmlspecialchars($user['payment_plan'] ?? 'Free Plan'); ?></span></span>
+                                    <span class="meta-value"><span class="badge badge-teal"><?php
+echo htmlspecialchars($user['payment_plan'] ?? 'Free Plan'); ?></span></span>
                                 </li>
                                 <li class="meta-item">
                                     <span class="meta-label">Google Linked</span>
-                                    <span class="meta-value"><?php echo !empty($user['google_id']) ? 'Yes (' . htmlspecialchars($user['google_email']) . ')' : 'No'; ?></span>
+                                    <span class="meta-value"><?php
+echo !empty($user['google_id']) ? 'Yes (' . htmlspecialchars($user['google_email']) . ')' : 'No'; ?></span>
                                 </li>
                                 <li class="meta-item">
                                     <span class="meta-label">Account Status</span>
                                     <span class="meta-value">
-                                        <span class="badge <?php echo ($user['status'] === 'active') ? 'badge-success' : 'badge-danger'; ?>">
-                                            <?php echo strtoupper($user['status']); ?>
+                                        <span class="badge <?php
+echo ($user['status'] === 'active') ? 'badge-success' : 'badge-danger'; ?>">
+                                            <?php
+echo strtoupper($user['status']); ?>
                                         </span>
                                     </span>
                                 </li>
                                 <li class="meta-item">
                                     <span class="meta-label">Registered</span>
-                                    <span class="meta-value"><?php echo date('M d, Y h:i A', strtotime($user['created_at'])); ?></span>
+                                    <span class="meta-value"><?php
+echo date('M d, Y h:i A', strtotime($user['created_at'])); ?></span>
                                 </li>
                             </ul>
                         </div>
@@ -536,50 +558,75 @@ if ($business) {
                                 Manage Plan &amp; Subscription
                             </h3>
                             
-                            <?php if (!empty($success)): ?>
-                                <div class="alert alert-success" style="padding: 0.5rem 0.75rem; font-size: 0.8rem; margin-bottom: 1rem;"><?php echo $success; ?></div>
-                            <?php endif; ?>
-                            <?php if (!empty($error)): ?>
-                                <div class="alert alert-danger" style="padding: 0.5rem 0.75rem; font-size: 0.8rem; margin-bottom: 1rem;"><?php echo $error; ?></div>
-                            <?php endif; ?>
+                            <?php
+if (!empty($success)): ?>
+                                <div class="alert alert-success" style="padding: 0.5rem 0.75rem; font-size: 0.8rem; margin-bottom: 1rem;"><?php
+echo $success; ?></div>
+                            <?php
+endif; ?>
+                            <?php
+if (!empty($error)): ?>
+                                <div class="alert alert-danger" style="padding: 0.5rem 0.75rem; font-size: 0.8rem; margin-bottom: 1rem;"><?php
+echo $error; ?></div>
+                            <?php
+endif; ?>
 
                             <form method="POST" style="display:flex; flex-direction:column; gap: 0.75rem;">
-                                <?php echo Csrf::inputField(); ?>
+                                <?php
+echo Csrf::inputField(); ?>
                                 <input type="hidden" name="action" value="update_plan">
                                 
                                 <div style="display:flex; flex-direction:column; gap: 0.25rem;">
                                     <label style="font-size:0.75rem; font-weight:600; color:var(--gray-500);">Select Plan</label>
                                     <select name="payment_plan" class="form-control" style="width:100%; padding:0.5rem; border-radius:var(--radius-sm); border:1px solid var(--gray-200); font-family:inherit; font-size:0.85rem;">
                                         <option value="Unpaid" <?= $user['payment_plan'] === 'Unpaid' ? 'selected' : '' ?>>Awaiting payment</option>
-                                        <?php if (in_array($user['payment_plan'], ['Free Trial', 'Free Plan'], true)): ?>
+                                        <?php
+if (in_array($user['payment_plan'], ['Free Trial', 'Free Plan'], true)): ?>
                                             <option value="<?= htmlspecialchars($user['payment_plan']) ?>" selected>Legacy access</option>
-                                        <?php endif; ?>
-                                        <option value="Starter" <?php echo ($user['payment_plan'] === 'Starter') ? 'selected' : ''; ?>><?php echo htmlspecialchars($planMonthlyName); ?> (₹<?php echo htmlspecialchars($planMonthlyPrice); ?>/mo)</option>
-                                        <option value="Individual" <?php echo ($user['payment_plan'] === 'Individual') ? 'selected' : ''; ?>><?php echo htmlspecialchars($planYearlyName); ?> (₹<?php echo htmlspecialchars($planYearlyPrice); ?>/yr)</option>
-                                        <option value="Pro_Monthly" <?php echo ($user['payment_plan'] === 'Pro_Monthly') ? 'selected' : ''; ?>><?php echo htmlspecialchars($planProMonthlyName); ?> (₹<?php echo htmlspecialchars($planProMonthlyPrice); ?>/mo) - With AI Reply</option>
+                                        <?php
+endif; ?>
+                                        <option value="Starter" <?php
+echo ($user['payment_plan'] === 'Starter') ? 'selected' : ''; ?>><?php
+echo htmlspecialchars($planMonthlyName); ?> (₹<?php
+echo htmlspecialchars($planMonthlyPrice); ?>/mo)</option>
+                                        <option value="Individual" <?php
+echo ($user['payment_plan'] === 'Individual') ? 'selected' : ''; ?>><?php
+echo htmlspecialchars($planYearlyName); ?> (₹<?php
+echo htmlspecialchars($planYearlyPrice); ?>/yr)</option>
+                                        <option value="Pro_Monthly" <?php
+echo ($user['payment_plan'] === 'Pro_Monthly') ? 'selected' : ''; ?>><?php
+echo htmlspecialchars($planProMonthlyName); ?> (₹<?php
+echo htmlspecialchars($planProMonthlyPrice); ?>/mo) - With AI Reply</option>
                                         <option value="Pro_Quarterly" <?= $user['payment_plan'] === 'Pro_Quarterly' ? 'selected' : '' ?>>Pro Quarterly (₹<?= htmlspecialchars((string)$db->getAppSetting('plan_pro_quarterly_price')) ?>/3 months) - With AI Reply</option>
-                                        <option value="Pro_Yearly" <?php echo ($user['payment_plan'] === 'Pro_Yearly') ? 'selected' : ''; ?>><?php echo htmlspecialchars($planProYearlyName); ?> (₹<?php echo htmlspecialchars($planProYearlyPrice); ?>/yr) - With AI Reply</option>
+                                        <option value="Pro_Yearly" <?php
+echo ($user['payment_plan'] === 'Pro_Yearly') ? 'selected' : ''; ?>><?php
+echo htmlspecialchars($planProYearlyName); ?> (₹<?php
+echo htmlspecialchars($planProYearlyPrice); ?>/yr) - With AI Reply</option>
                                     </select>
                                 </div>
 
                                 <div style="display:flex; flex-direction:column; gap: 0.25rem;">
                                     <label style="font-size:0.75rem; font-weight:600; color:var(--gray-500);">Plan Status</label>
                                     <select name="plan_status" class="form-control" style="width:100%; padding:0.5rem; border-radius:var(--radius-sm); border:1px solid var(--gray-200); font-family:inherit; font-size:0.85rem;">
-                                        <option value="active" <?php echo ($user['plan_status'] === 'active' || empty($user['plan_status'])) ? 'selected' : ''; ?>>Active</option>
-                                        <option value="inactive" <?php echo ($user['plan_status'] === 'inactive') ? 'selected' : ''; ?>>Inactive / Disabled</option>
-                                        <option value="expired" <?php echo ($user['plan_status'] === 'expired') ? 'selected' : ''; ?>>Expired</option>
+                                        <option value="active" <?php
+echo ($user['plan_status'] === 'active' || empty($user['plan_status'])) ? 'selected' : ''; ?>>Active</option>
+                                        <option value="inactive" <?php
+echo ($user['plan_status'] === 'inactive') ? 'selected' : ''; ?>>Inactive / Disabled</option>
+                                        <option value="expired" <?php
+echo ($user['plan_status'] === 'expired') ? 'selected' : ''; ?>>Expired</option>
                                     </select>
                                 </div>
 
                                 <div style="display:flex; flex-direction:column; gap: 0.25rem;">
                                     <label style="font-size:0.75rem; font-weight:600; color:var(--gray-500);">Plan Expiry Date</label>
-                                    <?php 
-                                    $expiryVal = '';
+                                    <?php
+$expiryVal = '';
                                     if (!empty($user['plan_expires_at'])) {
                                         $expiryVal = date('Y-m-d\TH:i', strtotime($user['plan_expires_at']));
                                     }
                                     ?>
-                                    <input type="datetime-local" name="plan_expires_at" value="<?php echo $expiryVal; ?>" class="form-control" style="width:100%; padding:0.5rem; border-radius:var(--radius-sm); border:1px solid var(--gray-200); font-family:inherit; font-size:0.85rem;">
+                                    <input type="datetime-local" name="plan_expires_at" value="<?php
+echo $expiryVal; ?>" class="form-control" style="width:100%; padding:0.5rem; border-radius:var(--radius-sm); border:1px solid var(--gray-200); font-family:inherit; font-size:0.85rem;">
                                 </div>
 
                                 <button type="submit" class="btn btn-primary" style="margin-top:0.5rem; padding:0.6rem; font-size:0.85rem; font-weight:700;">Save Subscription Changes</button>
@@ -599,29 +646,35 @@ if ($business) {
                                 </div>
                                 <span class="activity-time">Today</span>
                             </div>
-                            <?php if ($business): ?>
+                            <?php
+if ($business): ?>
                                 <div class="activity-item">
                                     <div>
                                         <div class="activity-title">Business Onboarding Completed</div>
-                                        <div class="activity-desc">Registered Place ID <code><?php echo htmlspecialchars(substr($business['place_id'], 0, 16)); ?>…</code></div>
+                                        <div class="activity-desc">Registered Place ID <code><?php
+echo htmlspecialchars(substr($business['place_id'], 0, 16)); ?>…</code></div>
                                     </div>
-                                    <span class="activity-time"><?php echo date('M d, Y', strtotime($business['created_at'])); ?></span>
+                                    <span class="activity-time"><?php
+echo date('M d, Y', strtotime($business['created_at'])); ?></span>
                                 </div>
                                 <div class="activity-item">
                                     <div>
                                         <div class="activity-title">QR Flyer Generated</div>
                                         <div class="activity-desc">Review PDF poster initialized</div>
                                     </div>
-                                    <span class="activity-time"><?php echo date('M d, Y', strtotime($business['created_at'])); ?></span>
+                                    <span class="activity-time"><?php
+echo date('M d, Y', strtotime($business['created_at'])); ?></span>
                                 </div>
-                            <?php else: ?>
+                            <?php
+else: ?>
                                 <div class="activity-item">
                                     <div>
                                         <div class="activity-title" style="color: var(--gray-400); font-weight: 400;">No locations registered yet</div>
                                         <div class="activity-desc">Onboarding is pending</div>
                                     </div>
                                 </div>
-                            <?php endif; ?>
+                            <?php
+endif; ?>
                         </div>
                     </div>
 
@@ -634,21 +687,26 @@ if ($business) {
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--green-500)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
                                 Associated Location
                             </h3>
-                            <?php if (!$business): ?>
+                            <?php
+if (!$business): ?>
                                 <p class="muted-text">This user has not onboarded or registered a business yet.</p>
-                            <?php else: ?>
+                            <?php
+else: ?>
                                 <ul class="meta-list">
                                     <li class="meta-item">
                                         <span class="meta-label">Business Name</span>
-                                        <span class="meta-value"><strong><?php echo htmlspecialchars($business['business_name']); ?></strong></span>
+                                        <span class="meta-value"><strong><?php
+echo htmlspecialchars($business['business_name']); ?></strong></span>
                                     </li>
                                     <li class="meta-item">
                                         <span class="meta-label">Place ID</span>
-                                        <span class="meta-value mono"><?php echo htmlspecialchars($business['place_id']); ?></span>
+                                        <span class="meta-value mono"><?php
+echo htmlspecialchars($business['place_id']); ?></span>
                                     </li>
                                     <li class="meta-item">
                                         <span class="meta-label">Industry</span>
-                                        <span class="meta-value"><span class="badge badge-info"><?php echo htmlspecialchars($business['business_type']); ?></span></span>
+                                        <span class="meta-value"><span class="badge badge-info"><?php
+echo htmlspecialchars($business['business_type']); ?></span></span>
                                     </li>
                                 </ul>
 
@@ -656,42 +714,52 @@ if ($business) {
                                 <ul class="meta-list">
                                     <li class="meta-item">
                                         <span class="meta-label">Funnel Clicks</span>
-                                        <span class="meta-value"><strong><?php echo number_format($metrics['clicks']); ?></strong></span>
+                                        <span class="meta-value"><strong><?php
+echo number_format($metrics['clicks']); ?></strong></span>
                                     </li>
                                     <li class="meta-item">
                                         <span class="meta-label">Google Redirects</span>
-                                        <span class="meta-value stat-highlight"><strong><?php echo number_format($metrics['redirects']); ?></strong></span>
+                                        <span class="meta-value stat-highlight"><strong><?php
+echo number_format($metrics['redirects']); ?></strong></span>
                                     </li>
                                     <li class="meta-item">
                                         <span class="meta-label">Conversion Rate</span>
-                                        <span class="meta-value stat-highlight" style="font-size:1rem;"><?php echo $metrics['conversion_rate']; ?>%</span>
+                                        <span class="meta-value stat-highlight" style="font-size:1rem;"><?php
+echo $metrics['conversion_rate']; ?>%</span>
                                     </li>
                                 </ul>
 
-                                <a href="index.php?route=admin/business-detail&place_id=<?php echo $business['place_id']; ?>" class="btn btn-primary btn-full">View Business Location Record</a>
-                            <?php endif; ?>
+                                <a href="index.php?route=admin/business-detail&place_id=<?php
+echo $business['place_id']; ?>" class="btn btn-primary btn-full">View Business Location Record</a>
+                            <?php
+endif; ?>
                         </div>
 
                         <!-- Danger Zone -->
-                        <?php if ($user['id'] !== (int)$_SESSION['user']['id']): ?>
+                        <?php
+if ($user['id'] !== (int)$_SESSION['user']['id']): ?>
                             <div class="card" style="border-color: rgba(220, 38, 38, 0.2); background: rgba(254, 242, 242, 0.3);">
                                 <h3 style="color: var(--red-600);">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
                                     Danger Zone
                                 </h3>
                                 <p style="font-size: 0.8rem; color: var(--gray-500); margin-bottom: 1rem; line-height: 1.4;">Permanently delete this user account, their connected businesses, feedback, and all associated metric data. This action is irreversible.</p>
-                                <a href="index.php?route=admin/users&delete_id=<?php echo $user['id']; ?>" 
+                                <a href="index.php?route=admin/users&delete_id=<?php
+echo $user['id']; ?>" 
                                    class="btn btn-danger-outline" 
                                    style="width: 100%; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;"
-                                   onclick="return confirm('Are you absolutely sure you want to permanently delete <?php echo htmlspecialchars(addslashes($user['name'])); ?>? This will delete all their business locations, review data, and analytics events. This action CANNOT be undone.');">
+                                   onclick="return confirm('Are you absolutely sure you want to permanently delete <?php
+echo htmlspecialchars(addslashes($user['name'])); ?>? This will delete all their business locations, review data, and analytics events. This action CANNOT be undone.');">
                                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
                                     Delete User Account
                                 </a>
                             </div>
-                        <?php endif; ?>
+                        <?php
+endif; ?>
                     </div>
                 </div>
-            <?php endif; ?>
+            <?php
+endif; ?>
         </main>
     </div>
 </body>

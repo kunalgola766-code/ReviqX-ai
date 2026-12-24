@@ -139,7 +139,7 @@ class OnboardingFlow {
             $u = $pdo->prepare('SELECT * FROM users WHERE id = ? FOR UPDATE');
             $u->execute([$userId]);
             $user = $u->fetch(PDO::FETCH_ASSOC);
-            if (!$user || $db->getBusinessByOwnerId($userId)) throw new RuntimeException('Store already exists. Contact support to reconcile this payment.');
+            if (!$user) throw new RuntimeException('Store owner account is unavailable.');
             $b = $payload['business'];
             $r = $payload['review'];
             if (empty($b['complete']) || empty($r['complete']) || ($user['role'] ?? '') !== 'business')
@@ -152,7 +152,9 @@ class OnboardingFlow {
             $qr = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' . rawurlencode($funnel);
             $ai = ['products' => $r['products'], 'staff' => $r['staff'], 'language' => $r['language'],
                 'allow_customer_lang' => false, 'customer_languages' => [$r['language']],
-                'length' => $r['length'], 'use_emojis' => true];
+                'length' => $r['length'], 'use_emojis' => !empty($r['use_emojis']),
+                'daily_review_limit' => (int)($r['daily_limit'] ?? 0),
+                'qr_name' => $b['qr_name'] ?? $b['name']];
             if ($adminOrder) {
                 $ai['highlight_chips'] = $r['highlight_chips'];
                 $ai['show_highlight_chips'] = !empty($r['highlight_chips']);
@@ -161,7 +163,11 @@ class OnboardingFlow {
             $insert->execute([$userId, $b['name'], $b['address'], $placeId, $b['latitude'], $b['longitude'],
                 $b['category'], '', 'Onboarding', $funnel, $qr, $b['review_url'], json_encode($ai, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)]);
             if ($adminOrder) {
-                $storeId = (int)$pdo->lastInsertId();
+                if (class_exists('SupabaseDriver') && $db instanceof SupabaseDriver) {
+                    $storeId = (int)$pdo->query("SELECT currval(pg_get_serial_sequence('businesses', 'id'))")->fetchColumn();
+                } else {
+                    $storeId = (int)$pdo->lastInsertId();
+                }
                 $pdo->prepare('UPDATE businesses SET logo_path=? WHERE id=?')->execute([$b['logo'],$storeId]);
                 $update = $pdo->prepare('UPDATE admin_store_drafts SET store_id=?,reserved_email=NULL,reserved_place=NULL WHERE id=? AND order_id=? AND store_id IS NULL');
                 $update->execute([$storeId,$payload['draft_id'],$orderId]);

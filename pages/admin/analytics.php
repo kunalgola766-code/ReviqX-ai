@@ -1,11 +1,12 @@
 <?php
+require_once __DIR__ . '/../../modules/auth/auth.php';
+SuperAdminAccess::requirePage();
+
 /**
  * analytics.php
  * Platform-wide administration metrics, growth charts, funnel conversion,
  * day-wise telemetry filters, and paginated customer and business performance reports.
  */
-
-require_once __DIR__ . '/../../modules/auth/auth.php';
 
 if (!isset($_SESSION['user']) || $_SESSION['user']['role'] !== 'admin') {
     redirect('/?route=login');
@@ -1559,7 +1560,8 @@ if ($pdo) {
 </head>
 <body>
 <div class="layout-container">
-    <?php include __DIR__ . '/sidebar.php'; ?>
+    <?php
+include __DIR__ . '/sidebar.php'; ?>
 
     <main class="main-content">
 
@@ -1580,7 +1582,8 @@ if ($pdo) {
             <div style="display: flex; align-items: center; gap: 0.6rem; z-index: 1;">
                 <span style="font-size: 0.76rem; color: var(--gray-600); font-weight: 600;">Active Filter:</span>
                 <span style="background: var(--rx-white); border: 1px solid var(--rx-ice-blue); color: var(--rx-deep-blue); font-weight: 700; font-size: 0.74rem; padding: 0.3rem 0.75rem; border-radius: var(--radius-full);">
-                    <i class="fa-regular fa-calendar-check" style="margin-right: 4px;"></i> <?php echo htmlspecialchars($filterLabel); ?>
+                    <i class="fa-regular fa-calendar-check" style="margin-right: 4px;"></i> <?php
+echo htmlspecialchars($filterLabel); ?>
                 </span>
             </div>
         </div>
@@ -1592,13 +1595,20 @@ if ($pdo) {
                     <i class="fa-solid fa-sliders" style="color: var(--green-600); margin-right: 4px;"></i> Day-Wise Filter:
                 </span>
                 <div class="day-filter-group">
-                    <a href="index.php?route=admin/analytics&days=today" class="day-pill-btn <?php echo $daysFilter === 'today' ? 'active' : ''; ?>">Today</a>
-                    <a href="index.php?route=admin/analytics&days=yesterday" class="day-pill-btn <?php echo $daysFilter === 'yesterday' ? 'active' : ''; ?>">Yesterday</a>
-                    <a href="index.php?route=admin/analytics&days=7" class="day-pill-btn <?php echo $daysFilter === '7' ? 'active' : ''; ?>">7 Days</a>
-                    <a href="index.php?route=admin/analytics&days=14" class="day-pill-btn <?php echo $daysFilter === '14' ? 'active' : ''; ?>">14 Days</a>
-                    <a href="index.php?route=admin/analytics&days=30" class="day-pill-btn <?php echo $daysFilter === '30' ? 'active' : ''; ?>">30 Days</a>
-                    <a href="index.php?route=admin/analytics&days=90" class="day-pill-btn <?php echo $daysFilter === '90' ? 'active' : ''; ?>">90 Days</a>
-                    <a href="index.php?route=admin/analytics&days=all" class="day-pill-btn <?php echo $daysFilter === 'all' ? 'active' : ''; ?>">All Time</a>
+                    <a href="index.php?route=admin/analytics&days=today" class="day-pill-btn <?php
+echo $daysFilter === 'today' ? 'active' : ''; ?>">Today</a>
+                    <a href="index.php?route=admin/analytics&days=yesterday" class="day-pill-btn <?php
+echo $daysFilter === 'yesterday' ? 'active' : ''; ?>">Yesterday</a>
+                    <a href="index.php?route=admin/analytics&days=7" class="day-pill-btn <?php
+echo $daysFilter === '7' ? 'active' : ''; ?>">7 Days</a>
+                    <a href="index.php?route=admin/analytics&days=14" class="day-pill-btn <?php
+echo $daysFilter === '14' ? 'active' : ''; ?>">14 Days</a>
+                    <a href="index.php?route=admin/analytics&days=30" class="day-pill-btn <?php
+echo $daysFilter === '30' ? 'active' : ''; ?>">30 Days</a>
+                    <a href="index.php?route=admin/analytics&days=90" class="day-pill-btn <?php
+echo $daysFilter === '90' ? 'active' : ''; ?>">90 Days</a>
+                    <a href="index.php?route=admin/analytics&days=all" class="day-pill-btn <?php
+echo $daysFilter === 'all' ? 'active' : ''; ?>">All Time</a>
                 </div>
             </div>
 
@@ -1607,9 +1617,11 @@ if ($pdo) {
                 <input type="hidden" name="route" value="admin/analytics">
                 <input type="hidden" name="days" value="custom">
                 <span style="font-size: 0.72rem; font-weight: 700; color: var(--gray-500);"><i class="fa-regular fa-calendar"></i> Custom:</span>
-                <input type="date" name="from" value="<?php echo htmlspecialchars($customFrom); ?>" class="custom-range-input" required title="Start Date">
+                <input type="date" name="from" value="<?php
+echo htmlspecialchars($customFrom); ?>" class="custom-range-input" required title="Start Date">
                 <span style="color: var(--gray-400); font-size: 0.75rem;">to</span>
-                <input type="date" name="to" value="<?php echo htmlspecialchars($customTo); ?>" class="custom-range-input" required title="End Date">
+                <input type="date" name="to" value="<?php
+echo htmlspecialchars($customTo); ?>" class="custom-range-input" required title="End Date">
                 <button type="submit" class="custom-range-btn">
                     <span>Apply</span> <i class="fa-solid fa-arrow-right" style="font-size: 0.68rem;"></i>
                 </button>
@@ -1633,14 +1645,21 @@ if ($pdo) {
                         <span class="conv-badge badge-teal-subtle"><i class="fa-solid fa-bullseye"></i> Funnel Conversion</span>
                         <div class="conv-icon" style="background:var(--rx-cloud-white); color:var(--rx-deep-blue);"><i class="fa-solid fa-chart-pie"></i></div>
                     </div>
-                    <h3><?php echo ($daysFilter === 'all') ? 'Overall Conversion Rate' : 'Period Conversion Rate'; ?></h3>
-                    <div class="conv-value text-teal"><?php echo $periodConversionRate; ?>%</div>
+                    <h3><?php
+echo ($daysFilter === 'all') ? 'Overall Conversion Rate' : 'Period Conversion Rate'; ?></h3>
+                    <div class="conv-value text-teal"><?php
+echo $periodConversionRate; ?>%</div>
                 </div>
                 <div class="conv-footer">
-                    <span><?php echo number_format($periodReviewsConverted); ?> reviews / <?php echo number_format($periodTraffic); ?> traffic</span>
-                    <span class="trend-pill <?php echo ($periodConversionGrowth >= 0) ? 'trend-up' : 'trend-down'; ?>">
-                        <i class="fa-solid <?php echo ($periodConversionGrowth >= 0) ? 'fa-arrow-up' : 'fa-arrow-down'; ?>"></i>
-                        <?php echo abs($periodConversionGrowth); ?>% vs Prior
+                    <span><?php
+echo number_format($periodReviewsConverted); ?> reviews / <?php
+echo number_format($periodTraffic); ?> traffic</span>
+                    <span class="trend-pill <?php
+echo ($periodConversionGrowth >= 0) ? 'trend-up' : 'trend-down'; ?>">
+                        <i class="fa-solid <?php
+echo ($periodConversionGrowth >= 0) ? 'fa-arrow-up' : 'fa-arrow-down'; ?>"></i>
+                        <?php
+echo abs($periodConversionGrowth); ?>% vs Prior
                     </span>
                 </div>
             </div>
@@ -1653,13 +1672,19 @@ if ($pdo) {
                         <div class="conv-icon" style="background:var(--rx-cloud-white); color:var(--rx-deep-blue);"><i class="fa-solid fa-bolt"></i></div>
                     </div>
                     <h3>Weekly Conversions</h3>
-                    <div class="conv-value text-green"><?php echo number_format($weeklyReviewsConverted); ?></div>
+                    <div class="conv-value text-green"><?php
+echo number_format($weeklyReviewsConverted); ?></div>
                 </div>
                 <div class="conv-footer">
-                    <span><?php echo $weeklyConversionRate; ?>% weekly rate (<?php echo number_format($weeklyTrafficBaseline); ?> traffic)</span>
-                    <span class="trend-pill <?php echo ($weeklyConversionGrowth >= 0) ? 'trend-up' : 'trend-down'; ?>">
-                        <i class="fa-solid <?php echo ($weeklyConversionGrowth >= 0) ? 'fa-arrow-up' : 'fa-arrow-down'; ?>"></i>
-                        <?php echo abs($weeklyConversionGrowth); ?>% WoW
+                    <span><?php
+echo $weeklyConversionRate; ?>% weekly rate (<?php
+echo number_format($weeklyTrafficBaseline); ?> traffic)</span>
+                    <span class="trend-pill <?php
+echo ($weeklyConversionGrowth >= 0) ? 'trend-up' : 'trend-down'; ?>">
+                        <i class="fa-solid <?php
+echo ($weeklyConversionGrowth >= 0) ? 'fa-arrow-up' : 'fa-arrow-down'; ?>"></i>
+                        <?php
+echo abs($weeklyConversionGrowth); ?>% WoW
                     </span>
                 </div>
             </div>
@@ -1672,13 +1697,19 @@ if ($pdo) {
                         <div class="conv-icon" style="background:var(--rx-cloud-white); color:var(--rx-deep-blue);"><i class="fa-solid fa-arrow-trend-up"></i></div>
                     </div>
                     <h3>Monthly Conversions</h3>
-                    <div class="conv-value text-blue"><?php echo number_format($monthlyReviewsConverted); ?></div>
+                    <div class="conv-value text-blue"><?php
+echo number_format($monthlyReviewsConverted); ?></div>
                 </div>
                 <div class="conv-footer">
-                    <span><?php echo $monthlyConversionRate; ?>% monthly rate (<?php echo number_format($monthlyTrafficBaseline); ?> traffic)</span>
-                    <span class="trend-pill <?php echo ($monthlyConversionGrowth >= 0) ? 'trend-up' : 'trend-down'; ?>">
-                        <i class="fa-solid <?php echo ($monthlyConversionGrowth >= 0) ? 'fa-arrow-up' : 'fa-arrow-down'; ?>"></i>
-                        <?php echo abs($monthlyConversionGrowth); ?>% MoM
+                    <span><?php
+echo $monthlyConversionRate; ?>% monthly rate (<?php
+echo number_format($monthlyTrafficBaseline); ?> traffic)</span>
+                    <span class="trend-pill <?php
+echo ($monthlyConversionGrowth >= 0) ? 'trend-up' : 'trend-down'; ?>">
+                        <i class="fa-solid <?php
+echo ($monthlyConversionGrowth >= 0) ? 'fa-arrow-up' : 'fa-arrow-down'; ?>"></i>
+                        <?php
+echo abs($monthlyConversionGrowth); ?>% MoM
                     </span>
                 </div>
             </div>
@@ -1691,11 +1722,15 @@ if ($pdo) {
                         <div class="conv-icon" style="background:#FFFBEB; color:#B45309;"><i class="fa-solid fa-user-check"></i></div>
                     </div>
                     <h3>Paid Customer Conversion</h3>
-                    <div class="conv-value text-amber"><?php echo $customerConversionRate; ?>%</div>
+                    <div class="conv-value text-amber"><?php
+echo $customerConversionRate; ?>%</div>
                 </div>
                 <div class="conv-footer">
-                    <span><?php echo number_format($totalPaidUsers); ?> of <?php echo number_format($totalCustomers); ?> customers paid</span>
-                    <span class="trend-pill trend-up"><i class="fa-solid fa-check-double"></i> <?php echo number_format($activePaidUsers); ?> Active</span>
+                    <span><?php
+echo number_format($totalPaidUsers); ?> of <?php
+echo number_format($totalCustomers); ?> customers paid</span>
+                    <span class="trend-pill trend-up"><i class="fa-solid fa-check-double"></i> <?php
+echo number_format($activePaidUsers); ?> Active</span>
                 </div>
             </div>
 
@@ -1718,8 +1753,11 @@ if ($pdo) {
                 </div>
                 <div class="tile-body">
                     <p class="tile-label">Total Customers</p>
-                    <p class="tile-val"><?php echo number_format($totalCustomers); ?></p>
-                    <p class="tile-sub"><?php echo number_format($activeUsers); ?> active &middot; <?php echo number_format($expiredCount); ?> expired</p>
+                    <p class="tile-val"><?php
+echo number_format($totalCustomers); ?></p>
+                    <p class="tile-sub"><?php
+echo number_format($activeUsers); ?> active &middot; <?php
+echo number_format($expiredCount); ?> expired</p>
                 </div>
             </div>
 
@@ -1730,8 +1768,10 @@ if ($pdo) {
                 </div>
                 <div class="tile-body">
                     <p class="tile-label">Paid Customers</p>
-                    <p class="tile-val" style="color: var(--rx-deep-blue);"><?php echo number_format($totalPaidUsers); ?></p>
-                    <p class="tile-sub"><?php echo number_format($activePaidUsers); ?> currently active subscriptions</p>
+                    <p class="tile-val" style="color: var(--rx-deep-blue);"><?php
+echo number_format($totalPaidUsers); ?></p>
+                    <p class="tile-sub"><?php
+echo number_format($activePaidUsers); ?> currently active subscriptions</p>
                 </div>
             </div>
 
@@ -1742,8 +1782,10 @@ if ($pdo) {
                 </div>
                 <div class="tile-body">
                     <p class="tile-label">New Customers</p>
-                    <p class="tile-val" style="color: var(--rx-deep-blue);"><?php echo number_format($periodNewCustomers); ?></p>
-                    <p class="tile-sub">Joined in <?php echo htmlspecialchars($filterLabel); ?></p>
+                    <p class="tile-val" style="color: var(--rx-deep-blue);"><?php
+echo number_format($periodNewCustomers); ?></p>
+                    <p class="tile-sub">Joined in <?php
+echo htmlspecialchars($filterLabel); ?></p>
                 </div>
             </div>
 
@@ -1754,8 +1796,10 @@ if ($pdo) {
                 </div>
                 <div class="tile-body">
                     <p class="tile-label">Business Outlets</p>
-                    <p class="tile-val"><?php echo number_format($totalBusinesses); ?></p>
-                    <p class="tile-sub"><?php echo number_format($activeBusinesses); ?> active outlets</p>
+                    <p class="tile-val"><?php
+echo number_format($totalBusinesses); ?></p>
+                    <p class="tile-sub"><?php
+echo number_format($activeBusinesses); ?> active outlets</p>
                 </div>
             </div>
 
@@ -1766,8 +1810,10 @@ if ($pdo) {
                 </div>
                 <div class="tile-body">
                     <p class="tile-label">QR Scans</p>
-                    <p class="tile-val"><?php echo number_format($periodQRScans); ?></p>
-                    <p class="tile-sub"><?php echo number_format($totalQRScans); ?> lifetime scans</p>
+                    <p class="tile-val"><?php
+echo number_format($periodQRScans); ?></p>
+                    <p class="tile-sub"><?php
+echo number_format($totalQRScans); ?> lifetime scans</p>
                 </div>
             </div>
 
@@ -1778,8 +1824,10 @@ if ($pdo) {
                 </div>
                 <div class="tile-body">
                     <p class="tile-label">Funnel Visits</p>
-                    <p class="tile-val"><?php echo number_format($periodVisits); ?></p>
-                    <p class="tile-sub"><?php echo number_format($totalFunnelVisits); ?> lifetime visits</p>
+                    <p class="tile-val"><?php
+echo number_format($periodVisits); ?></p>
+                    <p class="tile-sub"><?php
+echo number_format($totalFunnelVisits); ?> lifetime visits</p>
                 </div>
             </div>
 
@@ -1790,8 +1838,10 @@ if ($pdo) {
                 </div>
                 <div class="tile-body">
                     <p class="tile-label">AI Drafts Generated</p>
-                    <p class="tile-val"><?php echo number_format($periodDrafts); ?></p>
-                    <p class="tile-sub"><?php echo number_format($totalReviewsGenerated); ?> lifetime drafts</p>
+                    <p class="tile-val"><?php
+echo number_format($periodDrafts); ?></p>
+                    <p class="tile-sub"><?php
+echo number_format($totalReviewsGenerated); ?> lifetime drafts</p>
                 </div>
             </div>
 
@@ -1802,8 +1852,11 @@ if ($pdo) {
                 </div>
                 <div class="tile-body">
                     <p class="tile-label">Estimated MRR</p>
-                    <p class="tile-val" style="color: var(--rx-deep-blue);">₹<?php echo number_format($estimatedMRR); ?></p>
-                    <p class="tile-sub">₹<?php echo number_format($periodRevenue); ?> in period &middot; ₹<?php echo number_format($totalRevenue); ?> total</p>
+                    <p class="tile-val" style="color: var(--rx-deep-blue);">₹<?php
+echo number_format($estimatedMRR); ?></p>
+                    <p class="tile-sub">₹<?php
+echo number_format($periodRevenue); ?> in period &middot; ₹<?php
+echo number_format($totalRevenue); ?> total</p>
                 </div>
             </div>
 
@@ -1819,11 +1872,13 @@ if ($pdo) {
                 <p>Reviqx AI automatically guides happy 4-5★ ratings directly to Google Business profiles, while silently intercepting sub-4★ customer feedback privately to protect your clients' Google ranking and reputation.</p>
             </div>
             <div class="shield-stat-box">
-                <div class="shield-stat-val"><?php echo number_format(max($totalReviewsCreated, $totalRedirects)); ?></div>
+                <div class="shield-stat-val"><?php
+echo number_format(max($totalReviewsCreated, $totalRedirects)); ?></div>
                 <div class="shield-stat-lbl">Positive Pushed to Google</div>
             </div>
             <div class="shield-stat-box">
-                <div class="shield-stat-val"><?php echo number_format($negativeInterceptedCount); ?></div>
+                <div class="shield-stat-val"><?php
+echo number_format($negativeInterceptedCount); ?></div>
                 <div class="shield-stat-lbl">Negative Shielded Privately</div>
             </div>
         </div>
@@ -1839,7 +1894,8 @@ if ($pdo) {
                     <p style="font-size: 0.78rem; color: var(--gray-500); margin-top: 2px;">Step-by-step conversion drop-off analysis from initial customer scan to Google Review completion.</p>
                 </div>
                 <div style="font-size: 0.75rem; font-weight: 700; color: var(--rx-deep-blue); background: var(--rx-ice-blue); border: 1px solid var(--rx-ice-blue); padding: 0.35rem 0.85rem; border-radius: var(--radius-full);">
-                    Total Platform Interactions: <strong><?php echo number_format($totalFunnelVisits + $totalReviewsGenerated + $totalReviewsCreated + $totalRedirects + $feedbacksCount); ?></strong>
+                    Total Platform Interactions: <strong><?php
+echo number_format($totalFunnelVisits + $totalReviewsGenerated + $totalReviewsCreated + $totalRedirects + $feedbacksCount); ?></strong>
                 </div>
             </div>
 
@@ -1850,10 +1906,12 @@ if ($pdo) {
                         <span class="funnel-step-num">STAGE 01</span>
                         <span class="funnel-step-tag tag-blue">Traffic</span>
                     </div>
-                    <div class="funnel-step-val" style="color: var(--rx-deep-blue);"><?php echo number_format($totalFunnelVisits); ?></div>
+                    <div class="funnel-step-val" style="color: var(--rx-deep-blue);"><?php
+echo number_format($totalFunnelVisits); ?></div>
                     <div class="funnel-step-name">Landing Visits</div>
                     <div class="funnel-step-meta">Total customer arrivals via QR standees and direct links</div>
-                    <div class="funnel-step-bar-bg"><div class="funnel-step-bar-fill" style="width: <?php echo ($totalFunnelVisits > 0) ? '100' : '0'; ?>%; background: #3B82F6;"></div></div>
+                    <div class="funnel-step-bar-bg"><div class="funnel-step-bar-fill" style="width: <?php
+echo ($totalFunnelVisits > 0) ? '100' : '0'; ?>%; background: #3B82F6;"></div></div>
                     <div class="funnel-step-rate">100% baseline</div>
                 </div>
 
@@ -1863,12 +1921,16 @@ if ($pdo) {
                         <span class="funnel-step-num">STAGE 02</span>
                         <span class="funnel-step-tag tag-teal">Drafted</span>
                     </div>
-                    <div class="funnel-step-val" style="color: var(--rx-deep-blue);"><?php echo number_format($totalReviewsGenerated); ?></div>
+                    <div class="funnel-step-val" style="color: var(--rx-deep-blue);"><?php
+echo number_format($totalReviewsGenerated); ?></div>
                     <div class="funnel-step-name">AI Review Drafts</div>
                     <div class="funnel-step-meta">Reviews drafted dynamically by the AI prompt wizard</div>
-                    <?php $draftRate = ($totalFunnelVisits > 0) ? min(100, round(($totalReviewsGenerated / $totalFunnelVisits) * 100, 1)) : 0; ?>
-                    <div class="funnel-step-bar-bg"><div class="funnel-step-bar-fill" style="width: <?php echo ($totalReviewsGenerated > 0) ? max(4, $draftRate) : 0; ?>%; background: #0D9488;"></div></div>
-                    <div class="funnel-step-rate"><?php echo $draftRate; ?>% of visits</div>
+                    <?php
+$draftRate = ($totalFunnelVisits > 0) ? min(100, round(($totalReviewsGenerated / $totalFunnelVisits) * 100, 1)) : 0; ?>
+                    <div class="funnel-step-bar-bg"><div class="funnel-step-bar-fill" style="width: <?php
+echo ($totalReviewsGenerated > 0) ? max(4, $draftRate) : 0; ?>%; background: #0D9488;"></div></div>
+                    <div class="funnel-step-rate"><?php
+echo $draftRate; ?>% of visits</div>
                 </div>
 
                 <!-- Step 3: Reviews Selected -->
@@ -1877,12 +1939,16 @@ if ($pdo) {
                         <span class="funnel-step-num">STAGE 03</span>
                         <span class="funnel-step-tag tag-green">Selected</span>
                     </div>
-                    <div class="funnel-step-val" style="color: var(--rx-deep-blue);"><?php echo number_format($totalReviewsCreated); ?></div>
+                    <div class="funnel-step-val" style="color: var(--rx-deep-blue);"><?php
+echo number_format($totalReviewsCreated); ?></div>
                     <div class="funnel-step-name">Reviews Converted</div>
                     <div class="funnel-step-meta">Reviews approved &amp; copied to customer clipboard</div>
-                    <?php $selectRate = ($totalReviewsGenerated > 0) ? min(100, round(($totalReviewsCreated / $totalReviewsGenerated) * 100, 1)) : 0; ?>
-                    <div class="funnel-step-bar-bg"><div class="funnel-step-bar-fill" style="width: <?php echo ($totalReviewsCreated > 0) ? max(4, $selectRate) : 0; ?>%; background: #16A34A;"></div></div>
-                    <div class="funnel-step-rate"><?php echo $selectRate; ?>% of AI drafts</div>
+                    <?php
+$selectRate = ($totalReviewsGenerated > 0) ? min(100, round(($totalReviewsCreated / $totalReviewsGenerated) * 100, 1)) : 0; ?>
+                    <div class="funnel-step-bar-bg"><div class="funnel-step-bar-fill" style="width: <?php
+echo ($totalReviewsCreated > 0) ? max(4, $selectRate) : 0; ?>%; background: #16A34A;"></div></div>
+                    <div class="funnel-step-rate"><?php
+echo $selectRate; ?>% of AI drafts</div>
                 </div>
 
                 <!-- Step 4: Google Redirects -->
@@ -1891,12 +1957,16 @@ if ($pdo) {
                         <span class="funnel-step-num">STAGE 04</span>
                         <span class="funnel-step-tag tag-emerald">Published</span>
                     </div>
-                    <div class="funnel-step-val" style="color: var(--rx-deep-blue);"><?php echo number_format($totalRedirects); ?></div>
+                    <div class="funnel-step-val" style="color: var(--rx-deep-blue);"><?php
+echo number_format($totalRedirects); ?></div>
                     <div class="funnel-step-name">Google Redirects</div>
                     <div class="funnel-step-meta">Customers transferred straight to client's Google Review URL</div>
-                    <?php $redirRate = ($totalFunnelVisits > 0) ? min(100, round(($totalRedirects / $totalFunnelVisits) * 100, 1)) : 0; ?>
-                    <div class="funnel-step-bar-bg"><div class="funnel-step-bar-fill" style="width: <?php echo ($totalRedirects > 0) ? max(4, $redirRate) : 0; ?>%; background: #059669;"></div></div>
-                    <div class="funnel-step-rate"><?php echo $redirRate; ?>% of visits</div>
+                    <?php
+$redirRate = ($totalFunnelVisits > 0) ? min(100, round(($totalRedirects / $totalFunnelVisits) * 100, 1)) : 0; ?>
+                    <div class="funnel-step-bar-bg"><div class="funnel-step-bar-fill" style="width: <?php
+echo ($totalRedirects > 0) ? max(4, $redirRate) : 0; ?>%; background: #059669;"></div></div>
+                    <div class="funnel-step-rate"><?php
+echo $redirRate; ?>% of visits</div>
                 </div>
 
                 <!-- Step 5: Private Feedback -->
@@ -1905,12 +1975,16 @@ if ($pdo) {
                         <span class="funnel-step-num">STAGE 05</span>
                         <span class="funnel-step-tag tag-amber">Shielded</span>
                     </div>
-                    <div class="funnel-step-val" style="color: #B45309;"><?php echo number_format($feedbacksCount); ?></div>
+                    <div class="funnel-step-val" style="color: #B45309;"><?php
+echo number_format($feedbacksCount); ?></div>
                     <div class="funnel-step-name">Private Feedback</div>
                     <div class="funnel-step-meta">Unhappy 1-3★ experiences caught internally before Google</div>
-                    <?php $fbRate = ($totalFunnelVisits > 0) ? min(100, round(($feedbacksCount / $totalFunnelVisits) * 100, 1)) : 0; ?>
-                    <div class="funnel-step-bar-bg"><div class="funnel-step-bar-fill" style="width: <?php echo ($feedbacksCount > 0) ? max(4, $fbRate) : 0; ?>%; background: #F59E0B;"></div></div>
-                    <div class="funnel-step-rate"><?php echo $fbRate; ?>% of visits</div>
+                    <?php
+$fbRate = ($totalFunnelVisits > 0) ? min(100, round(($feedbacksCount / $totalFunnelVisits) * 100, 1)) : 0; ?>
+                    <div class="funnel-step-bar-bg"><div class="funnel-step-bar-fill" style="width: <?php
+echo ($feedbacksCount > 0) ? max(4, $fbRate) : 0; ?>%; background: #F59E0B;"></div></div>
+                    <div class="funnel-step-rate"><?php
+echo $fbRate; ?>% of visits</div>
                 </div>
             </div>
         </div>
@@ -1923,9 +1997,11 @@ if ($pdo) {
                 <div class="section-card-header">
                     <div>
                         <h3><i class="fa-solid fa-chart-area" style="color:var(--rx-deep-blue);"></i> Telemetry &amp; Conversion Velocity</h3>
-                        <p style="font-size: 0.76rem; color: var(--gray-500); margin-top: 2px;">Daily trend of funnel visits, QR scans, and reviews converted for <strong><?php echo htmlspecialchars($filterLabel); ?></strong>.</p>
+                        <p style="font-size: 0.76rem; color: var(--gray-500); margin-top: 2px;">Daily trend of funnel visits, QR scans, and reviews converted for <strong><?php
+echo htmlspecialchars($filterLabel); ?></strong>.</p>
                     </div>
-                    <span style="font-size: 0.72rem; color: var(--gray-500); font-weight: 600;"><i class="fa-regular fa-calendar"></i> <?php echo htmlspecialchars($filterLabel); ?></span>
+                    <span style="font-size: 0.72rem; color: var(--gray-500); font-weight: 600;"><i class="fa-regular fa-calendar"></i> <?php
+echo htmlspecialchars($filterLabel); ?></span>
                 </div>
                 <div class="chart-canvas-wrap">
                     <canvas id="growthChart"></canvas>
@@ -1957,7 +2033,8 @@ if ($pdo) {
                         <h3><i class="fa-solid fa-pie-chart" style="color:var(--rx-deep-blue);"></i> Customer Subscription Distribution</h3>
                         <p style="font-size: 0.76rem; color: var(--gray-500); margin-top: 2px;">Active customer accounts across all standard, pro, and trial tiers.</p>
                     </div>
-                    <span style="font-size: 0.72rem; color: var(--gray-500); font-weight: 600;"><?php echo number_format($totalCustomers); ?> Total</span>
+                    <span style="font-size: 0.72rem; color: var(--gray-500); font-weight: 600;"><?php
+echo number_format($totalCustomers); ?> Total</span>
                 </div>
                 <div class="chart-canvas-wrap">
                     <canvas id="planChart"></canvas>
@@ -1980,7 +2057,6 @@ if ($pdo) {
 
         </div>
 
-
         <!-- ═══════ 9. INDIVIDUAL CUSTOMERS PERFORMANCE TABLE (WITH PAGINATION) ═══════ -->
         <div class="section-card animate-fade d3">
             <div class="section-card-header">
@@ -1993,7 +2069,8 @@ if ($pdo) {
                 </div>
                 <div style="display: flex; align-items: center; gap: 0.75rem;">
                     <input type="text" id="search-individuals" class="table-search-input" placeholder="Search customer accounts..." onkeyup="filterTableWithPagination('table-individuals', this.value, 'pag-individuals')">
-                    <span class="count-pill"><?php echo count($individualsReport); ?> Customers</span>
+                    <span class="count-pill"><?php
+echo count($individualsReport); ?> Customers</span>
                 </div>
             </div>
 
@@ -2013,40 +2090,59 @@ if ($pdo) {
                         </tr>
                     </thead>
                     <tbody>
-                        <?php if (empty($individualsReport)): ?>
+                        <?php
+if (empty($individualsReport)): ?>
                             <tr class="empty-row">
                                 <td colspan="9">
                                     <div class="empty-state">No individual business customers registered yet.</div>
                                 </td>
                             </tr>
-                        <?php else: ?>
-                            <?php foreach ($individualsReport as $ind): ?>
-                                <?php $indTraffic = max($ind['visits'], $ind['qr_scans']); $indConvRate = ($indTraffic > 0) ? min(100, round(($ind['reviews'] / $indTraffic) * 100, 1)) : 0; ?>
-                                <tr onclick="window.location.href='index.php?route=admin/user-detail&id=<?php echo $ind['id']; ?>'" style="cursor: pointer;">
+                        <?php
+else: ?>
+                            <?php
+foreach ($individualsReport as $ind): ?>
+                                <?php
+$indTraffic = max($ind['visits'], $ind['qr_scans']); $indConvRate = ($indTraffic > 0) ? min(100, round(($ind['reviews'] / $indTraffic) * 100, 1)) : 0; ?>
+                                <tr onclick="window.location.href='index.php?route=admin/user-detail&id=<?php
+echo $ind['id']; ?>'" style="cursor: pointer;">
                                     <td>
                                         <div style="display: flex; align-items: center; gap: 0.65rem;">
-                                            <div class="avatar-sm"><?php echo strtoupper(substr($ind['name'], 0, 1)); ?></div>
+                                            <div class="avatar-sm"><?php
+echo strtoupper(substr($ind['name'], 0, 1)); ?></div>
                                             <div>
-                                                <strong style="font-weight: 700; color: var(--gray-900);"><?php echo htmlspecialchars($ind['name']); ?></strong>
-                                                <div style="font-size: 0.72rem; color: var(--gray-400);"><?php echo htmlspecialchars($ind['email']); ?></div>
+                                                <strong style="font-weight: 700; color: var(--gray-900);"><?php
+echo htmlspecialchars($ind['name']); ?></strong>
+                                                <div style="font-size: 0.72rem; color: var(--gray-400);"><?php
+echo htmlspecialchars($ind['email']); ?></div>
                                             </div>
                                         </div>
                                     </td>
-                                    <td><span class="badge badge-info"><?php echo htmlspecialchars($ind['payment_plan']); ?></span></td>
-                                    <td class="cell-num" style="color: var(--gray-700);"><?php echo number_format($ind['biz_count']); ?></td>
-                                    <td class="cell-num" style="color: #D97706;"><?php echo number_format($ind['qr_scans']); ?></td>
-                                    <td class="cell-num" style="color: var(--rx-deep-blue);"><?php echo number_format($ind['visits']); ?></td>
-                                    <td class="cell-num" style="color: var(--rx-deep-blue);"><?php echo number_format($ind['drafts']); ?></td>
-                                    <td class="cell-num" style="color: var(--rx-deep-blue);"><?php echo number_format($ind['reviews']); ?></td>
-                                    <td class="cell-num" style="color: var(--rx-deep-blue);"><?php echo $indConvRate; ?>%</td>
+                                    <td><span class="badge badge-info"><?php
+echo htmlspecialchars($ind['payment_plan']); ?></span></td>
+                                    <td class="cell-num" style="color: var(--gray-700);"><?php
+echo number_format($ind['biz_count']); ?></td>
+                                    <td class="cell-num" style="color: #D97706;"><?php
+echo number_format($ind['qr_scans']); ?></td>
+                                    <td class="cell-num" style="color: var(--rx-deep-blue);"><?php
+echo number_format($ind['visits']); ?></td>
+                                    <td class="cell-num" style="color: var(--rx-deep-blue);"><?php
+echo number_format($ind['drafts']); ?></td>
+                                    <td class="cell-num" style="color: var(--rx-deep-blue);"><?php
+echo number_format($ind['reviews']); ?></td>
+                                    <td class="cell-num" style="color: var(--rx-deep-blue);"><?php
+echo $indConvRate; ?>%</td>
                                     <td>
-                                        <span class="badge <?php echo ($ind['status'] === 'active') ? 'badge-success' : 'badge-danger'; ?>">
-                                            <?php echo htmlspecialchars(ucfirst($ind['status'])); ?>
+                                        <span class="badge <?php
+echo ($ind['status'] === 'active') ? 'badge-success' : 'badge-danger'; ?>">
+                                            <?php
+echo htmlspecialchars(ucfirst($ind['status'])); ?>
                                         </span>
                                     </td>
                                 </tr>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
+                            <?php
+endforeach; ?>
+                        <?php
+endif; ?>
                     </tbody>
                 </table>
             </div>
@@ -2080,7 +2176,8 @@ if ($pdo) {
                 </div>
                 <div style="display: flex; align-items: center; gap: 0.75rem;">
                     <input type="text" id="search-businesses" class="table-search-input" placeholder="Search locations..." onkeyup="filterTableWithPagination('table-businesses', this.value, 'pag-businesses')">
-                    <span class="count-pill"><?php echo count($businessReport); ?> Locations</span>
+                    <span class="count-pill"><?php
+echo count($businessReport); ?> Locations</span>
                 </div>
             </div>
 
@@ -2097,36 +2194,52 @@ if ($pdo) {
                         </tr>
                     </thead>
                     <tbody>
-                        <?php if (empty($businessReport)): ?>
+                        <?php
+if (empty($businessReport)): ?>
                             <tr class="empty-row">
                                 <td colspan="6">
                                     <div class="empty-state">No location data recorded yet.</div>
                                 </td>
                             </tr>
-                        <?php else: ?>
-                            <?php foreach ($businessReport as $biz): ?>
-                                <?php $bizTraffic = max((int)($biz['visits'] ?? 0), (int)($biz['scans'] ?? 0)); $bizConvRate = ($bizTraffic > 0) ? min(100, round(($biz['reviews'] / $bizTraffic) * 100, 1)) : 0; ?>
-                                <tr onclick="window.location.href='index.php?route=admin/business-detail&place_id=<?php echo $biz['place_id']; ?>'" style="cursor: pointer;">
+                        <?php
+else: ?>
+                            <?php
+foreach ($businessReport as $biz): ?>
+                                <?php
+$bizTraffic = max((int)($biz['visits'] ?? 0), (int)($biz['scans'] ?? 0)); $bizConvRate = ($bizTraffic > 0) ? min(100, round(($biz['reviews'] / $bizTraffic) * 100, 1)) : 0; ?>
+                                <tr onclick="window.location.href='index.php?route=admin/business-detail&place_id=<?php
+echo $biz['place_id']; ?>'" style="cursor: pointer;">
                                     <td>
                                         <div style="display: flex; align-items: center; gap: 0.65rem;">
-                                            <div class="avatar-sm amber"><?php echo strtoupper(substr($biz['business_name'] ?? 'B', 0, 1)); ?></div>
+                                            <div class="avatar-sm amber"><?php
+echo strtoupper(substr($biz['business_name'] ?? 'B', 0, 1)); ?></div>
                                             <div>
-                                                <strong style="font-weight: 700; color: var(--gray-900);"><?php echo htmlspecialchars($biz['business_name'] ?? 'Unknown'); ?></strong>
-                                                <div style="font-size: 0.72rem; color: var(--gray-400); font-family: monospace;"><?php echo htmlspecialchars($biz['place_id'] ?? ''); ?></div>
+                                                <strong style="font-weight: 700; color: var(--gray-900);"><?php
+echo htmlspecialchars($biz['business_name'] ?? 'Unknown'); ?></strong>
+                                                <div style="font-size: 0.72rem; color: var(--gray-400); font-family: monospace;"><?php
+echo htmlspecialchars($biz['place_id'] ?? ''); ?></div>
                                             </div>
                                         </div>
                                     </td>
                                     <td>
-                                        <div style="font-weight: 600; color: var(--gray-900);"><?php echo htmlspecialchars($biz['owner_name'] ?? 'N/A'); ?></div>
-                                        <div style="font-size: 0.72rem; color: var(--gray-400);"><?php echo htmlspecialchars($biz['owner_email'] ?? ''); ?></div>
+                                        <div style="font-weight: 600; color: var(--gray-900);"><?php
+echo htmlspecialchars($biz['owner_name'] ?? 'N/A'); ?></div>
+                                        <div style="font-size: 0.72rem; color: var(--gray-400);"><?php
+echo htmlspecialchars($biz['owner_email'] ?? ''); ?></div>
                                     </td>
-                                    <td class="cell-num" style="color: #D97706;"><?php echo number_format($biz['scans'] ?? 0); ?></td>
-                                    <td class="cell-num" style="color: var(--rx-deep-blue);"><?php echo number_format($biz['visits'] ?? 0); ?></td>
-                                    <td class="cell-num" style="color: var(--rx-deep-blue);"><?php echo number_format($biz['reviews'] ?? 0); ?></td>
-                                    <td class="cell-num" style="color: var(--rx-deep-blue);"><?php echo $bizConvRate; ?>%</td>
+                                    <td class="cell-num" style="color: #D97706;"><?php
+echo number_format($biz['scans'] ?? 0); ?></td>
+                                    <td class="cell-num" style="color: var(--rx-deep-blue);"><?php
+echo number_format($biz['visits'] ?? 0); ?></td>
+                                    <td class="cell-num" style="color: var(--rx-deep-blue);"><?php
+echo number_format($biz['reviews'] ?? 0); ?></td>
+                                    <td class="cell-num" style="color: var(--rx-deep-blue);"><?php
+echo $bizConvRate; ?>%</td>
                                 </tr>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
+                            <?php
+endforeach; ?>
+                        <?php
+endif; ?>
                     </tbody>
                 </table>
             </div>
@@ -2197,11 +2310,13 @@ document.addEventListener("DOMContentLoaded", function () {
         new Chart(growthCtx, {
             type: 'line',
             data: {
-                labels: <?php echo json_encode($dailyTimelineLabels); ?>,
+                labels: <?php
+echo json_encode($dailyTimelineLabels); ?>,
                 datasets: [
                     {
                         label: 'Funnel Visits',
-                        data: <?php echo json_encode($dailyTimelineVisits); ?>,
+                        data: <?php
+echo json_encode($dailyTimelineVisits); ?>,
                         borderColor: '#3B82F6',
                         backgroundColor: 'rgba(59, 130, 246, 0.08)',
                         borderWidth: 2.4,
@@ -2210,7 +2325,8 @@ document.addEventListener("DOMContentLoaded", function () {
                     },
                     {
                         label: 'QR Scans',
-                        data: <?php echo json_encode($dailyTimelineScans); ?>,
+                        data: <?php
+echo json_encode($dailyTimelineScans); ?>,
                         borderColor: '#F59E0B',
                         backgroundColor: 'transparent',
                         borderWidth: 2,
@@ -2218,7 +2334,8 @@ document.addEventListener("DOMContentLoaded", function () {
                     },
                     {
                         label: 'Reviews Converted',
-                        data: <?php echo json_encode($dailyTimelineReviews); ?>,
+                        data: <?php
+echo json_encode($dailyTimelineReviews); ?>,
                         borderColor: '#16A34A',
                         backgroundColor: 'rgba(22, 163, 74, 0.08)',
                         borderWidth: 2.4,
@@ -2237,12 +2354,14 @@ document.addEventListener("DOMContentLoaded", function () {
         new Chart(weeklyCtx, {
             type: 'bar',
             data: {
-                labels: <?php echo json_encode($weeklyChartLabels); ?>,
+                labels: <?php
+echo json_encode($weeklyChartLabels); ?>,
                 datasets: [
                     {
                         type: 'bar',
                         label: 'Reviews Converted',
-                        data: <?php echo json_encode($weeklyChartReviews); ?>,
+                        data: <?php
+echo json_encode($weeklyChartReviews); ?>,
                         backgroundColor: '#16A34A',
                         borderRadius: 6,
                         yAxisID: 'y'
@@ -2250,7 +2369,8 @@ document.addEventListener("DOMContentLoaded", function () {
                     {
                         type: 'line',
                         label: 'Conversion Rate %',
-                        data: <?php echo json_encode($weeklyChartRates); ?>,
+                        data: <?php
+echo json_encode($weeklyChartRates); ?>,
                         borderColor: '#0D9488',
                         backgroundColor: '#0D9488',
                         borderWidth: 2.4,
@@ -2305,12 +2425,18 @@ document.addEventListener("DOMContentLoaded", function () {
                 ],
                 datasets: [{
                     data: [
-                        <?php echo $freeTrialCount; ?>,
-                        <?php echo $starterCount; ?>,
-                        <?php echo $standardQuarterlyCount + $proQuarterlyCount; ?>,
-                        <?php echo $individualCount; ?>,
-                        <?php echo $proMonthlyCount + $proYearlyCount; ?>,
-                        <?php echo $expiredCount; ?>
+                        <?php
+echo $freeTrialCount; ?>,
+                        <?php
+echo $starterCount; ?>,
+                        <?php
+echo $standardQuarterlyCount + $proQuarterlyCount; ?>,
+                        <?php
+echo $individualCount; ?>,
+                        <?php
+echo $proMonthlyCount + $proYearlyCount; ?>,
+                        <?php
+echo $expiredCount; ?>
                     ],
                     backgroundColor: [
                         '#F59E0B',
@@ -2352,11 +2478,16 @@ document.addEventListener("DOMContentLoaded", function () {
                 datasets: [{
                     label: 'Feedback / Reviews Count',
                     data: [
-                        <?php echo (int)($ratingCounts[5] ?? 0); ?>,
-                        <?php echo (int)($ratingCounts[4] ?? 0); ?>,
-                        <?php echo (int)($ratingCounts[3] ?? 0); ?>,
-                        <?php echo (int)($ratingCounts[2] ?? 0); ?>,
-                        <?php echo (int)($ratingCounts[1] ?? 0); ?>
+                        <?php
+echo (int)($ratingCounts[5] ?? 0); ?>,
+                        <?php
+echo (int)($ratingCounts[4] ?? 0); ?>,
+                        <?php
+echo (int)($ratingCounts[3] ?? 0); ?>,
+                        <?php
+echo (int)($ratingCounts[2] ?? 0); ?>,
+                        <?php
+echo (int)($ratingCounts[1] ?? 0); ?>
                     ],
                     backgroundColor: [
                         '#16A34A',

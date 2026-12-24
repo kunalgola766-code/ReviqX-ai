@@ -5,6 +5,14 @@
  */
 
 require_once __DIR__ . '/../api_monitor/api_monitor.php';
+require_once __DIR__ . '/SuperAdminAccess.php';
+
+// Expire legacy administrator sessions that do not belong to the platform owner.
+if (session_status() === PHP_SESSION_ACTIVE && isset($_SESSION['user'])
+    && strtolower((string)($_SESSION['user']['role'] ?? '')) === 'admin'
+    && !SuperAdminAccess::isAuthorizedUser($_SESSION['user'])) {
+    unset($_SESSION['user']);
+}
 
 class AuthController {
 
@@ -39,6 +47,9 @@ class AuthController {
         try {
             $user = $db->getUserByEmail($email);
             if ($user && password_verify($password, $user['password'])) {
+                if (($user['role'] ?? '') === 'admin' && !SuperAdminAccess::isAuthorizedUser($user)) {
+                    return ['success' => false, 'error' => 'Invalid email or password.'];
+                }
                 if ($user['status'] === 'pending') {
                     // Feature 1: Give agency applicants a meaningful message
                     if ($user['payment_plan'] === 'Agency') {

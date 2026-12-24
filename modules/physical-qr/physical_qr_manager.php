@@ -15,6 +15,7 @@ class PhysicalQRManager {
     private function ensureTableExists() {
         try {
             $pdo = $this->db->getPdo();
+            if ($pdo->getAttribute(PDO::ATTR_DRIVER_NAME)==='pgsql') return;
             if (!$pdo) return;
             $tableCheck = $pdo->query("SHOW TABLES LIKE 'physical_qr_orders'")->fetch();
             if (!$tableCheck) {

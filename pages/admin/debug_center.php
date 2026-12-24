@@ -1,10 +1,11 @@
 <?php
+require_once __DIR__ . '/../../modules/auth/auth.php';
+SuperAdminAccess::requirePage();
+
 /**
  * debug_center.php
  * Admin Debug Center displaying debug logs, exceptions, and API transactions.
  */
-
-require_once __DIR__ . '/../../modules/auth/auth.php';
 
 if (!isset($_SESSION['user']) || $_SESSION['user']['role'] !== 'admin') {
     redirect('/?route=login');
@@ -18,7 +19,7 @@ $error = '';
 // ── Self-healing migration: ensure is_fixed column exists in debug_logs ──
 try {
     $pdo_check = $db->getPdo();
-    if ($pdo_check) {
+    if ($pdo_check && $pdo_check->getAttribute(PDO::ATTR_DRIVER_NAME)!=='pgsql') {
         $col = $pdo_check->query("SHOW COLUMNS FROM `debug_logs` LIKE 'is_fixed'")->fetch();
         if (!$col) {
             $pdo_check->exec("ALTER TABLE `debug_logs` ADD COLUMN `is_fixed` TINYINT(1) DEFAULT 0");
@@ -589,7 +590,8 @@ foreach ($logs as $log) {
 </head>
 <body>
     <div class="layout-container">
-        <?php include __DIR__ . '/sidebar.php'; ?>
+        <?php
+include __DIR__ . '/sidebar.php'; ?>
 
         <main class="main-content">
 
@@ -604,8 +606,10 @@ foreach ($logs as $log) {
                         <p class="header-subtitle">Monitor real-time logs, API interactions, OAuth events, and runtime exceptions.</p>
                     </div>
                 </div>
-                <form method="POST" action="index.php?route=admin/debug-center<?php echo !empty($selectedCategory) ? '&category=' . urlencode($selectedCategory) : ''; ?>" onsubmit="return confirm('Clear all debug logs permanently?');">
-                    <?php if (class_exists('Csrf')) echo Csrf::renderToken(); ?>
+                <form method="POST" action="index.php?route=admin/debug-center<?php
+echo !empty($selectedCategory) ? '&category=' . urlencode($selectedCategory) : ''; ?>" onsubmit="return confirm('Clear all debug logs permanently?');">
+                    <?php
+if (class_exists('Csrf')) echo Csrf::renderToken(); ?>
                     <input type="hidden" name="action" value="clear">
                     <button type="submit" class="btn btn-danger">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
@@ -615,37 +619,45 @@ foreach ($logs as $log) {
             </div>
 
             <!-- ═══════ ALERTS ═══════ -->
-            <?php if (!empty($success)): ?>
+            <?php
+if (!empty($success)): ?>
                 <div class="alert alert-success animate-fade">
                     <div class="alert-icon">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
                     </div>
                     <div class="alert-content">
                         <p class="alert-title">Success</p>
-                        <p><?php echo htmlspecialchars($success); ?></p>
+                        <p><?php
+echo htmlspecialchars($success); ?></p>
                     </div>
                 </div>
-            <?php endif; ?>
+            <?php
+endif; ?>
 
-            <?php if (!empty($error)): ?>
+            <?php
+if (!empty($error)): ?>
                 <div class="alert alert-error animate-fade">
                     <div class="alert-icon">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                     </div>
                     <div class="alert-content">
                         <p class="alert-title">Error</p>
-                        <p><?php echo htmlspecialchars($error); ?></p>
+                        <p><?php
+echo htmlspecialchars($error); ?></p>
                     </div>
                 </div>
-            <?php endif; ?>
+            <?php
+endif; ?>
 
             <!-- ═══════ CRITICAL/RECENT SYSTEM ERRORS HIGHLIGHT ═══════ -->
-            <?php if (!empty($errorLogs)): ?>
+            <?php
+if (!empty($errorLogs)): ?>
                 <div class="card animate-fade" style="margin-bottom: 1.5rem; border: 1.5px solid var(--red-200); border-left: 4px solid var(--red-500); background: #FEF2F2; padding: 1.25rem 1.5rem; border-radius: var(--radius-lg); box-shadow: 0 4px 12px rgba(220,38,38,0.06);">
                     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem;">
                         <h3 style="color: var(--red-700); font-weight: 800; font-size: 0.95rem; display: flex; align-items: center; gap: 0.5rem; margin: 0;">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                            Active &amp; Recent System Errors Highlight (<?php echo count($errorLogs); ?> logs)
+                            Active &amp; Recent System Errors Highlight (<?php
+echo count($errorLogs); ?> logs)
                         </h3>
                         <span style="font-size: 0.72rem; font-weight: 700; color: var(--red-600); background: var(--red-100); padding: 0.2rem 0.6rem; border-radius: var(--radius-full); text-transform: uppercase;">Attention Required</span>
                     </div>
@@ -659,41 +671,58 @@ foreach ($logs as $log) {
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php foreach (array_slice($errorLogs, 0, 10) as $errLog):
+                                <?php
+foreach (array_slice($errorLogs, 0, 10) as $errLog):
                                     $errTimeParts = formatKolkataTime($errLog['created_at'], $tz);
                                     [$errTime, $errDate] = explode('|', $errTimeParts, 2);
                                 ?>
                                     <tr>
                                         <td style="color: var(--gray-700); font-size: 0.78rem; font-weight: 550; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--gray-100); white-space: nowrap;">
-                                            <?php echo htmlspecialchars($errDate . ', ' . $errTime); ?> <span style="font-size:0.68rem;color:var(--gray-400);">IST</span>
+                                            <?php
+echo htmlspecialchars($errDate . ', ' . $errTime); ?> <span style="font-size:0.68rem;color:var(--gray-400);">IST</span>
                                         </td>
                                         <td style="padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--gray-100);">
-                                            <span style="background: #FEE2E2; color: #DC2626; border: 1px solid #FCA5A5; font-size: 0.65rem; padding: 0.15rem 0.45rem; font-weight: 700; text-transform: uppercase; border-radius: 999px; white-space: nowrap;"><?php echo htmlspecialchars($errLog['category']); ?></span>
+                                            <span style="background: #FEE2E2; color: #DC2626; border: 1px solid #FCA5A5; font-size: 0.65rem; padding: 0.15rem 0.45rem; font-weight: 700; text-transform: uppercase; border-radius: 999px; white-space: nowrap;"><?php
+echo htmlspecialchars($errLog['category']); ?></span>
                                         </td>
                                         <td style="color: #991B1B; font-weight: 600; font-size: 0.8rem; white-space: normal; word-break: break-word; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--gray-100);">
-                                            <?php echo htmlspecialchars($errLog['message']); ?>
+                                            <?php
+echo htmlspecialchars($errLog['message']); ?>
                                         </td>
                                     </tr>
-                                <?php endforeach; ?>
+                                <?php
+endforeach; ?>
                             </tbody>
                         </table>
                     </div>
                 </div>
-            <?php endif; ?>
+            <?php
+endif; ?>
 
             <!-- ═══════ FILTER PILLS ═══════ -->
             <div class="filter-bar animate-fade d1">
-                <a href="index.php?route=admin/debug-center&category=errors" class="filter-pill <?php echo ($selectedCategory === 'errors') ? 'active' : ''; ?>" style="<?php echo ($selectedCategory !== 'errors') ? 'border-color:#FECACA;color:#DC2626;' : ''; ?>">
-                    <?php if (!empty($errorLogs) && $selectedCategory !== 'errors'): ?><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#EF4444;margin-right:3px;vertical-align:middle;"></span><?php endif; ?>
+                <a href="index.php?route=admin/debug-center&category=errors" class="filter-pill <?php
+echo ($selectedCategory === 'errors') ? 'active' : ''; ?>" style="<?php
+echo ($selectedCategory !== 'errors') ? 'border-color:#FECACA;color:#DC2626;' : ''; ?>">
+                    <?php
+if (!empty($errorLogs) && $selectedCategory !== 'errors'): ?><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#EF4444;margin-right:3px;vertical-align:middle;"></span><?php
+endif; ?>
                     Errors
                 </a>
-                <a href="index.php?route=admin/debug-center&category=all" class="filter-pill <?php echo ($selectedCategory === 'all') ? 'active' : ''; ?>">All Logs</a>
-                <a href="index.php?route=admin/debug-center&category=ai" class="filter-pill <?php echo ($selectedCategory === 'ai') ? 'active' : ''; ?>">AI Calls</a>
-                <a href="index.php?route=admin/debug-center&category=api" class="filter-pill <?php echo ($selectedCategory === 'api') ? 'active' : ''; ?>">API Calls</a>
-                <a href="index.php?route=admin/debug-center&category=oauth" class="filter-pill <?php echo ($selectedCategory === 'oauth') ? 'active' : ''; ?>">OAuth Events</a>
-                <a href="index.php?route=admin/debug-center&category=sync" class="filter-pill <?php echo ($selectedCategory === 'sync') ? 'active' : ''; ?>">Review Sync</a>
-                <a href="index.php?route=admin/debug-center&category=database" class="filter-pill <?php echo ($selectedCategory === 'database') ? 'active' : ''; ?>">Database</a>
-                <a href="index.php?route=admin/debug-center&category=exceptions" class="filter-pill <?php echo ($selectedCategory === 'exceptions') ? 'active' : ''; ?>">Exceptions</a>
+                <a href="index.php?route=admin/debug-center&category=all" class="filter-pill <?php
+echo ($selectedCategory === 'all') ? 'active' : ''; ?>">All Logs</a>
+                <a href="index.php?route=admin/debug-center&category=ai" class="filter-pill <?php
+echo ($selectedCategory === 'ai') ? 'active' : ''; ?>">AI Calls</a>
+                <a href="index.php?route=admin/debug-center&category=api" class="filter-pill <?php
+echo ($selectedCategory === 'api') ? 'active' : ''; ?>">API Calls</a>
+                <a href="index.php?route=admin/debug-center&category=oauth" class="filter-pill <?php
+echo ($selectedCategory === 'oauth') ? 'active' : ''; ?>">OAuth Events</a>
+                <a href="index.php?route=admin/debug-center&category=sync" class="filter-pill <?php
+echo ($selectedCategory === 'sync') ? 'active' : ''; ?>">Review Sync</a>
+                <a href="index.php?route=admin/debug-center&category=database" class="filter-pill <?php
+echo ($selectedCategory === 'database') ? 'active' : ''; ?>">Database</a>
+                <a href="index.php?route=admin/debug-center&category=exceptions" class="filter-pill <?php
+echo ($selectedCategory === 'exceptions') ? 'active' : ''; ?>">Exceptions</a>
             </div>
 
             <!-- ═══════ LOG TABLE ═══════ -->
@@ -701,7 +730,7 @@ foreach ($logs as $log) {
                 <div class="log-card-header">
                     <h3>
                         <?php
-                        $tabLabels = [
+$tabLabels = [
                             'errors'     => 'Active Errors &amp; Failures',
                             'all'        => 'All Debug Logs',
                             'ai'         => 'AI API Calls',
@@ -716,15 +745,19 @@ foreach ($logs as $log) {
                     </h3>
                     <div style="display:flex; align-items:center; gap:0.85rem; flex-wrap:wrap;">
                         <span>Showing up to 150 entries · Timestamps in IST (Asia/Kolkata) · Click row to expand details</span>
-                        <?php if (!empty($logs)): ?>
-                        <form method="POST" action="index.php?route=admin/debug-center<?php echo !empty($selectedCategory) ? '&category=' . urlencode($selectedCategory) : ''; ?>" onsubmit="return confirm('Clear all debug logs permanently?');" style="margin:0;">
-                            <?php if (class_exists('Csrf')) echo Csrf::renderToken(); ?>
+                        <?php
+if (!empty($logs)): ?>
+                        <form method="POST" action="index.php?route=admin/debug-center<?php
+echo !empty($selectedCategory) ? '&category=' . urlencode($selectedCategory) : ''; ?>" onsubmit="return confirm('Clear all debug logs permanently?');" style="margin:0;">
+                            <?php
+if (class_exists('Csrf')) echo Csrf::renderToken(); ?>
                             <input type="hidden" name="action" value="clear">
                             <button type="submit" class="btn btn-danger" style="padding: 0.32rem 0.75rem; font-size: 0.75rem;">
                                 Clear All Logs
                             </button>
                         </form>
-                        <?php endif; ?>
+                        <?php
+endif; ?>
                     </div>
                 </div>
                 
@@ -740,21 +773,27 @@ foreach ($logs as $log) {
                             </tr>
                         </thead>
                         <tbody>
-                            <?php if (empty($logs)): ?>
+                            <?php
+if (empty($logs)): ?>
                                 <tr>
                                     <td colspan="5">
                                         <div class="empty-state">
                                             <svg class="empty-state-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                                            <?php if ($selectedCategory === 'errors'): ?>
+                                            <?php
+if ($selectedCategory === 'errors'): ?>
                                                 <p style="color: var(--green-700); font-weight: 700;">✓ No active errors — system is healthy!</p>
-                                            <?php else: ?>
+                                            <?php
+else: ?>
                                                 <p>No debug logs found for the selected filter.</p>
-                                            <?php endif; ?>
+                                            <?php
+endif; ?>
                                         </div>
                                     </td>
                                 </tr>
-                            <?php else: ?>
-                                <?php foreach ($logs as $log):
+                            <?php
+else: ?>
+                                <?php
+foreach ($logs as $log):
                                     $cat    = strtolower($log['category'] ?? '');
                                     $logIsError = isErrorLog($log);
                                     $isFixed = isset($log['is_fixed']) ? (int)$log['is_fixed'] : 0;
@@ -791,83 +830,110 @@ foreach ($logs as $log) {
                                     ];
                                     $catDisplay = $catLabels[$cat] ?? $log['category'];
                                 ?>
-                                    <tr class="log-row-header" <?php if ($hasDetails): ?>onclick="toggleDetails('<?php echo $rowId; ?>')" title="Click to expand details"<?php endif; ?>>
+                                    <tr class="log-row-header" <?php
+if ($hasDetails): ?>onclick="toggleDetails('<?php
+echo $rowId; ?>')" title="Click to expand details"<?php
+endif; ?>>
                                         <td class="log-time">
-                                            <?php echo htmlspecialchars($tTime); ?><br>
-                                            <span class="log-date"><?php echo htmlspecialchars($tDate); ?></span>
+                                            <?php
+echo htmlspecialchars($tTime); ?><br>
+                                            <span class="log-date"><?php
+echo htmlspecialchars($tDate); ?></span>
                                         </td>
                                         <td>
-                                            <span class="category-badge <?php echo $badgeClass; ?>">
-                                                <?php echo htmlspecialchars($catDisplay); ?>
+                                            <span class="category-badge <?php
+echo $badgeClass; ?>">
+                                                <?php
+echo htmlspecialchars($catDisplay); ?>
                                             </span>
                                         </td>
-                                        <td class="log-message"><?php echo htmlspecialchars($log['message']); ?></td>
+                                        <td class="log-message"><?php
+echo htmlspecialchars($log['message']); ?></td>
                                         <td style="text-align: center; vertical-align: middle;">
-                                            <?php if ($logIsError): ?>
-                                                <?php if ($isFixed === 1): ?>
+                                            <?php
+if ($logIsError): ?>
+                                                <?php
+if ($isFixed === 1): ?>
                                                     <span class="status-fixed">
                                                         <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
                                                         Fixed
                                                     </span>
-                                                <?php else: ?>
+                                                <?php
+else: ?>
                                                     <div style="display: flex; flex-direction: column; align-items: center; gap: 0.3rem;">
                                                         <span class="status-unresolved">
                                                             <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                                                             Unresolved
                                                         </span>
-                                                        <form method="POST" action="index.php?route=admin/debug-center<?php echo !empty($selectedCategory) ? '&category=' . urlencode($selectedCategory) : ''; ?>" onclick="event.stopPropagation();">
-                                                            <?php if (class_exists('Csrf')) echo Csrf::renderToken(); ?>
+                                                        <form method="POST" action="index.php?route=admin/debug-center<?php
+echo !empty($selectedCategory) ? '&category=' . urlencode($selectedCategory) : ''; ?>" onclick="event.stopPropagation();">
+                                                            <?php
+if (class_exists('Csrf')) echo Csrf::renderToken(); ?>
                                                             <input type="hidden" name="action" value="mark_fixed">
-                                                            <input type="hidden" name="log_id" value="<?php echo (int)$log['id']; ?>">
+                                                            <input type="hidden" name="log_id" value="<?php
+echo (int)$log['id']; ?>">
                                                             <button type="submit" class="btn-fix">
                                                                 <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
                                                                 Mark Fixed
                                                             </button>
                                                         </form>
                                                     </div>
-                                                <?php endif; ?>
-                                            <?php else: ?>
+                                                <?php
+endif; ?>
+                                            <?php
+else: ?>
                                                 <span style="color: var(--gray-300); font-size: 0.9rem;">—</span>
-                                            <?php endif; ?>
+                                            <?php
+endif; ?>
                                         </td>
                                         <td style="text-align: center; vertical-align: middle;">
-                                            <?php if ($hasDetails): ?>
+                                            <?php
+if ($hasDetails): ?>
                                                 <span class="log-payload-icon" title="Has details">📄</span>
-                                            <?php else: ?>
+                                            <?php
+else: ?>
                                                 <span class="log-no-payload">—</span>
-                                            <?php endif; ?>
+                                            <?php
+endif; ?>
                                         </td>
                                     </tr>
-                                    <?php if ($hasDetails): ?>
-                                        <tr class="log-details-row" id="<?php echo $rowId; ?>">
+                                    <?php
+if ($hasDetails): ?>
+                                        <tr class="log-details-row" id="<?php
+echo $rowId; ?>">
                                             <td colspan="5">
                                                 <div class="log-details-content">
                                                     <?php
-                                                    $d = json_decode($log['details'], true);
+$d = json_decode($log['details'], true);
                                                     $isAiLog = is_array($d) && isset($d['provider']);
                                                     $isSuccessStatus = ($d['status'] ?? '') === 'successful';
                                                     $isFailStatus = in_array($d['status'] ?? '', ['failed', 'empty_response']);
                                                     ?>
 
-                                                    <?php if ($isAiLog): ?>
+                                                    <?php
+if ($isAiLog): ?>
                                                         <!-- AI API Call Structured Details -->
                                                         <div style="margin-bottom: 0.5rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--gray-100);">
                                                             <span style="font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gray-400);">AI API Transaction Details</span>
                                                         </div>
                                                         <div class="details-grid">
                                                             <span class="details-label">Provider</span>
-                                                            <span class="details-value"><?php echo htmlspecialchars($d['provider'] ?? '—'); ?></span>
+                                                            <span class="details-value"><?php
+echo htmlspecialchars($d['provider'] ?? '—'); ?></span>
 
                                                             <span class="details-label">Model</span>
-                                                            <span class="details-value" style="font-family: monospace; font-size: 0.8rem;"><?php echo htmlspecialchars($d['model'] ?? '—'); ?></span>
+                                                            <span class="details-value" style="font-family: monospace; font-size: 0.8rem;"><?php
+echo htmlspecialchars($d['model'] ?? '—'); ?></span>
 
                                                             <span class="details-label">Process</span>
-                                                            <span class="details-value"><?php echo htmlspecialchars($d['process'] ?? '—'); ?></span>
+                                                            <span class="details-value"><?php
+echo htmlspecialchars($d['process'] ?? '—'); ?></span>
 
                                                             <span class="details-label">Result Status</span>
-                                                            <span class="details-value <?php echo $isSuccessStatus ? 'success-val' : ($isFailStatus ? 'error-val' : ''); ?>">
+                                                            <span class="details-value <?php
+echo $isSuccessStatus ? 'success-val' : ($isFailStatus ? 'error-val' : ''); ?>">
                                                                 <?php
-                                                                $statusMap = [
+$statusMap = [
                                                                     'successful'     => '✓ Successful',
                                                                     'failed'         => '✗ Failed',
                                                                     'empty_response' => '✗ Empty Response from API',
@@ -879,49 +945,69 @@ foreach ($logs as $log) {
                                                             </span>
 
                                                             <?php
-                                                            $errMsg = $d['error_message'] ?? '';
+$errMsg = $d['error_message'] ?? '';
                                                             $showErrMsg = $errMsg && $errMsg !== '—' && !$isSuccessStatus;
                                                             ?>
-                                                            <?php if ($showErrMsg): ?>
+                                                            <?php
+if ($showErrMsg): ?>
                                                                 <span class="details-label">Error Message</span>
-                                                                <span class="details-value error-val"><?php echo htmlspecialchars($errMsg); ?></span>
-                                                            <?php endif; ?>
+                                                                <span class="details-value error-val"><?php
+echo htmlspecialchars($errMsg); ?></span>
+                                                            <?php
+endif; ?>
 
                                                             <span class="details-label">Date &amp; Time</span>
-                                                            <span class="details-value"><?php echo htmlspecialchars($tDate . ', ' . $tTime . ' IST'); ?></span>
+                                                            <span class="details-value"><?php
+echo htmlspecialchars($tDate . ', ' . $tTime . ' IST'); ?></span>
                                                         </div>
-                                                        <?php if ($isSuccessStatus): ?>
+                                                        <?php
+if ($isSuccessStatus): ?>
                                                             <div style="margin-top: 0.6rem; padding: 0.4rem 0.7rem; background: var(--rx-cloud-white); border: 1px solid var(--rx-soft-blue); border-radius: 8px; color: var(--rx-deep-blue); font-size: 0.78rem; font-weight: 600;">
                                                                 ✓ Content generated successfully — no errors.
                                                             </div>
-                                                        <?php endif; ?>
-                                                    <?php else: ?>
+                                                        <?php
+endif; ?>
+                                                    <?php
+else: ?>
                                                         <!-- Generic/raw details -->
-                                                        <?php if (is_array($d)): ?>
+                                                        <?php
+if (is_array($d)): ?>
                                                             <div class="details-grid">
-                                                                <?php foreach ($d as $k => $v): ?>
+                                                                <?php
+foreach ($d as $k => $v): ?>
                                                                     <?php
-                                                                    // Skip sensitive-looking keys
+// Skip sensitive-looking keys
                                                                     $kl = strtolower($k);
                                                                     if (strpos($kl, 'key') !== false || strpos($kl, 'secret') !== false || strpos($kl, 'token') !== false || strpos($kl, 'password') !== false) continue;
                                                                     $displayVal = is_array($v) || is_object($v) ? json_encode($v, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) : $v;
                                                                     // Truncate very long values
                                                                     if (strlen($displayVal) > 500) $displayVal = substr($displayVal, 0, 500) . '…';
                                                                     ?>
-                                                                    <span class="details-label"><?php echo htmlspecialchars(ucwords(str_replace('_', ' ', $k))); ?></span>
-                                                                    <span class="details-value" style="<?php echo (strpos($kl, 'error') !== false || strpos($kl, 'fail') !== false) ? 'color:var(--red-600);font-weight:600;' : ''; ?>"><?php echo htmlspecialchars($displayVal); ?></span>
-                                                                <?php endforeach; ?>
+                                                                    <span class="details-label"><?php
+echo htmlspecialchars(ucwords(str_replace('_', ' ', $k))); ?></span>
+                                                                    <span class="details-value" style="<?php
+echo (strpos($kl, 'error') !== false || strpos($kl, 'fail') !== false) ? 'color:var(--red-600);font-weight:600;' : ''; ?>"><?php
+echo htmlspecialchars($displayVal); ?></span>
+                                                                <?php
+endforeach; ?>
                                                             </div>
-                                                        <?php else: ?>
-                                                            <pre style="margin: 0; font-family: 'SF Mono','Fira Code',monospace; font-size: 0.78rem; white-space: pre-wrap; word-break: break-word; color: var(--gray-700);"><?php echo htmlspecialchars($log['details']); ?></pre>
-                                                        <?php endif; ?>
-                                                    <?php endif; ?>
+                                                        <?php
+else: ?>
+                                                            <pre style="margin: 0; font-family: 'SF Mono','Fira Code',monospace; font-size: 0.78rem; white-space: pre-wrap; word-break: break-word; color: var(--gray-700);"><?php
+echo htmlspecialchars($log['details']); ?></pre>
+                                                        <?php
+endif; ?>
+                                                    <?php
+endif; ?>
                                                 </div>
                                             </td>
                                         </tr>
-                                    <?php endif; ?>
-                                <?php endforeach; ?>
-                            <?php endif; ?>
+                                    <?php
+endif; ?>
+                                <?php
+endforeach; ?>
+                            <?php
+endif; ?>
                         </tbody>
                     </table>
                 </div>

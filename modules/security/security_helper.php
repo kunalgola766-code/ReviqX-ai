@@ -378,6 +378,7 @@ class BruteForceLockout {
 
     private static function ensureTable($pdo) {
         if (self::$tableChecked || !$pdo) return;
+        if ($pdo->getAttribute(PDO::ATTR_DRIVER_NAME)==='pgsql') return;
         try {
             $pdo->exec("CREATE TABLE IF NOT EXISTS `login_attempts` (
                 `id` INT AUTO_INCREMENT PRIMARY KEY,

@@ -58,7 +58,13 @@ class CashfreeClient {
             CURLOPT_CONNECTTIMEOUT => 10,
             CURLOPT_HTTPHEADER     => $headers,
             CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_SSL_VERIFYHOST => 2,
         ]);
+
+        // Windows PHP builds may lack a CA bundle. Use the OS trust store.
+        if (PHP_OS_FAMILY === 'Windows' && defined('CURLSSLOPT_NATIVE_CA')) {
+            curl_setopt($ch, CURLOPT_SSL_OPTIONS, CURLSSLOPT_NATIVE_CA);
+        }
 
         $raw      = curl_exec($ch);
         $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
@@ -66,7 +72,8 @@ class CashfreeClient {
         curl_close($ch);
 
         if ($curlErr) {
-            return ['http_code' => $httpCode, 'error' => 'Network error: ' . $curlErr, 'data' => null];
+            error_log('Cashfree connection failed: ' . $curlErr);
+            return ['http_code' => $httpCode, 'error' => 'Unable to connect to Cashfree. Check your payment status before retrying.', 'data' => null];
         }
 
         $decoded = json_decode((string)$raw, true);
@@ -81,11 +88,21 @@ class CashfreeClient {
         return ['http_code' => $httpCode, 'error' => '', 'data' => $decoded];
     }
 
+    public static function usesLocalPopup(string $url): bool {
+        return parse_url($url, PHP_URL_SCHEME) === 'http'
+            && in_array(parse_url($url, PHP_URL_HOST), ['localhost', '127.0.0.1', '[::1]'], true);
+    }
+
+    public const LOCAL_LIVE_MESSAGE = 'Cashfree live checkout requires an approved HTTPS domain. For local testing, use Cashfree Sandbox with test credentials.';
+
     /**
      * Create a Cashfree Payment Gateway Order (returns payment_session_id)
      * POST /pg/orders
      */
     public function createOrder($orderId, $amount, array $customerDetails, $returnUrl, $currency = 'INR', $orderNote = '') {
+        if ($this->environment === 'production' && self::usesLocalPopup($returnUrl)) {
+            return ['status' => false, 'message' => self::LOCAL_LIVE_MESSAGE];
+        }
         $rawDigits = preg_replace('/[^0-9]/', '', (string)($customerDetails['customer_phone'] ?? '9999999999'));
         $phone10 = strlen($rawDigits) >= 10 ? substr($rawDigits, -10) : '9999999999';
 
@@ -99,10 +116,12 @@ class CashfreeClient {
                 'customer_email' => (string)($customerDetails['customer_email'] ?? 'customer@example.com'),
                 'customer_name'  => (string)($customerDetails['customer_name'] ?? 'Customer'),
             ],
-            'order_meta' => [
-                'return_url' => (string)$returnUrl
-            ]
         ];
+        if (parse_url($returnUrl, PHP_URL_SCHEME) === 'https') {
+            $payload['order_meta'] = ['return_url' => $returnUrl];
+        } elseif (!self::usesLocalPopup($returnUrl)) {
+            return ['status' => false, 'message' => 'Cashfree checkout requires an HTTPS site URL.'];
+        }
         if ($orderNote !== '') {
             $payload['order_note'] = substr($orderNote, 0, 200);
         }

@@ -1,10 +1,11 @@
 <?php
+require_once __DIR__ . '/../../modules/auth/auth.php';
+SuperAdminAccess::requirePage();
+
 /**
  * dashboard.php
  * Administrative dashboard platform overview.
  */
-
-require_once __DIR__ . '/../../modules/auth/auth.php';
 
 if (!isset($_SESSION['user']) || $_SESSION['user']['role'] !== 'admin') {
     redirect('/?route=login');
@@ -145,8 +146,6 @@ $totalDiscovery = array_sum($discoveryCounts);
 $recentUsers = array_slice($users, 0, 5);
 $recentBusinesses = array_slice($businesses, 0, 5);
 $recentFeedbacks = array_slice($feedbacks, 0, 5);
-
-
 
 $systemLogs = $db->getRecentDebugLogs(6);
 
@@ -614,7 +613,8 @@ if ($pdo) {
 </head>
 <body>
 <div class="layout-container">
-    <?php include __DIR__ . '/sidebar.php'; ?>
+    <?php
+include __DIR__ . '/sidebar.php'; ?>
 
     <main class="main-content">
 
@@ -644,7 +644,8 @@ if ($pdo) {
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
                 </div>
                 <p class="metric-label">Total Revenue</p>
-                <p class="metric-value">₹<?php echo number_format($totalRevenue, 2); ?></p>
+                <p class="metric-value">₹<?php
+echo number_format($totalRevenue, 2); ?></p>
                 <p class="metric-sub">All-time verified payments</p>
                 <div class="decorative-circle"></div>
             </div>
@@ -655,8 +656,10 @@ if ($pdo) {
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--green-600)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
                 </div>
                 <p class="metric-label">This Month Earnings</p>
-                <p class="metric-value gradient-text">₹<?php echo number_format($monthlyRevenue, 2); ?></p>
-                <p class="metric-sub"><?php echo date('F Y'); ?> collections</p>
+                <p class="metric-value gradient-text">₹<?php
+echo number_format($monthlyRevenue, 2); ?></p>
+                <p class="metric-sub"><?php
+echo date('F Y'); ?> collections</p>
             </div>
 
             <!-- 3. Completed Transactions -->
@@ -665,7 +668,8 @@ if ($pdo) {
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--blue-500)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                 </div>
                 <p class="metric-label">Completed Transactions</p>
-                <p class="metric-value gradient-text-blue"><?php echo number_format($completedTransactionsCount); ?></p>
+                <p class="metric-value gradient-text-blue"><?php
+echo number_format($completedTransactionsCount); ?></p>
                 <p class="metric-sub">Successful paid orders</p>
             </div>
 
@@ -675,7 +679,8 @@ if ($pdo) {
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--blue-500)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
                 </div>
                 <p class="metric-label">Total Users</p>
-                <p class="metric-value gradient-text-blue"><?php echo number_format($totalUsers); ?></p>
+                <p class="metric-value gradient-text-blue"><?php
+echo number_format($totalUsers); ?></p>
                 <p class="metric-sub">All platform users</p>
             </div>
 
@@ -685,8 +690,10 @@ if ($pdo) {
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg>
                 </div>
                 <p class="metric-label">Paid Users</p>
-                <p class="metric-value"><?php echo number_format($totalPaidUsers); ?></p>
-                <p class="metric-sub"><?php echo number_format($activePaidUsers); ?> Active Paid Users</p>
+                <p class="metric-value"><?php
+echo number_format($totalPaidUsers); ?></p>
+                <p class="metric-sub"><?php
+echo number_format($activePaidUsers); ?> Active Paid Users</p>
                 <div class="decorative-circle"></div>
             </div>
 
@@ -696,8 +703,10 @@ if ($pdo) {
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--green-600)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
                 </div>
                 <p class="metric-label">New Users</p>
-                <p class="metric-value gradient-text"><?php echo number_format($newUsersThisMonth); ?></p>
-                <p class="metric-sub">Added in <?php echo date('F Y'); ?></p>
+                <p class="metric-value gradient-text"><?php
+echo number_format($newUsersThisMonth); ?></p>
+                <p class="metric-sub">Added in <?php
+echo date('F Y'); ?></p>
             </div>
 
             <!-- 7. Total Businesses -->
@@ -706,7 +715,8 @@ if ($pdo) {
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--amber-400)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
                 </div>
                 <p class="metric-label">Total Businesses</p>
-                <p class="metric-value gradient-text-amber"><?php echo number_format($totalBusinesses); ?></p>
+                <p class="metric-value gradient-text-amber"><?php
+echo number_format($totalBusinesses); ?></p>
                 <p class="metric-sub">Locations added</p>
             </div>
 
@@ -716,7 +726,8 @@ if ($pdo) {
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--green-500)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
                 </div>
                 <p class="metric-label">Active Users</p>
-                <p class="metric-value gradient-text"><?php echo number_format($activeUsers); ?></p>
+                <p class="metric-value gradient-text"><?php
+echo number_format($activeUsers); ?></p>
                 <p class="metric-sub">Active accounts across all plans</p>
             </div>
 
@@ -728,7 +739,8 @@ if ($pdo) {
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--blue-500)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><path d="M2 12h20"/></svg>
                 </div>
                 <p class="metric-label">Funnel Visits</p>
-                <p class="metric-value gradient-text-blue"><?php echo number_format($totalFunnelVisits); ?></p>
+                <p class="metric-value gradient-text-blue"><?php
+echo number_format($totalFunnelVisits); ?></p>
                 <p class="metric-sub">Landing clicks traffic</p>
             </div>
 
@@ -738,7 +750,8 @@ if ($pdo) {
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--green-600)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
                 </div>
                 <p class="metric-label">Reviews Selected</p>
-                <p class="metric-value gradient-text"><?php echo number_format($totalReviewsCreated); ?></p>
+                <p class="metric-value gradient-text"><?php
+echo number_format($totalReviewsCreated); ?></p>
                 <p class="metric-sub">Customer chosen 5★ reviews</p>
             </div>
 
@@ -748,7 +761,8 @@ if ($pdo) {
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--amber-400)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
                 </div>
                 <p class="metric-label">Accounts without paid plans</p>
-                <p class="metric-value gradient-text-amber"><?php echo number_format($freeTrialAccounts); ?></p>
+                <p class="metric-value gradient-text-amber"><?php
+echo number_format($freeTrialAccounts); ?></p>
                 <p class="metric-sub">Active trial subscription profiles</p>
             </div>
 
@@ -758,7 +772,8 @@ if ($pdo) {
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
                 </div>
                 <p class="metric-label">Starter Plans</p>
-                <p class="metric-value gradient-text-purple"><?php echo number_format($starterAccounts); ?></p>
+                <p class="metric-value gradient-text-purple"><?php
+echo number_format($starterAccounts); ?></p>
                 <p class="metric-sub">Active monthly subscribers</p>
             </div>
 
@@ -768,10 +783,10 @@ if ($pdo) {
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--blue-500)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                 </div>
                 <p class="metric-label">Individual Accounts</p>
-                <p class="metric-value gradient-text-blue"><?php echo number_format($individualAccounts); ?></p>
+                <p class="metric-value gradient-text-blue"><?php
+echo number_format($individualAccounts); ?></p>
                 <p class="metric-sub">Single business accounts</p>
             </div>
-
 
             <!-- 16. Expired Accounts -->
             <div class="card metric-card" style="border: 1.5px solid #ef4444; background: var(--rx-white); box-shadow: 0 2px 10px rgba(239, 68, 68, 0.08);">
@@ -779,7 +794,8 @@ if ($pdo) {
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                 </div>
                 <p class="metric-label" style="color: #b91c1c; font-weight: 800;">Expired Accounts</p>
-                <p class="metric-value gradient-text-red" style="font-size: 2.1rem;"><?php echo number_format($expiredAccounts); ?></p>
+                <p class="metric-value gradient-text-red" style="font-size: 2.1rem;"><?php
+echo number_format($expiredAccounts); ?></p>
                 <p class="metric-sub" style="color: #ef4444; font-weight: 600;">Exceeded subscription limits</p>
             </div>
 
@@ -812,7 +828,8 @@ if ($pdo) {
                         </tr>
                     </thead>
                     <tbody>
-                        <?php if (empty($recentTransactions)): ?>
+                        <?php
+if (empty($recentTransactions)): ?>
                             <tr>
                                 <td colspan="7">
                                     <div class="empty-state">
@@ -821,43 +838,57 @@ if ($pdo) {
                                     </div>
                                 </td>
                             </tr>
-                        <?php else: ?>
-                            <?php foreach ($recentTransactions as $tx): ?>
+                        <?php
+else: ?>
+                            <?php
+foreach ($recentTransactions as $tx): ?>
                                 <tr>
                                     <td>
-                                        <strong style="font-weight: 600; color: var(--gray-900);"><?php echo htmlspecialchars((string)($tx['user_name'] ?? 'User #' . ($tx['user_id'] ?? 0))); ?></strong>
+                                        <strong style="font-weight: 600; color: var(--gray-900);"><?php
+echo htmlspecialchars((string)($tx['user_name'] ?? 'User #' . ($tx['user_id'] ?? 0))); ?></strong>
                                     </td>
                                     <td style="color: var(--gray-500); font-size: 0.78rem;">
-                                        <?php echo htmlspecialchars((string)($tx['user_email'] ?? '—')); ?>
+                                        <?php
+echo htmlspecialchars((string)($tx['user_email'] ?? '—')); ?>
                                     </td>
                                     <td>
                                         <span class="badge badge-info" style="font-weight: 700;">
-                                            <?php echo htmlspecialchars((string)($tx['plan'] ?? $tx['plan_name'] ?? 'Subscription')); ?>
+                                            <?php
+echo htmlspecialchars((string)($tx['plan'] ?? $tx['plan_name'] ?? 'Subscription')); ?>
                                         </span>
                                     </td>
                                     <td style="font-weight: 800; color: var(--gray-900);">
-                                        ₹<?php echo number_format((float)($tx['amount'] ?? 0), 2); ?>
+                                        ₹<?php
+echo number_format((float)($tx['amount'] ?? 0), 2); ?>
                                     </td>
                                     <td>
-                                        <?php 
-                                        $st = (string)($tx['status'] ?? 'pending');
+                                        <?php
+$st = (string)($tx['status'] ?? 'pending');
                                         if ($st === 'completed'): ?>
                                             <span class="badge badge-success">Completed</span>
-                                        <?php elseif ($st === 'pending'): ?>
+                                        <?php
+elseif ($st === 'pending'): ?>
                                             <span class="badge badge-warning">Pending</span>
-                                        <?php else: ?>
-                                            <span class="badge badge-danger"><?php echo htmlspecialchars(ucfirst($st)); ?></span>
-                                        <?php endif; ?>
+                                        <?php
+else: ?>
+                                            <span class="badge badge-danger"><?php
+echo htmlspecialchars(ucfirst($st)); ?></span>
+                                        <?php
+endif; ?>
                                     </td>
                                     <td style="font-family:monospace; font-size: 0.76rem; color: var(--gray-500);">
-                                        <?php echo htmlspecialchars((string)($tx['utr'] ?? '—')); ?>
+                                        <?php
+echo htmlspecialchars((string)($tx['utr'] ?? '—')); ?>
                                     </td>
                                     <td style="font-size: 0.76rem; color: var(--gray-400);">
-                                        <?php echo !empty($tx['created_at']) ? date('M d, Y H:i', strtotime($tx['created_at'])) : '—'; ?>
+                                        <?php
+echo !empty($tx['created_at']) ? date('M d, Y H:i', strtotime($tx['created_at'])) : '—'; ?>
                                     </td>
                                 </tr>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
+                            <?php
+endforeach; ?>
+                        <?php
+endif; ?>
                     </tbody>
                 </table>
             </div>
@@ -891,17 +922,18 @@ if ($pdo) {
                         </tr>
                     </thead>
                     <tbody>
-                        <?php 
-                        $maxRecent = max(count($recentUsers), count($recentBusinesses));
+                        <?php
+$maxRecent = max(count($recentUsers), count($recentBusinesses));
                         if ($maxRecent === 0): ?>
                             <tr>
                                 <td colspan="6">
                                     <div class="empty-state">No recent users or businesses found.</div>
                                 </td>
                             </tr>
-                        <?php else: ?>
-                            <?php 
-                            $userStatusMap = [];
+                        <?php
+else: ?>
+                            <?php
+$userStatusMap = [];
                             foreach ($users as $u) {
                                 $userStatusMap[$u['id']] = $u['status'] ?? 'active';
                             }
@@ -913,59 +945,92 @@ if ($pdo) {
                                 <tr>
                                     <!-- Recent User Columns -->
                                     <td style="padding-left: 1rem;">
-                                        <?php if ($u): ?>
-                                            <a href="index.php?route=admin/user-detail&id=<?php echo $u['id']; ?>" style="display: flex; align-items: center; gap: 0.6rem; text-decoration: none; color: inherit;">
-                                                <div class="avatar-sm"><?php echo strtoupper(substr($u['name'], 0, 1)); ?></div>
-                                                <strong style="font-weight: 600; color: var(--gray-900);"><?php echo htmlspecialchars($u['name']); ?></strong>
+                                        <?php
+if ($u): ?>
+                                            <a href="index.php?route=admin/user-detail&id=<?php
+echo $u['id']; ?>" style="display: flex; align-items: center; gap: 0.6rem; text-decoration: none; color: inherit;">
+                                                <div class="avatar-sm"><?php
+echo strtoupper(substr($u['name'], 0, 1)); ?></div>
+                                                <strong style="font-weight: 600; color: var(--gray-900);"><?php
+echo htmlspecialchars($u['name']); ?></strong>
                                             </a>
-                                        <?php else: ?>
+                                        <?php
+else: ?>
                                             <span style="color: var(--gray-300);">&mdash;</span>
-                                        <?php endif; ?>
+                                        <?php
+endif; ?>
                                     </td>
                                     <td style="color: var(--gray-500);">
-                                        <?php echo $u ? htmlspecialchars($u['email']) : '<span style="color: var(--gray-300);">&mdash;</span>'; ?>
+                                        <?php
+echo $u ? htmlspecialchars($u['email']) : '<span style="color: var(--gray-300);">&mdash;</span>'; ?>
                                     </td>
                                     <td style="border-right: 2px solid var(--gray-200);">
-                                        <?php if ($u): ?>
-                                            <?php if (($u['role'] ?? '') === 'admin'): ?>
+                                        <?php
+if ($u): ?>
+                                            <?php
+if (($u['role'] ?? '') === 'admin'): ?>
                                                 <span class="badge" style="background: var(--rx-navy); color: var(--rx-white); font-size: 0.65rem; padding: 0.2rem 0.55rem;">System Admin</span>
-                                            <?php else: ?>
-                                                <span class="badge <?php echo ($u['status'] === 'active') ? 'badge-success' : 'badge-danger'; ?>"><?php echo htmlspecialchars($u['status']); ?></span>
-                                            <?php endif; ?>
-                                        <?php else: ?>
+                                            <?php
+else: ?>
+                                                <span class="badge <?php
+echo ($u['status'] === 'active') ? 'badge-success' : 'badge-danger'; ?>"><?php
+echo htmlspecialchars($u['status']); ?></span>
+                                            <?php
+endif; ?>
+                                        <?php
+else: ?>
                                             <span style="color: var(--gray-300);">&mdash;</span>
-                                        <?php endif; ?>
+                                        <?php
+endif; ?>
                                     </td>
 
                                     <!-- Recent Business Columns -->
                                     <td style="padding-left: 1rem;">
-                                        <?php if ($b): ?>
-                                            <a href="index.php?route=admin/business-detail&place_id=<?php echo $b['place_id']; ?>" style="display: flex; align-items: center; gap: 0.6rem; text-decoration: none; color: inherit;">
-                                                <div class="avatar-sm amber"><?php echo strtoupper(substr($b['business_name'], 0, 1)); ?></div>
-                                                <strong style="font-weight: 600; color: var(--gray-900);"><?php echo htmlspecialchars($b['business_name']); ?></strong>
+                                        <?php
+if ($b): ?>
+                                            <a href="index.php?route=admin/business-detail&place_id=<?php
+echo $b['place_id']; ?>" style="display: flex; align-items: center; gap: 0.6rem; text-decoration: none; color: inherit;">
+                                                <div class="avatar-sm amber"><?php
+echo strtoupper(substr($b['business_name'], 0, 1)); ?></div>
+                                                <strong style="font-weight: 600; color: var(--gray-900);"><?php
+echo htmlspecialchars($b['business_name']); ?></strong>
                                             </a>
-                                        <?php else: ?>
+                                        <?php
+else: ?>
                                             <span style="color: var(--gray-300);">&mdash;</span>
-                                        <?php endif; ?>
+                                        <?php
+endif; ?>
                                     </td>
                                     <td>
-                                        <?php if ($b): ?>
-                                            <div style="font-weight: 600; color: var(--gray-900); font-size: 0.8rem;"><?php echo htmlspecialchars($b['owner_name']); ?></div>
-                                            <div style="font-size: 0.72rem; color: var(--gray-400);"><?php echo htmlspecialchars($b['owner_email']); ?></div>
-                                        <?php else: ?>
+                                        <?php
+if ($b): ?>
+                                            <div style="font-weight: 600; color: var(--gray-900); font-size: 0.8rem;"><?php
+echo htmlspecialchars($b['owner_name']); ?></div>
+                                            <div style="font-size: 0.72rem; color: var(--gray-400);"><?php
+echo htmlspecialchars($b['owner_email']); ?></div>
+                                        <?php
+else: ?>
                                             <span style="color: var(--gray-300);">&mdash;</span>
-                                        <?php endif; ?>
+                                        <?php
+endif; ?>
                                     </td>
                                     <td>
-                                        <?php if ($b): ?>
-                                            <span class="badge <?php echo ($ownerStatus === 'active') ? 'badge-success' : 'badge-danger'; ?>"><?php echo htmlspecialchars($ownerStatus); ?></span>
-                                        <?php else: ?>
+                                        <?php
+if ($b): ?>
+                                            <span class="badge <?php
+echo ($ownerStatus === 'active') ? 'badge-success' : 'badge-danger'; ?>"><?php
+echo htmlspecialchars($ownerStatus); ?></span>
+                                        <?php
+else: ?>
                                             <span style="color: var(--gray-300);">&mdash;</span>
-                                        <?php endif; ?>
+                                        <?php
+endif; ?>
                                     </td>
                                 </tr>
-                            <?php endfor; ?>
-                        <?php endif; ?>
+                            <?php
+endfor; ?>
+                        <?php
+endif; ?>
                     </tbody>
                 </table>
             </div>
@@ -980,10 +1045,13 @@ if ($pdo) {
                     <a href="index.php?route=admin/api-monitor">Monitor <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
                 </div>
                 <div style="padding: 0.25rem 0.5rem; display: flex; flex-direction: column; gap: 0.6rem; max-height: 250px; overflow-y: auto;">
-                    <?php if (empty($systemLogs)): ?>
+                    <?php
+if (empty($systemLogs)): ?>
                         <div class="empty-state">No recent activity logs.</div>
-                    <?php else: ?>
-                        <?php foreach ($systemLogs as $log): 
+                    <?php
+else: ?>
+                        <?php
+foreach ($systemLogs as $log): 
                             $logColor = 'var(--gray-500)';
                             $logBg = 'var(--gray-100)';
                             $cat = strtolower($log['category']);
@@ -998,15 +1066,23 @@ if ($pdo) {
                                 $logBg = 'var(--green-50)';
                             }
                         ?>
-                            <div style="background: <?php echo $logBg; ?>; border-left: 3px solid <?php echo $logColor; ?>; padding: 0.5rem; border-radius: 6px; font-size: 0.76rem; line-height: 1.4;">
+                            <div style="background: <?php
+echo $logBg; ?>; border-left: 3px solid <?php
+echo $logColor; ?>; padding: 0.5rem; border-radius: 6px; font-size: 0.76rem; line-height: 1.4;">
                                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
-                                    <span style="font-weight: 700; color: <?php echo $logColor; ?>; text-transform: uppercase; font-size: 0.65rem;"><?php echo htmlspecialchars($log['category']); ?></span>
-                                    <span style="font-size: 0.65rem; color: var(--gray-400);"><?php echo date('H:i:s', strtotime($log['created_at'])); ?></span>
+                                    <span style="font-weight: 700; color: <?php
+echo $logColor; ?>; text-transform: uppercase; font-size: 0.65rem;"><?php
+echo htmlspecialchars($log['category']); ?></span>
+                                    <span style="font-size: 0.65rem; color: var(--gray-400);"><?php
+echo date('H:i:s', strtotime($log['created_at'])); ?></span>
                                 </div>
-                                <span style="color: var(--gray-700);"><?php echo htmlspecialchars($log['message']); ?></span>
+                                <span style="color: var(--gray-700);"><?php
+echo htmlspecialchars($log['message']); ?></span>
                             </div>
-                        <?php endforeach; ?>
-                    <?php endif; ?>
+                        <?php
+endforeach; ?>
+                    <?php
+endif; ?>
                 </div>
             </div>
         </div>
@@ -1034,15 +1110,17 @@ if ($pdo) {
                             </tr>
                         </thead>
                         <tbody>
-                            <?php if (empty($discoveryCounts)): ?>
+                            <?php
+if (empty($discoveryCounts)): ?>
                                 <tr>
                                     <td colspan="4">
                                         <div class="empty-state">No user source data available.</div>
                                     </td>
                                 </tr>
-                            <?php else: ?>
-                                <?php 
-                                $colorsList = ['#3B82F6', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#34D399', '#6B7280'];
+                            <?php
+else: ?>
+                                <?php
+$colorsList = ['#3B82F6', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#34D399', '#6B7280'];
                                 $idx = 0;
                                 foreach ($discoveryCounts as $source => $count): 
                                     $pct = $totalDiscovery > 0 ? round(($count / $totalDiscovery) * 100, 1) : 0;
@@ -1052,20 +1130,28 @@ if ($pdo) {
                                     <tr>
                                         <td>
                                             <div style="display: flex; align-items: center; gap: 0.5rem; font-weight: 600; color: var(--gray-900);">
-                                                <span style="width: 10px; height: 10px; border-radius: 50%; background-color: <?php echo $color; ?>; display: inline-block;"></span>
-                                                <?php echo htmlspecialchars($source); ?>
+                                                <span style="width: 10px; height: 10px; border-radius: 50%; background-color: <?php
+echo $color; ?>; display: inline-block;"></span>
+                                                <?php
+echo htmlspecialchars($source); ?>
                                             </div>
                                         </td>
-                                        <td style="font-weight: 600; color: var(--gray-700);"><?php echo number_format($count); ?></td>
-                                        <td style="font-weight: 700; color: var(--green-600);"><?php echo $pct; ?>%</td>
+                                        <td style="font-weight: 600; color: var(--gray-700);"><?php
+echo number_format($count); ?></td>
+                                        <td style="font-weight: 700; color: var(--green-600);"><?php
+echo $pct; ?>%</td>
                                         <td>
                                             <div style="width: 100%; height: 6px; background-color: var(--gray-100); border-radius: var(--radius-full); overflow: hidden;">
-                                                <div style="width: <?php echo $pct; ?>%; height: 100%; background-color: <?php echo $color; ?>; border-radius: var(--radius-full);"></div>
+                                                <div style="width: <?php
+echo $pct; ?>%; height: 100%; background-color: <?php
+echo $color; ?>; border-radius: var(--radius-full);"></div>
                                             </div>
                                         </td>
                                     </tr>
-                                <?php endforeach; ?>
-                            <?php endif; ?>
+                                <?php
+endforeach; ?>
+                            <?php
+endif; ?>
                         </tbody>
                     </table>
                 </div>
@@ -1087,9 +1173,11 @@ document.addEventListener("DOMContentLoaded", function() {
         new Chart(ctx, {
             type: 'doughnut',
             data: {
-                labels: <?php echo json_encode(array_keys($discoveryCounts)); ?>,
+                labels: <?php
+echo json_encode(array_keys($discoveryCounts)); ?>,
                 datasets: [{
-                    data: <?php echo json_encode(array_values($discoveryCounts)); ?>,
+                    data: <?php
+echo json_encode(array_values($discoveryCounts)); ?>,
                     backgroundColor: ['#3B82F6', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#34D399', '#6B7280'],
                     borderWidth: 1
                 }]

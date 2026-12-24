@@ -27,6 +27,7 @@ class ManualUpiController {
         }
 
         try {
+            if ($pdo->getAttribute(PDO::ATTR_DRIVER_NAME)==='pgsql') return true;
             $pdo->exec("CREATE TABLE IF NOT EXISTS `manual_upi_requests` (
                 `id` INT AUTO_INCREMENT PRIMARY KEY,
                 `order_id` VARCHAR(100) NOT NULL UNIQUE,
@@ -361,7 +362,7 @@ class ManualUpiController {
             return 0;
         }
         try {
-            $check = $pdo->query("SHOW TABLES LIKE 'manual_upi_requests'")->fetch();
+            $check = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME)==='pgsql' || $pdo->query("SHOW TABLES LIKE 'manual_upi_requests'")->fetch();
             if (!$check) {
                 return 0;
             }

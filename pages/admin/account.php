@@ -1,10 +1,11 @@
 <?php
+require_once __DIR__ . '/../../modules/auth/auth.php';
+SuperAdminAccess::requirePage();
+
 /**
  * account.php
  * Admin User Account & Security Settings page (database-backed, zero hardcoded credentials).
  */
-
-require_once __DIR__ . '/../../modules/auth/auth.php';
 
 if (!isset($_SESSION['user']) || $_SESSION['user']['role'] !== 'admin') {
     redirect('/?route=login');
@@ -350,13 +351,15 @@ $initials      = strtoupper(implode('', array_map(fn($w) => $w[0], array_slice(e
 </head>
 <body>
     <div class="layout-container">
-        <?php include __DIR__ . '/sidebar.php'; ?>
+        <?php
+include __DIR__ . '/sidebar.php'; ?>
 
         <main class="main-content">
 
             <div class="page-header-banner animate-fade">
                 <div class="header-banner-left">
-                    <div class="header-banner-icon"><?php echo htmlspecialchars($initials); ?></div>
+                    <div class="header-banner-icon"><?php
+echo htmlspecialchars($initials); ?></div>
                     <div class="header-banner-info">
                         <h1>Super Admin Account Settings</h1>
                         <p class="header-subtitle">Manage your administrator profile details and password directly from the database.</p>
@@ -364,41 +367,52 @@ $initials      = strtoupper(implode('', array_map(fn($w) => $w[0], array_slice(e
                 </div>
                 <span class="status-chip">
                     <span class="status-dot"></span>
-                    <?php echo htmlspecialchars($displayRole . ' · ' . $displayStatus); ?>
+                    <?php
+echo htmlspecialchars($displayRole . ' · ' . $displayStatus); ?>
                 </span>
             </div>
 
-            <?php if (!empty($success)): ?>
+            <?php
+if (!empty($success)): ?>
                 <div class="alert alert-success animate-fade">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0;margin-top:2px;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                    <div><div class="alert-title">Updated</div><div><?php echo htmlspecialchars($success); ?></div></div>
+                    <div><div class="alert-title">Updated</div><div><?php
+echo htmlspecialchars($success); ?></div></div>
                 </div>
-            <?php endif; ?>
+            <?php
+endif; ?>
 
-            <?php if (!empty($error)): ?>
+            <?php
+if (!empty($error)): ?>
                 <div class="alert alert-error animate-fade">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0;margin-top:2px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                    <div><div class="alert-title">Unable to Save</div><div><?php echo htmlspecialchars($error); ?></div></div>
+                    <div><div class="alert-title">Unable to Save</div><div><?php
+echo htmlspecialchars($error); ?></div></div>
                 </div>
-            <?php endif; ?>
+            <?php
+endif; ?>
 
             <!-- Database Account Summary -->
             <div class="account-meta-grid animate-fade">
                 <div class="meta-tile">
                     <div class="meta-label">Account ID</div>
-                    <div class="meta-val">#<?php echo (int)$currentAdmin['id']; ?></div>
+                    <div class="meta-val">#<?php
+echo (int)$currentAdmin['id']; ?></div>
                 </div>
                 <div class="meta-tile">
                     <div class="meta-label">User ID / Login</div>
-                    <div class="meta-val"><?php echo htmlspecialchars($displayUser); ?></div>
+                    <div class="meta-val"><?php
+echo htmlspecialchars($displayUser); ?></div>
                 </div>
                 <div class="meta-tile">
                     <div class="meta-label">Last Login</div>
-                    <div class="meta-val"><?php echo htmlspecialchars($lastLoginFmt); ?></div>
+                    <div class="meta-val"><?php
+echo htmlspecialchars($lastLoginFmt); ?></div>
                 </div>
                 <div class="meta-tile">
                     <div class="meta-label">Created On</div>
-                    <div class="meta-val"><?php echo htmlspecialchars($createdAtFmt); ?></div>
+                    <div class="meta-val"><?php
+echo htmlspecialchars($createdAtFmt); ?></div>
                 </div>
             </div>
 
@@ -419,17 +433,20 @@ $initials      = strtoupper(implode('', array_map(fn($w) => $w[0], array_slice(e
                         </div>
 
                         <form method="POST" action="index.php?route=admin/account" id="profileForm">
-                            <?php echo Csrf::inputField(); ?>
+                            <?php
+echo Csrf::inputField(); ?>
                             <input type="hidden" name="action" value="update_profile">
 
                             <div class="form-group">
                                 <label class="form-label" for="admin_name">Full Name</label>
-                                <input class="form-control" type="text" id="admin_name" name="name" required value="<?php echo htmlspecialchars($displayName); ?>">
+                                <input class="form-control" type="text" id="admin_name" name="name" required value="<?php
+echo htmlspecialchars($displayName); ?>">
                             </div>
 
                             <div class="form-group">
                                 <label class="form-label" for="admin_email">Admin User ID / Email</label>
-                                <input class="form-control" type="text" id="admin_email" name="email" required value="<?php echo htmlspecialchars($displayUser); ?>" autocomplete="username">
+                                <input class="form-control" type="text" id="admin_email" name="email" required value="<?php
+echo htmlspecialchars($displayUser); ?>" autocomplete="username">
                             </div>
 
                             <button type="submit" class="btn-primary">Save Admin Profile</button>
@@ -451,7 +468,8 @@ $initials      = strtoupper(implode('', array_map(fn($w) => $w[0], array_slice(e
                         </div>
 
                         <form method="POST" action="index.php?route=admin/account" id="passwordForm">
-                            <?php echo Csrf::inputField(); ?>
+                            <?php
+echo Csrf::inputField(); ?>
                             <input type="hidden" name="action" value="change_password">
 
                             <div class="form-group">

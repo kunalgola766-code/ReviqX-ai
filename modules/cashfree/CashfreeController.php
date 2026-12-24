@@ -27,6 +27,10 @@ class CashfreeController {
     public static function initiateCheckout($userId, $plan, $customMobile = null, $couponCode = null, $referralCode = null) {
         global $db, $config;
 
+        $client = self::getClient($db);
+        if ($client->getEnvironment() === 'production' && CashfreeClient::usesLocalPopup($config['app_url'])) {
+            return ['success' => false, 'error' => CashfreeClient::LOCAL_LIVE_MESSAGE];
+        }
         $prep = PaymentController::prepareCheckoutOrder($userId, $plan, $customMobile, $couponCode, $referralCode, 'CF_RF_');
         if (empty($prep['success'])) {
             return $prep;
@@ -41,7 +45,6 @@ class CashfreeController {
         $mobile         = $prep['mobile'];
         $orderId        = $prep['order_id'];
 
-        $client    = self::getClient($db);
         $returnUrl = rtrim($config['app_url'], '/') . '/?route=cashfree/callback&order_id=' . urlencode($orderId);
 
         $orderRes = $client->createOrder($orderId, $finalAmount, [
@@ -128,6 +131,12 @@ class CashfreeController {
         $raw = json_decode((string)($payment['raw_response'] ?? ''), true);
         $paymentSessionId = $raw['payment_session_id'] ?? '';
         $mode = ($raw['environment'] ?? 'sandbox') === 'production' ? 'production' : 'sandbox';
+        if ($mode === 'production' && CashfreeClient::usesLocalPopup($config['app_url'])) {
+            header('Content-Type: text/html; charset=utf-8');
+            echo '<p>' . htmlspecialchars(CashfreeClient::LOCAL_LIVE_MESSAGE) . '</p>';
+            echo '<a href="/?route=cashfree/callback&amp;order_id=' . urlencode($orderId) . '">Check existing payment status</a>';
+            exit;
+        }
         if ($paymentSessionId === '') {
             redirect('/?route=business/billing');
         }
@@ -158,27 +167,33 @@ class CashfreeController {
             Plan: <strong><?php echo htmlspecialchars($planInfo['display_name']); ?></strong> &bull;
             Amount: <strong style="color:#15803D;">₹<?php echo number_format((float)$payment['amount'], 2); ?></strong>
         </p>
-        <p style="font-size: 0.8rem; color: #64748B; margin: 0;">Redirecting to Cashfree Checkout... Click below if nothing happens.</p>
+        <p style="font-size: 0.8rem; color: #64748B; margin: 0;"><?= CashfreeClient::usesLocalPopup($config['app_url']) ? 'Click below to open Cashfree checkout.' : 'Redirecting to Cashfree Checkout... Click below if nothing happens.' ?></p>
         <div id="cfErr" class="err"></div>
         <button type="button" id="btnOpenCf" class="btn">Pay ₹<?php echo number_format((float)$payment['amount'], 2); ?> with Cashfree</button>
         <a href="<?php echo htmlspecialchars($cancelUrl); ?>" class="back">&larr; Back to Checkout</a>
     </div>
     <script>
         const cashfree = Cashfree({ mode: <?php echo json_encode($mode); ?> });
+        const localPopup = <?= json_encode(CashfreeClient::usesLocalPopup($config['app_url'])) ?>;
+        const verifyUrl = <?= json_encode('/?route=cashfree/callback&order_id=' . urlencode($orderId)) ?>;
         function launchCashfree() {
             cashfree.checkout({
                 paymentSessionId: <?php echo json_encode($paymentSessionId); ?>,
-                redirectTarget: "_self"
+                redirectTarget: localPopup ? "_modal" : "_self"
             }).then(function(result) {
                 if (result && result.error) {
                     var errEl = document.getElementById('cfErr');
                     errEl.textContent = result.error.message || 'Unable to launch Cashfree checkout.';
                     errEl.style.display = 'block';
+                } else if (localPopup) {
+                    window.location.assign(verifyUrl);
                 }
             });
         }
         document.getElementById('btnOpenCf').addEventListener('click', launchCashfree);
-        window.addEventListener('load', launchCashfree);
+        if (!localPopup) {
+            window.addEventListener('load', launchCashfree);
+        }
     </script>
 </body>
 </html>

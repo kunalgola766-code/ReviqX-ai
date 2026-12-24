@@ -1,10 +1,11 @@
 <?php
+require_once __DIR__ . '/../../modules/auth/auth.php';
+SuperAdminAccess::requirePage();
+
 /**
  * api_settings.php
  * Administrative API configuration panel.
  */
-
-require_once __DIR__ . '/../../modules/auth/auth.php';
 
 if (!isset($_SESSION['user']) || $_SESSION['user']['role'] !== 'admin') {
     redirect('/?route=login');
@@ -64,7 +65,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $mergedSettings = array_replace_recursive($existingSettings, $localSettings);
 
     try {
-        $phpCode = "<?php\n/**\n * Auto-generated local configuration overrides.\n */\nreturn " . var_export($mergedSettings, true) . ";\n";
+        $phpCode = "<?php
+\n/**\n * Auto-generated local configuration overrides.\n */\nreturn " . var_export($mergedSettings, true) . ";\n";
         if (file_put_contents($localPath, $phpCode) !== false) {
             $success = 'API configurations updated successfully!';
             $config = array_replace_recursive($config, $localSettings);
@@ -765,7 +767,8 @@ elseif ($activeProvider === 'openrouter') $isAiActive = $openrouterActive;
 </head>
 <body>
     <div class="layout-container">
-        <?php include __DIR__ . '/sidebar.php'; ?>
+        <?php
+include __DIR__ . '/sidebar.php'; ?>
 
         <main class="main-content">
 
@@ -799,29 +802,35 @@ elseif ($activeProvider === 'openrouter') $isAiActive = $openrouterActive;
             </div>
 
             <!-- ═══════ ALERTS ═══════ -->
-            <?php if (!empty($success)): ?>
+            <?php
+if (!empty($success)): ?>
                 <div class="alert alert-success animate-fade">
                     <div class="alert-icon">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
                     </div>
                     <div class="alert-content">
                         <p class="alert-title">Success</p>
-                        <p><?php echo htmlspecialchars($success); ?></p>
+                        <p><?php
+echo htmlspecialchars($success); ?></p>
                     </div>
                 </div>
-            <?php endif; ?>
+            <?php
+endif; ?>
 
-            <?php if (!empty($error)): ?>
+            <?php
+if (!empty($error)): ?>
                 <div class="alert alert-error animate-fade">
                     <div class="alert-icon">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                     </div>
                     <div class="alert-content">
                         <p class="alert-title">Error</p>
-                        <p><?php echo htmlspecialchars($error); ?></p>
+                        <p><?php
+echo htmlspecialchars($error); ?></p>
                     </div>
                 </div>
-            <?php endif; ?>
+            <?php
+endif; ?>
 
             <!-- ═══════ MAIN CARD ═══════ -->
             <div class="card animate-fade">
@@ -832,19 +841,28 @@ elseif ($activeProvider === 'openrouter') $isAiActive = $openrouterActive;
                 <div class="status-grid">
                     <div class="status-card">
                         <span class="status-label">Places API</span>
-                        <span class="status-badge <?php echo $isPlacesActive ? 'active' : 'inactive'; ?>"><?php echo $isPlacesActive ? '● Active' : '○ Inactive'; ?></span>
+                        <span class="status-badge <?php
+echo $isPlacesActive ? 'active' : 'inactive'; ?>"><?php
+echo $isPlacesActive ? '● Active' : '○ Inactive'; ?></span>
                     </div>
                     <div class="status-card">
                         <span class="status-label">Maps JS API</span>
-                        <span class="status-badge <?php echo $isMapsActive ? 'active' : 'inactive'; ?>"><?php echo $isMapsActive ? '● Active' : '○ Inactive'; ?></span>
+                        <span class="status-badge <?php
+echo $isMapsActive ? 'active' : 'inactive'; ?>"><?php
+echo $isMapsActive ? '● Active' : '○ Inactive'; ?></span>
                     </div>
                     <div class="status-card">
                         <span class="status-label">Google OAuth</span>
-                        <span class="status-badge <?php echo $isOAuthActive ? 'active' : 'inactive'; ?>"><?php echo $isOAuthActive ? '● Active' : '○ Inactive'; ?></span>
+                        <span class="status-badge <?php
+echo $isOAuthActive ? 'active' : 'inactive'; ?>"><?php
+echo $isOAuthActive ? '● Active' : '○ Inactive'; ?></span>
                     </div>
                     <div class="status-card">
-                        <span class="status-label">AI Engine (<?php echo ucfirst($activeProvider); ?>)</span>
-                        <span class="status-badge <?php echo $isAiActive ? 'active' : 'inactive'; ?>"><?php echo $isAiActive ? '● Active' : '○ Inactive'; ?></span>
+                        <span class="status-label">AI Engine (<?php
+echo ucfirst($activeProvider); ?>)</span>
+                        <span class="status-badge <?php
+echo $isAiActive ? 'active' : 'inactive'; ?>"><?php
+echo $isAiActive ? '● Active' : '○ Inactive'; ?></span>
                     </div>
                 </div>
 
@@ -859,7 +877,8 @@ elseif ($activeProvider === 'openrouter') $isAiActive = $openrouterActive;
                 </div>
 
                 <form method="POST" action="index.php?route=admin/api-settings">
-                    <?php echo Csrf::inputField(); ?>
+                    <?php
+echo Csrf::inputField(); ?>
 
                     <!-- Google Services Section -->
                     <div id="section-google" class="config-section">
@@ -881,7 +900,8 @@ elseif ($activeProvider === 'openrouter') $isAiActive = $openrouterActive;
                             <label class="form-label" for="google_places_api_key">Google Places API Key</label>
                             <div class="api-inline-row">
                                 <div class="ai-input-wrapper">
-                                    <input class="form-control" type="password" id="google_places_api_key" name="google_places_api_key" value="<?php echo htmlspecialchars($config['google']['places_api_key'] ?? ''); ?>" placeholder="Places API Key">
+                                    <input class="form-control" type="password" id="google_places_api_key" name="google_places_api_key" value="<?php
+echo htmlspecialchars($config['google']['places_api_key'] ?? ''); ?>" placeholder="Places API Key">
                                     <button type="button" class="ai-toggle-key-btn" onclick="toggleAdminKeyVisibility('google_places_api_key', this)" title="Show/Hide API Key">
                                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                                     </button>
@@ -904,7 +924,8 @@ elseif ($activeProvider === 'openrouter') $isAiActive = $openrouterActive;
                             <label class="form-label" for="google_maps_api_key">Google Maps Javascript API Key</label>
                             <div class="api-inline-row">
                                 <div class="ai-input-wrapper">
-                                    <input class="form-control" type="password" id="google_maps_api_key" name="google_maps_api_key" value="<?php echo htmlspecialchars($config['google']['maps_api_key'] ?? ''); ?>" placeholder="Maps JS API Key">
+                                    <input class="form-control" type="password" id="google_maps_api_key" name="google_maps_api_key" value="<?php
+echo htmlspecialchars($config['google']['maps_api_key'] ?? ''); ?>" placeholder="Maps JS API Key">
                                     <button type="button" class="ai-toggle-key-btn" onclick="toggleAdminKeyVisibility('google_maps_api_key', this)" title="Show/Hide API Key">
                                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                                     </button>
@@ -921,7 +942,8 @@ elseif ($activeProvider === 'openrouter') $isAiActive = $openrouterActive;
                         <div class="form-group" style="margin-top: 1.5rem;">
                             <label class="form-label" for="google_oauth_client_id">Google OAuth Client ID</label>
                             <div class="api-inline-row">
-                                <input class="form-control" style="flex:1;min-width:240px;" type="text" id="google_oauth_client_id" name="google_oauth_client_id" value="<?php echo htmlspecialchars($config['google']['oauth_client_id'] ?? ''); ?>" placeholder="Google Client ID">
+                                <input class="form-control" style="flex:1;min-width:240px;" type="text" id="google_oauth_client_id" name="google_oauth_client_id" value="<?php
+echo htmlspecialchars($config['google']['oauth_client_id'] ?? ''); ?>" placeholder="Google Client ID">
                                 <button type="button" class="btn-simple-test" id="btn-test-oauth_credentials" onclick="testInlineGoogleAPI('oauth_credentials')">
                                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
                                     Test OAuth API
@@ -933,7 +955,8 @@ elseif ($activeProvider === 'openrouter') $isAiActive = $openrouterActive;
                         <div class="form-group">
                             <label class="form-label" for="google_oauth_client_secret">Google OAuth Client Secret</label>
                             <div class="ai-input-wrapper">
-                                <input class="form-control" type="password" id="google_oauth_client_secret" name="google_oauth_client_secret" value="<?php echo htmlspecialchars($config['google']['oauth_client_secret'] ?? ''); ?>" placeholder="Google Client Secret">
+                                <input class="form-control" type="password" id="google_oauth_client_secret" name="google_oauth_client_secret" value="<?php
+echo htmlspecialchars($config['google']['oauth_client_secret'] ?? ''); ?>" placeholder="Google Client Secret">
                                 <button type="button" class="ai-toggle-key-btn" onclick="toggleAdminKeyVisibility('google_oauth_client_secret', this)" title="Show/Hide Client Secret">
                                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                                 </button>
@@ -960,13 +983,15 @@ elseif ($activeProvider === 'openrouter') $isAiActive = $openrouterActive;
 
                         <div class="form-group">
                             <label class="form-label" for="google_oauth_scopes">OAuth Scopes</label>
-                            <input class="form-control" type="text" id="google_oauth_scopes" name="google_oauth_scopes" value="<?php echo htmlspecialchars($config['google']['oauth_scopes'] ?? 'openid email profile https://www.googleapis.com/auth/business.manage'); ?>">
+                            <input class="form-control" type="text" id="google_oauth_scopes" name="google_oauth_scopes" value="<?php
+echo htmlspecialchars($config['google']['oauth_scopes'] ?? 'openid email profile https://www.googleapis.com/auth/business.manage'); ?>">
                             <p class="form-hint">Space-separated scopes for user info and business profile management.</p>
                         </div>
 
                         <div class="form-group">
                             <label class="form-label">Authorized Redirect URI</label>
-                            <input class="form-control" type="text" readonly value="<?php echo htmlspecialchars(AuthController::getRedirectUri()); ?>" onclick="this.select();navigator.clipboard.writeText(this.value)">
+                            <input class="form-control" type="text" readonly value="<?php
+echo htmlspecialchars(AuthController::getRedirectUri()); ?>" onclick="this.select();navigator.clipboard.writeText(this.value)">
                             <p class="form-hint">Click to copy — configure this in Google Cloud Console Credentials.</p>
                         </div>
                     </div>
@@ -1005,10 +1030,14 @@ elseif ($activeProvider === 'openrouter') $isAiActive = $openrouterActive;
                                 </span>
                             </div>
                             <select class="form-control" id="active_provider" name="active_provider" onchange="highlightActiveCard(this.value)" style="border: 2px solid var(--green-200); font-weight: 700; font-size: 0.9rem; padding: 0.65rem 0.9rem;">
-                                <option value="openai" <?php echo ($activeProvider === 'openai') ? 'selected' : ''; ?>>★ OpenAI ChatGPT (Recommended Engine — Best Response Quality &amp; Precision)</option>
-                                <option value="gemini" <?php echo ($activeProvider === 'gemini') ? 'selected' : ''; ?>>Google Gemini (Fast Flash Engine — Generous Token Limits)</option>
-                                <option value="claude" <?php echo ($activeProvider === 'claude') ? 'selected' : ''; ?>>Anthropic Claude (High Nuance &amp; Natural Tone)</option>
-                                <option value="openrouter" <?php echo ($activeProvider === 'openrouter') ? 'selected' : ''; ?>>OpenRouter API (Multi-Model Routing Gateway)</option>
+                                <option value="openai" <?php
+echo ($activeProvider === 'openai') ? 'selected' : ''; ?>>★ OpenAI ChatGPT (Recommended Engine — Best Response Quality &amp; Precision)</option>
+                                <option value="gemini" <?php
+echo ($activeProvider === 'gemini') ? 'selected' : ''; ?>>Google Gemini (Fast Flash Engine — Generous Token Limits)</option>
+                                <option value="claude" <?php
+echo ($activeProvider === 'claude') ? 'selected' : ''; ?>>Anthropic Claude (High Nuance &amp; Natural Tone)</option>
+                                <option value="openrouter" <?php
+echo ($activeProvider === 'openrouter') ? 'selected' : ''; ?>>OpenRouter API (Multi-Model Routing Gateway)</option>
                             </select>
                             <p class="form-hint" style="margin-top: 0.4rem;">Select which provider Reviqx AI uses across business accounts.</p>
                         </div>
@@ -1017,7 +1046,8 @@ elseif ($activeProvider === 'openrouter') $isAiActive = $openrouterActive;
                         <div class="ai-provider-grid">
                             
                             <!-- OpenAI ChatGPT Card (Featured & Recommended) -->
-                            <div class="ai-card featured-card <?php echo ($activeProvider === 'openai') ? 'active-engine' : ''; ?>" id="card-provider-openai">
+                            <div class="ai-card featured-card <?php
+echo ($activeProvider === 'openai') ? 'active-engine' : ''; ?>" id="card-provider-openai">
                                 <div>
                                     <div class="ai-card-header">
                                         <div class="ai-brand-group">
@@ -1032,15 +1062,18 @@ elseif ($activeProvider === 'openrouter') $isAiActive = $openrouterActive;
                                                 <div class="ai-brand-subtitle">Industry standard for authentic review generation</div>
                                             </div>
                                         </div>
-                                        <span class="ai-status-pill <?php echo $openaiActive ? 'configured' : 'unconfigured'; ?>">
-                                            <?php echo $openaiActive ? '● Configured' : '○ Not Configured'; ?>
+                                        <span class="ai-status-pill <?php
+echo $openaiActive ? 'configured' : 'unconfigured'; ?>">
+                                            <?php
+echo $openaiActive ? '● Configured' : '○ Not Configured'; ?>
                                         </span>
                                     </div>
 
                                     <div class="form-group">
                                         <label class="form-label" for="openai_api_key">API Secret Key</label>
                                         <div class="ai-input-wrapper">
-                                            <input class="form-control" type="password" id="openai_api_key" name="openai_api_key" value="<?php echo htmlspecialchars($config['ai']['providers']['openai']['api_key'] ?? ''); ?>" placeholder="sk-proj-...">
+                                            <input class="form-control" type="password" id="openai_api_key" name="openai_api_key" value="<?php
+echo htmlspecialchars($config['ai']['providers']['openai']['api_key'] ?? ''); ?>" placeholder="sk-proj-...">
                                             <button type="button" class="ai-toggle-key-btn" onclick="toggleAdminKeyVisibility('openai_api_key', this)" title="Show/Hide API Key">
                                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                                             </button>
@@ -1051,16 +1084,26 @@ elseif ($activeProvider === 'openrouter') $isAiActive = $openrouterActive;
                                     <div class="form-group" style="margin-bottom: 0.5rem;">
                                         <label class="form-label" for="openai_api_model">Default OpenAI Model</label>
                                         <select class="form-control" id="openai_api_model" name="openai_api_model">
-                                            <option value="gpt-4o-mini" <?php echo (($config['ai']['providers']['openai']['model'] ?? '') === 'gpt-4o-mini') ? 'selected' : ''; ?>>GPT-4o Mini (Recommended — Fast, Smart &amp; Cost-Effective)</option>
-                                            <option value="gpt-4o" <?php echo (($config['ai']['providers']['openai']['model'] ?? '') === 'gpt-4o') ? 'selected' : ''; ?>>GPT-4o (Omni Flagship — High Intelligence)</option>
-                                            <option value="gpt-4.1" <?php echo (($config['ai']['providers']['openai']['model'] ?? '') === 'gpt-4.1') ? 'selected' : ''; ?>>GPT-4.1 (Next-Gen Flagship)</option>
-                                            <option value="gpt-4.1-mini" <?php echo (($config['ai']['providers']['openai']['model'] ?? '') === 'gpt-4.1-mini') ? 'selected' : ''; ?>>GPT-4.1 Mini (High-Speed Next-Gen)</option>
-                                            <option value="gpt-4.1-nano" <?php echo (($config['ai']['providers']['openai']['model'] ?? '') === 'gpt-4.1-nano') ? 'selected' : ''; ?>>GPT-4.1 Nano (Ultra Lightweight)</option>
-                                            <option value="gpt-4-turbo" <?php echo (($config['ai']['providers']['openai']['model'] ?? '') === 'gpt-4-turbo') ? 'selected' : ''; ?>>GPT-4 Turbo</option>
-                                            <option value="gpt-3.5-turbo" <?php echo (($config['ai']['providers']['openai']['model'] ?? '') === 'gpt-3.5-turbo') ? 'selected' : ''; ?>>GPT-3.5 Turbo</option>
-                                            <option value="o3-mini" <?php echo (($config['ai']['providers']['openai']['model'] ?? '') === 'o3-mini') ? 'selected' : ''; ?>>o3 Mini (High-Precision Reasoning)</option>
-                                            <option value="o3" <?php echo (($config['ai']['providers']['openai']['model'] ?? '') === 'o3') ? 'selected' : ''; ?>>o3 (Full Reasoning)</option>
-                                            <option value="o4-mini" <?php echo (($config['ai']['providers']['openai']['model'] ?? '') === 'o4-mini') ? 'selected' : ''; ?>>o4 Mini (Next-Gen Reasoning)</option>
+                                            <option value="gpt-4o-mini" <?php
+echo (($config['ai']['providers']['openai']['model'] ?? '') === 'gpt-4o-mini') ? 'selected' : ''; ?>>GPT-4o Mini (Recommended — Fast, Smart &amp; Cost-Effective)</option>
+                                            <option value="gpt-4o" <?php
+echo (($config['ai']['providers']['openai']['model'] ?? '') === 'gpt-4o') ? 'selected' : ''; ?>>GPT-4o (Omni Flagship — High Intelligence)</option>
+                                            <option value="gpt-4.1" <?php
+echo (($config['ai']['providers']['openai']['model'] ?? '') === 'gpt-4.1') ? 'selected' : ''; ?>>GPT-4.1 (Next-Gen Flagship)</option>
+                                            <option value="gpt-4.1-mini" <?php
+echo (($config['ai']['providers']['openai']['model'] ?? '') === 'gpt-4.1-mini') ? 'selected' : ''; ?>>GPT-4.1 Mini (High-Speed Next-Gen)</option>
+                                            <option value="gpt-4.1-nano" <?php
+echo (($config['ai']['providers']['openai']['model'] ?? '') === 'gpt-4.1-nano') ? 'selected' : ''; ?>>GPT-4.1 Nano (Ultra Lightweight)</option>
+                                            <option value="gpt-4-turbo" <?php
+echo (($config['ai']['providers']['openai']['model'] ?? '') === 'gpt-4-turbo') ? 'selected' : ''; ?>>GPT-4 Turbo</option>
+                                            <option value="gpt-3.5-turbo" <?php
+echo (($config['ai']['providers']['openai']['model'] ?? '') === 'gpt-3.5-turbo') ? 'selected' : ''; ?>>GPT-3.5 Turbo</option>
+                                            <option value="o3-mini" <?php
+echo (($config['ai']['providers']['openai']['model'] ?? '') === 'o3-mini') ? 'selected' : ''; ?>>o3 Mini (High-Precision Reasoning)</option>
+                                            <option value="o3" <?php
+echo (($config['ai']['providers']['openai']['model'] ?? '') === 'o3') ? 'selected' : ''; ?>>o3 (Full Reasoning)</option>
+                                            <option value="o4-mini" <?php
+echo (($config['ai']['providers']['openai']['model'] ?? '') === 'o4-mini') ? 'selected' : ''; ?>>o4 Mini (Next-Gen Reasoning)</option>
                                         </select>
                                         <div class="model-pills-container">
                                             <button type="button" class="model-pill-btn" onclick="setAdminModel('openai_api_model', 'gpt-4o-mini')">gpt-4o-mini</button>
@@ -1082,7 +1125,8 @@ elseif ($activeProvider === 'openrouter') $isAiActive = $openrouterActive;
                             </div>
 
                             <!-- Google Gemini Card -->
-                            <div class="ai-card <?php echo ($activeProvider === 'gemini') ? 'active-engine' : ''; ?>" id="card-provider-gemini">
+                            <div class="ai-card <?php
+echo ($activeProvider === 'gemini') ? 'active-engine' : ''; ?>" id="card-provider-gemini">
                                 <div>
                                     <div class="ai-card-header">
                                         <div class="ai-brand-group">
@@ -1094,15 +1138,18 @@ elseif ($activeProvider === 'openrouter') $isAiActive = $openrouterActive;
                                                 <div class="ai-brand-subtitle">High-throughput Google AI Studio ecosystem</div>
                                             </div>
                                         </div>
-                                        <span class="ai-status-pill <?php echo $geminiActive ? 'configured' : 'unconfigured'; ?>">
-                                            <?php echo $geminiActive ? '● Configured' : '○ Not Configured'; ?>
+                                        <span class="ai-status-pill <?php
+echo $geminiActive ? 'configured' : 'unconfigured'; ?>">
+                                            <?php
+echo $geminiActive ? '● Configured' : '○ Not Configured'; ?>
                                         </span>
                                     </div>
 
                                     <div class="form-group">
                                         <label class="form-label" for="gemini_api_key">API Secret Key</label>
                                         <div class="ai-input-wrapper">
-                                            <input class="form-control" type="password" id="gemini_api_key" name="gemini_api_key" value="<?php echo htmlspecialchars($config['ai']['providers']['gemini']['api_key'] ?? ''); ?>" placeholder="AIzaSy...">
+                                            <input class="form-control" type="password" id="gemini_api_key" name="gemini_api_key" value="<?php
+echo htmlspecialchars($config['ai']['providers']['gemini']['api_key'] ?? ''); ?>" placeholder="AIzaSy...">
                                             <button type="button" class="ai-toggle-key-btn" onclick="toggleAdminKeyVisibility('gemini_api_key', this)" title="Show/Hide API Key">
                                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                                             </button>
@@ -1113,12 +1160,18 @@ elseif ($activeProvider === 'openrouter') $isAiActive = $openrouterActive;
                                     <div class="form-group" style="margin-bottom: 0.5rem;">
                                         <label class="form-label" for="gemini_api_model">Default Gemini Model</label>
                                         <select class="form-control" id="gemini_api_model" name="gemini_api_model">
-                                            <option value="gemini-3.8-flash" <?php echo (($config['ai']['providers']['gemini']['model'] ?? 'gemini-3.8-flash') === 'gemini-3.8-flash') ? 'selected' : ''; ?>>Gemini 3.8 Flash (Latest &amp; Recommended Flash Engine)</option>
-                                            <option value="gemini-3.6-flash" <?php echo (($config['ai']['providers']['gemini']['model'] ?? '') === 'gemini-3.6-flash') ? 'selected' : ''; ?>>Gemini 3.6 Flash</option>
-                                            <option value="gemini-3.5-flash-lite" <?php echo (($config['ai']['providers']['gemini']['model'] ?? '') === 'gemini-3.5-flash-lite') ? 'selected' : ''; ?>>Gemini 3.5 Flash-Lite</option>
-                                            <option value="gemini-3.1-flash-lite" <?php echo (($config['ai']['providers']['gemini']['model'] ?? '') === 'gemini-3.1-flash-lite') ? 'selected' : ''; ?>>Gemini 3.1 Flash-Lite</option>
-                                            <option value="gemini-3.1-pro-preview" <?php echo (($config['ai']['providers']['gemini']['model'] ?? '') === 'gemini-3.1-pro-preview') ? 'selected' : ''; ?>>Gemini 3.1 Pro (Preview — Complex Reasoning)</option>
-                                            <option value="gemini-3-flash-preview" <?php echo (($config['ai']['providers']['gemini']['model'] ?? '') === 'gemini-3-flash-preview') ? 'selected' : ''; ?>>Gemini 3 Flash (Preview)</option>
+                                            <option value="gemini-3.8-flash" <?php
+echo (($config['ai']['providers']['gemini']['model'] ?? 'gemini-3.8-flash') === 'gemini-3.8-flash') ? 'selected' : ''; ?>>Gemini 3.8 Flash (Latest &amp; Recommended Flash Engine)</option>
+                                            <option value="gemini-3.6-flash" <?php
+echo (($config['ai']['providers']['gemini']['model'] ?? '') === 'gemini-3.6-flash') ? 'selected' : ''; ?>>Gemini 3.6 Flash</option>
+                                            <option value="gemini-3.5-flash-lite" <?php
+echo (($config['ai']['providers']['gemini']['model'] ?? '') === 'gemini-3.5-flash-lite') ? 'selected' : ''; ?>>Gemini 3.5 Flash-Lite</option>
+                                            <option value="gemini-3.1-flash-lite" <?php
+echo (($config['ai']['providers']['gemini']['model'] ?? '') === 'gemini-3.1-flash-lite') ? 'selected' : ''; ?>>Gemini 3.1 Flash-Lite</option>
+                                            <option value="gemini-3.1-pro-preview" <?php
+echo (($config['ai']['providers']['gemini']['model'] ?? '') === 'gemini-3.1-pro-preview') ? 'selected' : ''; ?>>Gemini 3.1 Pro (Preview — Complex Reasoning)</option>
+                                            <option value="gemini-3-flash-preview" <?php
+echo (($config['ai']['providers']['gemini']['model'] ?? '') === 'gemini-3-flash-preview') ? 'selected' : ''; ?>>Gemini 3 Flash (Preview)</option>
                                         </select>
                                         <div class="model-pills-container">
                                             <button type="button" class="model-pill-btn" onclick="setAdminModel('gemini_api_model', 'gemini-3.8-flash')">gemini-3.8-flash</button>
@@ -1140,7 +1193,8 @@ elseif ($activeProvider === 'openrouter') $isAiActive = $openrouterActive;
                             </div>
 
                             <!-- Anthropic Claude Card -->
-                            <div class="ai-card <?php echo ($activeProvider === 'claude') ? 'active-engine' : ''; ?>" id="card-provider-claude">
+                            <div class="ai-card <?php
+echo ($activeProvider === 'claude') ? 'active-engine' : ''; ?>" id="card-provider-claude">
                                 <div>
                                     <div class="ai-card-header">
                                         <div class="ai-brand-group">
@@ -1152,15 +1206,18 @@ elseif ($activeProvider === 'openrouter') $isAiActive = $openrouterActive;
                                                 <div class="ai-brand-subtitle">Natural phrasing, strong nuance &amp; safety alignment</div>
                                             </div>
                                         </div>
-                                        <span class="ai-status-pill <?php echo $claudeActive ? 'configured' : 'unconfigured'; ?>">
-                                            <?php echo $claudeActive ? '● Configured' : '○ Not Configured'; ?>
+                                        <span class="ai-status-pill <?php
+echo $claudeActive ? 'configured' : 'unconfigured'; ?>">
+                                            <?php
+echo $claudeActive ? '● Configured' : '○ Not Configured'; ?>
                                         </span>
                                     </div>
 
                                     <div class="form-group">
                                         <label class="form-label" for="claude_api_key">API Secret Key</label>
                                         <div class="ai-input-wrapper">
-                                            <input class="form-control" type="password" id="claude_api_key" name="claude_api_key" value="<?php echo htmlspecialchars($config['ai']['providers']['claude']['api_key'] ?? ''); ?>" placeholder="sk-ant-...">
+                                            <input class="form-control" type="password" id="claude_api_key" name="claude_api_key" value="<?php
+echo htmlspecialchars($config['ai']['providers']['claude']['api_key'] ?? ''); ?>" placeholder="sk-ant-...">
                                             <button type="button" class="ai-toggle-key-btn" onclick="toggleAdminKeyVisibility('claude_api_key', this)" title="Show/Hide API Key">
                                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                                             </button>
@@ -1171,14 +1228,22 @@ elseif ($activeProvider === 'openrouter') $isAiActive = $openrouterActive;
                                     <div class="form-group" style="margin-bottom: 0.5rem;">
                                         <label class="form-label" for="claude_api_model">Default Claude Model</label>
                                         <select class="form-control" id="claude_api_model" name="claude_api_model">
-                                            <option value="claude-3-5-sonnet-20241022" <?php echo (($config['ai']['providers']['claude']['model'] ?? '') === 'claude-3-5-sonnet-20241022') ? 'selected' : ''; ?>>Claude 3.5 Sonnet (Recommended)</option>
-                                            <option value="claude-3-7-sonnet-20250219" <?php echo (($config['ai']['providers']['claude']['model'] ?? '') === 'claude-3-7-sonnet-20250219') ? 'selected' : ''; ?>>Claude 3.7 Sonnet (Hybrid Reasoning)</option>
-                                            <option value="claude-3-5-haiku-20241022" <?php echo (($config['ai']['providers']['claude']['model'] ?? '') === 'claude-3-5-haiku-20241022') ? 'selected' : ''; ?>>Claude 3.5 Haiku (Fast &amp; Efficient)</option>
-                                            <option value="claude-sonnet-4-5" <?php echo (($config['ai']['providers']['claude']['model'] ?? '') === 'claude-sonnet-4-5') ? 'selected' : ''; ?>>Claude Sonnet 4.5</option>
-                                            <option value="claude-opus-4-5" <?php echo (($config['ai']['providers']['claude']['model'] ?? '') === 'claude-opus-4-5') ? 'selected' : ''; ?>>Claude Opus 4.5</option>
-                                            <option value="claude-haiku-3-5" <?php echo (($config['ai']['providers']['claude']['model'] ?? '') === 'claude-haiku-3-5') ? 'selected' : ''; ?>>Claude Haiku 3.5</option>
-                                            <option value="claude-3-opus-20240229" <?php echo (($config['ai']['providers']['claude']['model'] ?? '') === 'claude-3-opus-20240229') ? 'selected' : ''; ?>>Claude 3 Opus</option>
-                                            <option value="claude-3-haiku-20240307" <?php echo (($config['ai']['providers']['claude']['model'] ?? '') === 'claude-3-haiku-20240307') ? 'selected' : ''; ?>>Claude 3 Haiku</option>
+                                            <option value="claude-3-5-sonnet-20241022" <?php
+echo (($config['ai']['providers']['claude']['model'] ?? '') === 'claude-3-5-sonnet-20241022') ? 'selected' : ''; ?>>Claude 3.5 Sonnet (Recommended)</option>
+                                            <option value="claude-3-7-sonnet-20250219" <?php
+echo (($config['ai']['providers']['claude']['model'] ?? '') === 'claude-3-7-sonnet-20250219') ? 'selected' : ''; ?>>Claude 3.7 Sonnet (Hybrid Reasoning)</option>
+                                            <option value="claude-3-5-haiku-20241022" <?php
+echo (($config['ai']['providers']['claude']['model'] ?? '') === 'claude-3-5-haiku-20241022') ? 'selected' : ''; ?>>Claude 3.5 Haiku (Fast &amp; Efficient)</option>
+                                            <option value="claude-sonnet-4-5" <?php
+echo (($config['ai']['providers']['claude']['model'] ?? '') === 'claude-sonnet-4-5') ? 'selected' : ''; ?>>Claude Sonnet 4.5</option>
+                                            <option value="claude-opus-4-5" <?php
+echo (($config['ai']['providers']['claude']['model'] ?? '') === 'claude-opus-4-5') ? 'selected' : ''; ?>>Claude Opus 4.5</option>
+                                            <option value="claude-haiku-3-5" <?php
+echo (($config['ai']['providers']['claude']['model'] ?? '') === 'claude-haiku-3-5') ? 'selected' : ''; ?>>Claude Haiku 3.5</option>
+                                            <option value="claude-3-opus-20240229" <?php
+echo (($config['ai']['providers']['claude']['model'] ?? '') === 'claude-3-opus-20240229') ? 'selected' : ''; ?>>Claude 3 Opus</option>
+                                            <option value="claude-3-haiku-20240307" <?php
+echo (($config['ai']['providers']['claude']['model'] ?? '') === 'claude-3-haiku-20240307') ? 'selected' : ''; ?>>Claude 3 Haiku</option>
                                         </select>
                                         <div class="model-pills-container">
                                             <button type="button" class="model-pill-btn" onclick="setAdminModel('claude_api_model', 'claude-3-5-sonnet-20241022')">claude-3.5-sonnet</button>
@@ -1198,7 +1263,8 @@ elseif ($activeProvider === 'openrouter') $isAiActive = $openrouterActive;
                             </div>
 
                             <!-- OpenRouter Gateway Card -->
-                            <div class="ai-card <?php echo ($activeProvider === 'openrouter') ? 'active-engine' : ''; ?>" id="card-provider-openrouter">
+                            <div class="ai-card <?php
+echo ($activeProvider === 'openrouter') ? 'active-engine' : ''; ?>" id="card-provider-openrouter">
                                 <div>
                                     <div class="ai-card-header">
                                         <div class="ai-brand-group">
@@ -1210,15 +1276,18 @@ elseif ($activeProvider === 'openrouter') $isAiActive = $openrouterActive;
                                                 <div class="ai-brand-subtitle">Universal unified API across hundreds of models</div>
                                             </div>
                                         </div>
-                                        <span class="ai-status-pill <?php echo $openrouterActive ? 'configured' : 'unconfigured'; ?>">
-                                            <?php echo $openrouterActive ? '● Configured' : '○ Not Configured'; ?>
+                                        <span class="ai-status-pill <?php
+echo $openrouterActive ? 'configured' : 'unconfigured'; ?>">
+                                            <?php
+echo $openrouterActive ? '● Configured' : '○ Not Configured'; ?>
                                         </span>
                                     </div>
 
                                     <div class="form-group">
                                         <label class="form-label" for="openrouter_api_key">API Secret Key</label>
                                         <div class="ai-input-wrapper">
-                                            <input class="form-control" type="password" id="openrouter_api_key" name="openrouter_api_key" value="<?php echo htmlspecialchars($config['ai']['providers']['openrouter']['api_key'] ?? ''); ?>" placeholder="sk-or-v1-...">
+                                            <input class="form-control" type="password" id="openrouter_api_key" name="openrouter_api_key" value="<?php
+echo htmlspecialchars($config['ai']['providers']['openrouter']['api_key'] ?? ''); ?>" placeholder="sk-or-v1-...">
                                             <button type="button" class="ai-toggle-key-btn" onclick="toggleAdminKeyVisibility('openrouter_api_key', this)" title="Show/Hide API Key">
                                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                                             </button>
@@ -1228,7 +1297,8 @@ elseif ($activeProvider === 'openrouter') $isAiActive = $openrouterActive;
 
                                     <div class="form-group" style="margin-bottom: 0.5rem;">
                                         <label class="form-label" for="openrouter_api_model">Routing Model String</label>
-                                        <input class="form-control" type="text" id="openrouter_api_model" name="openrouter_api_model" value="<?php echo htmlspecialchars($config['ai']['providers']['openrouter']['model'] ?? 'openai/gpt-4o-mini'); ?>" placeholder="e.g. openai/gpt-4o-mini">
+                                        <input class="form-control" type="text" id="openrouter_api_model" name="openrouter_api_model" value="<?php
+echo htmlspecialchars($config['ai']['providers']['openrouter']['model'] ?? 'openai/gpt-4o-mini'); ?>" placeholder="e.g. openai/gpt-4o-mini">
                                         <div class="model-pills-container">
                                             <button type="button" class="model-pill-btn" onclick="setAdminModel('openrouter_api_model', 'openai/gpt-4o-mini')">gpt-4o-mini</button>
                                             <button type="button" class="model-pill-btn" onclick="setAdminModel('openrouter_api_model', 'anthropic/claude-3.5-sonnet')">claude-3.5-sonnet</button>
@@ -1380,11 +1450,13 @@ elseif ($activeProvider === 'openrouter') $isAiActive = $openrouterActive;
                 try {
                     const fd = new FormData();
                     fd.append('provider', provider);
-                    fd.append('csrf_token', <?php echo json_encode(Csrf::getToken()); ?>);
+                    fd.append('csrf_token', <?php
+echo json_encode(Csrf::getToken()); ?>);
                     fd.append('api_key', apiKey);
                     if (model) fd.append('model', model);
 
-                    const res = await fetch(<?php echo json_encode(rtrim($config['app_url'], '/') . '/index.php?route=api/ai/test-connection'); ?>, {
+                    const res = await fetch(<?php
+echo json_encode(rtrim($config['app_url'], '/') . '/index.php?route=api/ai/test-connection'); ?>, {
                         method: 'POST',
                         body: fd
                     });
@@ -1408,7 +1480,8 @@ elseif ($activeProvider === 'openrouter') $isAiActive = $openrouterActive;
             // Automatically switch to AI tab if hash or query param is set, or if saving AI settings
             document.addEventListener('DOMContentLoaded', function() {
                 const urlParams = new URLSearchParams(window.location.search);
-                if (window.location.hash === '#ai' || urlParams.get('tab') === 'ai' || <?php echo (isset($_POST['active_provider']) ? 'true' : 'false'); ?>) {
+                if (window.location.hash === '#ai' || urlParams.get('tab') === 'ai' || <?php
+echo (isset($_POST['active_provider']) ? 'true' : 'false'); ?>) {
                     switchConfigTab('ai');
                 }
             });

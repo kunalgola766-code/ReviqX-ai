@@ -8,7 +8,7 @@ require_once __DIR__ . '/db_interface.php';
 require_once __DIR__ . '/../security/security_helper.php';
 
 class MySQLDriver implements DatabaseInterface {
-    private $pdo;
+    protected $pdo;
 
     public function __construct(array $config) {
         $host = $config['host'];
@@ -1311,7 +1311,16 @@ class MySQLDriver implements DatabaseInterface {
     // --- Business Operations ---
 
     public function getBusinessByOwnerId($ownerId) {
-        $stmt = $this->pdo->prepare("SELECT * FROM businesses WHERE owner_id = :owner_id");
+        $activeBusinessId = (int)($_SESSION['active_business_id'] ?? 0);
+        $currentUserId = (int)($_SESSION['user']['id'] ?? 0);
+        if ($activeBusinessId > 0 && $currentUserId === (int)$ownerId) {
+            $stmt = $this->pdo->prepare("SELECT * FROM businesses WHERE owner_id = :owner_id AND id = :business_id AND archived_at IS NULL");
+            $stmt->execute(['owner_id' => $ownerId, 'business_id' => $activeBusinessId]);
+            $active = $stmt->fetch();
+            if ($active) return $active;
+            unset($_SESSION['active_business_id']);
+        }
+        $stmt = $this->pdo->prepare("SELECT * FROM businesses WHERE owner_id = :owner_id AND archived_at IS NULL ORDER BY id ASC LIMIT 1");
         $stmt->execute(['owner_id' => $ownerId]);
         return $stmt->fetch();
     }
@@ -1863,6 +1872,7 @@ class MySQLDriver implements DatabaseInterface {
     }
 
     private function ensureColumnExists($table, $column, $definition) {
+        if ($this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME)==='pgsql') return;
         try {
             $cleanTable = preg_replace('/[^a-zA-Z0-9_]/', '', $table);
             $cleanColumn = preg_replace('/[^a-zA-Z0-9_]/', '', $column);
