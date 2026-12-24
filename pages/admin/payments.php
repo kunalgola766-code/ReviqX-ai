@@ -161,7 +161,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                 $existingPayment = $db->getPaymentByOrderId($orderId);
                 $txGateway = $existingPayment['gateway'] ?? 'webpresspay';
 
-                if ($txGateway === 'manual_upi') {
+                if (str_starts_with($orderId, 'AS_')) {
+                    $error = 'Verify this store order from Stores → Resume. Cashfree must confirm the payment.';
+                } elseif ($txGateway === 'manual_upi') {
                     $error = "Order #{$orderId} is a Manual UPI payment and cannot be verified automatically. Please approve or reject it in the Manual UPI Payments module.";
                 } else {
                     $statusCheck = ['admin_verified' => true];
@@ -289,6 +291,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         $orderId = trim($_POST['order_id'] ?? '');
         if (!empty($orderId)) {
             try {
+                if (str_starts_with($orderId, 'AS_')) throw new RuntimeException('Store payment status must come from Cashfree.');
                 $db->updatePaymentStatus($orderId, 'failed', null, ['cancelled_by' => 'admin', 'reason' => 'Cancelled / Marked as Failed by admin']);
                 $success = "Order #{$orderId} has been cancelled and marked as Failed.";
             } catch (Exception $cEx) {
@@ -304,6 +307,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             try {
                 $pdoDel = method_exists($db, 'getPdo') ? $db->getPdo() : null;
                 if ($pdoDel) {
+                    if (str_starts_with($orderId, 'AS_')) throw new RuntimeException('Store payment history must be retained.');
                     $delStmt = $pdoDel->prepare("DELETE FROM payments WHERE order_id = :order_id LIMIT 1");
                     $delStmt->execute(['order_id' => $orderId]);
                     if ($delStmt->rowCount() > 0) {

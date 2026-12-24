@@ -111,7 +111,12 @@ class CashfreeController {
         if (!$payment || ($payment['gateway'] ?? '') !== 'cashfree') {
             redirect('/?route=business/billing');
         }
-        if (empty($_SESSION['user']) || ((int)$payment['user_id'] !== (int)$_SESSION['user']['id'] && ($_SESSION['user']['role'] ?? '') !== 'admin')) {
+        $shared = false;
+        if (str_starts_with($orderId, 'AS_') && $payment['status'] === 'pending') {
+            parse_str(parse_url($payment['payment_url'] ?? '', PHP_URL_QUERY) ?? '', $query);
+            $shared = !empty($query['access']) && hash_equals($query['access'], (string)($_GET['access'] ?? ''));
+        }
+        if (!$shared && (empty($_SESSION['user']) || ((int)$payment['user_id'] !== (int)$_SESSION['user']['id'] && ($_SESSION['user']['role'] ?? '') !== 'admin'))) {
             http_response_code(403);
             redirect('/?route=login');
         }
@@ -209,7 +214,7 @@ class CashfreeController {
                 $cfStatus = strtoupper((string)($cfOrderData['order_status'] ?? ''));
                 $cfPaidAmount = (float)($cfOrderData['order_amount'] ?? 0);
 
-                if ($cfStatus === 'PAID' && ($cfOrderData['order_currency'] ?? '') === 'INR'
+                if ($cfStatus === 'PAID' && ($cfOrderData['order_id'] ?? '') === $orderId && ($cfOrderData['order_currency'] ?? '') === 'INR'
                     && PaymentController::matchesOrderAmount($payment, $cfPaidAmount)) {
                     $paymentsRes = $client->getOrderPayments($orderId);
                     $utr = (string)($cfOrderData['cf_order_id'] ?? $orderId);

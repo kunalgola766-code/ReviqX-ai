@@ -30,6 +30,8 @@
         }
     }
 
+    window.ensureQrExportLibraries = ensureLibraries;
+
     // Helper to get clean unscaled flyer element
     function getCleanFlyerElement() {
         // Check active render container first (1:1 scale)

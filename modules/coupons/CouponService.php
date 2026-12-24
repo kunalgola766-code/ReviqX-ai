@@ -79,7 +79,8 @@ class CouponService {
 
     public static function reserve($db, $orderId, $userId, $plan, $amount, $code) {
         $pdo = $db->getPdo();
-        $pdo->beginTransaction();
+        $ownsTransaction = !$pdo->inTransaction();
+        if ($ownsTransaction) $pdo->beginTransaction();
         try {
             $find = $pdo->prepare('SELECT id FROM coupons WHERE code=? FOR UPDATE');
             $find->execute([self::normalize($code)]);
@@ -94,10 +95,10 @@ class CouponService {
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'reserved')");
             $q->execute([$quote['id'], $orderId, (int)$userId, $plan, $quote['code'],
                 $quote['original'], $quote['discount'], $quote['final']]);
-            $pdo->commit();
+            if ($ownsTransaction) $pdo->commit();
             return $quote;
         } catch (Throwable $e) {
-            if ($pdo->inTransaction()) $pdo->rollBack();
+            if ($ownsTransaction && $pdo->inTransaction()) $pdo->rollBack();
             throw $e;
         }
     }

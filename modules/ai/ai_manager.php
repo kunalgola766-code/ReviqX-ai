@@ -1789,6 +1789,11 @@ class AIPromptController {
             write_debug_log('AI API DB Error', "Failed to load owner: " . $dbEx->getMessage());
         }
 
+        if (!$owner || !empty($business['archived_at']) || in_array($owner['status'] ?? '', ['suspended','pending'], true)) {
+            http_response_code(403);
+            echo json_encode(['success'=>false,'error'=>'Review generation is unavailable.']);
+            return;
+        }
         if ($owner) {
             require_once __DIR__ . '/../auth/auth.php';
             $isExpired = AuthController::requiresInitialPayment($owner) || in_array($owner['plan_status'] ?? '', ['expired', 'inactive'], true) || ($owner['status'] ?? '') === 'inactive' || (!empty($owner['plan_expires_at']) && strtotime($owner['plan_expires_at']) < time());

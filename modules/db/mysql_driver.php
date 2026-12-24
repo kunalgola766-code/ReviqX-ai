@@ -52,7 +52,7 @@ class MySQLDriver implements DatabaseInterface {
 
         // Auto-initialize tables if missing
         try {
-            $currentSchemaVersion = 48; // Increment this when changing schema
+            $currentSchemaVersion = 49; // Increment this when changing schema
             $runMigrations = false;
 
             try {
@@ -877,6 +877,8 @@ class MySQLDriver implements DatabaseInterface {
 
                 require_once __DIR__ . '/../coupons/CouponService.php';
                 CouponService::install($this->pdo);
+                require_once __DIR__ . '/../business/AdminStore.php';
+                AdminStore::install($this->pdo);
 
                 // Write/update the schema version in database settings
                 $stmtVersion = $this->pdo->prepare("INSERT INTO app_settings (setting_key, setting_value) VALUES ('schema_version', :version) ON DUPLICATE KEY UPDATE setting_value = :version2");

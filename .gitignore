@@ -1,5 +1,9 @@
 # Local config & sensitive credentials
 config.local.php
+.env
+.env.local
+storage/backups/*.enc
+uploads/img/store-*.png
 
 # Debug & Error logs
 *.log

@@ -1124,6 +1124,10 @@ switch ($route) {
         include __DIR__ . '/pages/admin/dashboard.php';
         break;
         
+    case 'admin/create-store':
+        include __DIR__ . '/pages/admin/create_store.php';
+        break;
+
     case 'admin/stores':
         include __DIR__ . '/pages/admin/stores.php';
         break;

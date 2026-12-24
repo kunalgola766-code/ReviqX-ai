@@ -151,13 +151,30 @@ $pageUrl = static function (int $pageNumber) use ($pageParams): string { $pagePa
 @media(max-width:640px){.stores-page{padding:18px 12px 28px}.stores-head{align-items:flex-start}.stores-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stores-stat{padding:12px}.stores-stat strong{font-size:1.16rem}.stores-filter{grid-template-columns:1fr 1fr;padding:11px}.stores-filter input[type=search],.stores-filter-extra{grid-column:1/-1}.stores-filter-extra{grid-template-columns:1fr 1fr}.stores-footer{align-items:flex-start;flex-direction:column}}
 </style></head><body>
 <div class="layout-container"><?php include __DIR__ . '/sidebar.php'; ?><main class="main-content stores-page">
-
+<header class="stores-head" style="justify-content:flex-end"><a class="store-action" style="background:#052659;color:white" href="index.php?route=admin/create-store">+ Create New Store</a></header>
 <?php if ($notice !== ''): ?><div class="stores-alert" role="status"><?= $escape($notice) ?></div><?php endif; ?>
 <?php if ($error !== ''): ?><div class="stores-alert" role="alert"><?= $escape($error) ?></div><?php endif; ?>
 <section class="stores-stats" aria-label="Store overview">
 <?php foreach ([['Total Stores',(int)$stats['total_stores']],['Active Stores',(int)$stats['active_stores']],['Expired Subscriptions',(int)$stats['expired_subscriptions']],['Pending Activations',(int)$stats['pending_activations']],['Total Revenue','₹'.number_format((float)$stats['revenue'],2)],['AI Review Drafts',number_format((int)$stats['ai_review_drafts'])]] as [$label,$value]): ?>
 <div class="stores-stat"><strong><?= $escape($value) ?></strong><span><?= $escape($label) ?></span></div>
 <?php endforeach; ?></section>
+<?php
+$pending = $pdo->prepare("SELECT d.id, d.data, p.status FROM admin_store_drafts d LEFT JOIN payments p ON p.order_id=d.order_id
+    WHERE d.admin_id=? AND d.store_id IS NULL AND (d.data<>'{}' OR d.order_id IS NOT NULL) ORDER BY d.updated_at DESC LIMIT 25");
+$pending->execute([(int)$_SESSION['user']['id']]);
+$drafts = $pending->fetchAll();
+?>
+<?php if ($drafts): ?>
+<section class="stores-panel" style="margin-bottom:18px;padding:16px">
+<h2>Pending stores</h2>
+<?php foreach ($drafts as $item): $info=json_decode($item['data'],true); ?>
+<div class="stores-footer">
+<span><?= $escape(($info['name'] ?? '') ?: ($info['email'] ?? 'New store')) ?> · <?= $escape($item['status'] ? ucfirst($item['status']).' payment' : 'Draft') ?></span>
+<a class="store-action" href="index.php?route=admin/create-store&amp;id=<?= $escape($item['id']) ?>">Resume</a>
+</div>
+<?php endforeach ?>
+</section>
+<?php endif ?>
 <section class="stores-panel">
 <form class="stores-filter" method="get" action="index.php">
 <input type="hidden" name="route" value="admin/stores">

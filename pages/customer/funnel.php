@@ -26,6 +26,10 @@ try {
     // Check plan expiration
     if (isset($business['owner_id'])) {
         $owner = $db->getUserById($business['owner_id']);
+        if (!$owner || !empty($business['archived_at']) || in_array($owner['status'] ?? '', ['suspended','pending'], true)) {
+            http_response_code(403);
+            exit('This store’s review link is unavailable.');
+        }
         if ($owner) {
             require_once __DIR__ . '/../../modules/auth/auth.php';
             if (AuthController::requiresInitialPayment($owner)) $isExpired = true;

@@ -110,24 +110,36 @@ class OnboardingFlow {
     // Called only after the gateway verifies payment, or an authorized admin verifies manual UPI.
     public static function complete($db, $orderId, $gateway, $utr, $raw, $amount, $manual = null) {
         $pdo = $db->getPdo();
-        $pdo->beginTransaction();
+        $ownsTransaction = !$pdo->inTransaction();
+        if ($ownsTransaction) $pdo->beginTransaction();
         try {
             $q = $pdo->prepare('SELECT * FROM onboarding_orders WHERE order_id = ? FOR UPDATE');
             $q->execute([$orderId]);
             $order = $q->fetch(PDO::FETCH_ASSOC);
             if (!$order) throw new RuntimeException('Onboarding order not found.');
-            if ($order['provisioned_at']) { $pdo->commit(); return ['success' => true, 'already_completed' => true]; }
+            if ($order['provisioned_at']) {
+                if ($ownsTransaction) $pdo->commit();
+                return ['success' => true, 'already_completed' => true];
+            }
             $payment = $db->getPaymentByOrderId($orderId);
             if (!$payment || (int)$payment['user_id'] !== (int)$order['user_id'] || $payment['plan'] !== $order['plan_key']
                 || !PaymentController::matchesOrderAmount($payment, $amount))
                 throw new RuntimeException('Payment verification failed.');
             if (($payment['status'] ?? '') === 'completed') throw new RuntimeException('Payment needs reconciliation.');
             $userId = (int)$order['user_id'];
+            $payload = json_decode($order['payload'], true, 512, JSON_THROW_ON_ERROR);
+            $adminOrder = isset($payload['draft_id']);
+            if ($adminOrder) {
+                require_once __DIR__ . '/AdminStore.php';
+                if ($payment['status'] !== 'pending' || strtolower($gateway) !== $payment['gateway'])
+                    throw new RuntimeException('Unexpected payment method or status.');
+                $userId = AdminStore::bindOwner($db, $payload, $orderId);
+                $payment['user_id'] = $userId;
+            }
             $u = $pdo->prepare('SELECT * FROM users WHERE id = ? FOR UPDATE');
             $u->execute([$userId]);
             $user = $u->fetch(PDO::FETCH_ASSOC);
             if (!$user || $db->getBusinessByOwnerId($userId)) throw new RuntimeException('Store already exists. Contact support to reconcile this payment.');
-            $payload = json_decode($order['payload'], true, 512, JSON_THROW_ON_ERROR);
             $b = $payload['business'];
             $r = $payload['review'];
             if (empty($b['complete']) || empty($r['complete']) || ($user['role'] ?? '') !== 'business')
@@ -141,9 +153,20 @@ class OnboardingFlow {
             $ai = ['products' => $r['products'], 'staff' => $r['staff'], 'language' => $r['language'],
                 'allow_customer_lang' => false, 'customer_languages' => [$r['language']],
                 'length' => $r['length'], 'use_emojis' => true];
+            if ($adminOrder) {
+                $ai['highlight_chips'] = $r['highlight_chips'];
+                $ai['show_highlight_chips'] = !empty($r['highlight_chips']);
+            }
             $insert = $pdo->prepare('INSERT INTO businesses (owner_id, business_name, address, place_id, latitude, longitude, business_type, monthly_customers, discovery_source, funnel_link, qr_code_path, custom_review_link, ai_review_info) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
             $insert->execute([$userId, $b['name'], $b['address'], $placeId, $b['latitude'], $b['longitude'],
                 $b['category'], '', 'Onboarding', $funnel, $qr, $b['review_url'], json_encode($ai, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)]);
+            if ($adminOrder) {
+                $storeId = (int)$pdo->lastInsertId();
+                $pdo->prepare('UPDATE businesses SET logo_path=? WHERE id=?')->execute([$b['logo'],$storeId]);
+                $update = $pdo->prepare('UPDATE admin_store_drafts SET store_id=?,reserved_email=NULL,reserved_place=NULL WHERE id=? AND order_id=? AND store_id IS NULL');
+                $update->execute([$storeId,$payload['draft_id'],$orderId]);
+                if (!$update->rowCount()) throw new RuntimeException('Draft already processed.');
+            }
             if ($manual !== null) {
                 $m = $pdo->prepare("UPDATE manual_upi_requests SET status = 'approved', utr_reference = ?, admin_note = ?, reviewed_by = ?, reviewed_at = NOW() WHERE id = ? AND order_id = ? AND status = 'pending'");
                 $m->execute([$utr, $manual['note'], $manual['admin_id'], $manual['id'], $orderId]);
@@ -151,6 +174,7 @@ class OnboardingFlow {
             }
             if (!$db->updatePaymentStatus($orderId, 'completed', $utr, $raw)) throw new RuntimeException('Payment already processed.');
             $planInfo = PaymentController::getPlanDetails($db, $order['plan_key']);
+            if ($adminOrder) $planInfo['months'] = $payload['quote']['months'];
             $expiry = PaymentController::subscriptionExpiry($user, $planInfo);
             if (!$db->updateUserPlanDetails($userId, $order['plan_key'], 'active', $expiry)
                 || !$db->updateUserStatus($userId, 'active') || !$db->updateUserOnboardingStatus($userId, 1))
@@ -159,9 +183,10 @@ class OnboardingFlow {
             $done->execute([$orderId]);
             $del = $pdo->prepare('DELETE FROM onboarding_drafts WHERE user_id = ?');
             $del->execute([$userId]);
-            $pdo->commit();
+            if ($ownsTransaction) $pdo->commit();
             return ['success' => true, 'already_completed' => false, 'payment' => $payment];
         } catch (Throwable $e) {
+            if (!$ownsTransaction) throw $e;
             if ($pdo->inTransaction()) $pdo->rollBack();
             if (function_exists('write_debug_log')) write_debug_log('Onboarding', 'Provisioning failed for order ' . $orderId);
             return ['success' => false, 'already_completed' => false, 'error' => 'Payment needs verification or support.'];
