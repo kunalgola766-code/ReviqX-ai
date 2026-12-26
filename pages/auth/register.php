@@ -76,68 +76,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Password must be at least 8 characters long.';
     } else {
         $res = AuthController::register($name, $email, $password, $phone, $phone_verified);
-        if ($res['success']) {
+        if (!empty($res['user_id'])) {
             if ($guidedSignup) $_SESSION['pro_selection'] = ['key' => $onboardingPlan];
-            // Track signup event (CompleteRegistration - never Lead)
-            require_once __DIR__ . '/../../modules/analytics/meta_pixel.php';
-            $newUserId = $_SESSION['user']['id'] ?? ($res['user_id'] ?? 0);
-            $regEventId = 'reg_' . $newUserId . '_' . time() . '_' . bin2hex(random_bytes(4));
-
-            if (MetaPixelTracker::isEnabled()) {
-                MetaPixelTracker::trackSignup($newUserId, $email, $name, $phone, $regEventId);
-                $pixelId = MetaPixelTracker::getPixelId();
-                $safePixelId = htmlspecialchars($pixelId, ENT_QUOTES, 'UTF-8');
-                $safeRegEventId = htmlspecialchars($regEventId, ENT_QUOTES, 'UTF-8');
-                $onboardUrl = $config['app_url'] . '/?route=business/onboard' . ($guidedSignup ? '&plan=' . urlencode($onboardingPlan) : '');
-                ?>
-                <!DOCTYPE html>
-                <html lang="en">
-                <head>
-                    <meta charset="UTF-8">
-                    <title>Account Created | Reviqx AI</title>
-                    <script>
-                    !function(f,b,e,v,n,t,s)
-                    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-                    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-                    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-                    n.queue=[];t=b.createElement(e);t.async=!0;
-                    t.src=v;s=b.getElementsByTagName(e)[0];
-                    s.parentNode.insertBefore(t,s)}(window, document,'script',
-                    'https://connect.facebook.net/en_US/fbevents.js');
-                    fbq('init', '<?php echo $safePixelId; ?>');
-                    fbq('track', 'CompleteRegistration', {
-                        content_name: 'SignUp',
-                        status: true,
-                        currency: 'INR',
-                        value: 0
-                    }, {eventID: '<?php echo $safeRegEventId; ?>'});
-                    setTimeout(function() {
-                        window.location.href = '<?php echo $onboardUrl; ?>';
-                    }, 400);
-                    </script>
-                    <noscript><img height="1" width="1" style="display:none"
-                    src="https://www.facebook.com/tr?id=<?php echo $safePixelId; ?>&ev=CompleteRegistration&noscript=1" alt=""/></noscript>
-                    <style>
-                        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; background: var(--rx-cloud-white); color: var(--rx-navy); }
-                        .success-card { background: var(--rx-white); padding: 2.25rem 2.5rem; border-radius: 14px; border: 1px solid var(--rx-border); text-align: center; max-width: 420px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
-                        .spinner { width: 36px; height: 36px; border: 3px solid var(--rx-border); border-top-color: var(--rx-deep-blue); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 1.25rem; }
-                        @keyframes spin { to { transform: rotate(360deg); } }
-                    </style>
-                <link rel="stylesheet" href="<?= htmlspecialchars(rtrim($config['app_url'] ?? '', '/'), ENT_QUOTES, 'UTF-8') ?>/assets/css/design-system.css">
-</head>
-                <body>
-                    <div class="success-card">
-                        <div class="spinner"></div>
-                        <h3 style="margin-bottom: 0.5rem; color: var(--rx-deep-blue); font-size: 1.15rem; font-weight: 700;">Account Created Successfully!</h3>
-                        <p style="font-size: 0.88rem; color: var(--rx-text-secondary); margin: 0; line-height: 1.5;">Preparing your account, redirecting to onboarding...</p>
-                    </div>
-                </body>
-                </html>
-                <?php
-                exit;
-            } else {
-                redirect('/?route=business/onboard' . ($guidedSignup ? '&plan=' . urlencode($onboardingPlan) : ''));
+            require_once __DIR__.'/../../modules/analytics/meta_pixel.php';
+            if ($res['success'] && MetaPixelTracker::isEnabled()) {
+                MetaPixelTracker::trackSignup($res['user_id'], $email, $name, $phone, 'reg_'.$res['user_id']);
             }
+            redirect('/login/');
         } else {
             $error = $res['error'];
         }
@@ -504,6 +449,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         });
 
 </script>
-<?php include __DIR__ . '/../frontend/public-footer.php'; ?>
+<?php include __DIR__ . '/../frontend/site-footer.php'; ?>
 </body>
 </html>

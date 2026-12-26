@@ -92,26 +92,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $newPassword = isset($_POST['new_password']) ? trim($_POST['new_password']) : '';
         $confirmPassword = isset($_POST['confirm_password']) ? trim($_POST['confirm_password']) : '';
 
-        if (!empty($newPassword) && $newPassword !== $confirmPassword) {
+        if (strlen($newPassword) < 8) {
+            $error = 'Use at least 8 characters for your new password.';
+            $step = 'verify';
+        } elseif ($newPassword !== $confirmPassword) {
             $error = 'Passwords do not match. Please re-enter your new password.';
             $step = 'verify';
         } else {
             $res = AuthController::verifyOtpAndLogin($email, $otpCode, $newPassword);
             if ($res['success']) {
-                // Redirect user to their respective dashboard
-                $role = $_SESSION['user']['role'] ?? 'business';
-                if ($role === 'admin') {
-                    redirect('/?route=admin/dashboard');
-                } else {
-                    $userId = $_SESSION['user']['id'];
-                    $user = $db ? $db->getUserById($userId) : null;
-                        $business = $db ? $db->getBusinessByOwnerId($userId) : null;
-                        if (!empty($user['onboarding_completed']) || !empty($business)) {
-                            redirect('/?route=business/dashboard');
-                        } else {
-                            redirect('/?route=business/onboard');
-                        }
-                }
+                $_SESSION['login_notice'] = 'Password updated. Sign in with your new password.';
+                redirect('/login/');
             } else {
                 $error = $res['error'];
                 $step = 'verify';
@@ -407,7 +398,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </svg>
                 </div>
                 <h1>Reviqx <span class="brand-ai">AI</span></h1>
-                <p class="brand-tagline">Forgot Password &amp; OTP Login</p>
+                <p class="brand-tagline">Reset your password</p>
             </div>
 
             <!-- ═══════ ALERTS ═══════ -->
@@ -427,7 +418,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <?php if ($step === 'request'): ?>
                 <!-- ═══════ STEP 1: REQUEST OTP ═══════ -->
-                <p class="step-info">Enter your registered email address. We'll send you a 6-digit One-Time Password (OTP) to log in and set a new password.</p>
+                <p class="step-info">Enter your registered email address. We'll send you a 6-digit One-Time Password (OTP) to set a new password.</p>
                 <form method="POST" action="">
                     <?php echo Csrf::inputField(); ?>
                     <?php 
@@ -469,20 +460,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </div>
 
                     <div class="form-group" style="margin-top: 1.25rem;">
-                        <label class="form-label" for="new_password">Create New Password <span style="font-weight:400;color:var(--gray-500);">(Optional)</span></label>
-                        <input class="form-control" type="password" id="new_password" name="new_password" minlength="6" placeholder="Enter new password (min 6 chars)" autocomplete="new-password">
+                        <label class="form-label" for="new_password">Create New Password</label>
+                        <input class="form-control" type="password" id="new_password" name="new_password" required minlength="8" placeholder="Enter new password (min 8 chars)" autocomplete="new-password">
                     </div>
 
                     <div class="form-group">
                         <label class="form-label" for="confirm_password">Confirm New Password</label>
-                        <input class="form-control" type="password" id="confirm_password" name="confirm_password" minlength="6" placeholder="Confirm new password" autocomplete="new-password">
+                        <input class="form-control" type="password" id="confirm_password" name="confirm_password" required minlength="8" placeholder="Confirm new password" autocomplete="new-password">
                     </div>
 
                     <?php echo Honeypot::renderCaptcha('forgot_password_form', 'Human Verification'); ?>
 
                     <button class="btn-primary" type="submit" style="margin-top: 1.25rem;">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                        Verify OTP &amp; Sign In
+                        Verify code and reset password
                     </button>
                 </form>
 
@@ -545,6 +536,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         </div>
     </div>
-<?php include __DIR__ . '/../frontend/public-footer.php'; ?>
+<?php include __DIR__ . '/../frontend/site-footer.php'; ?>
 </body>
 </html>

@@ -78,7 +78,6 @@ $proFeatures = [
         ?>
             <article class="rx-plan-card<?= $key === $initial ? ' is-selected' : '' ?>" data-period="<?= $term['hash'] ?>">
                 <?php if ($billingView): ?><h3><?= $term['label'] ?></h3><?php else: ?><h2><?= $term['label'] ?></h2><?php endif; ?>
-                <p class="rx-plan-duration"><?= ucfirst($info['period_label']) ?></p>
                 <?php if ($info['price'] !== null): ?>
                     <?php if ($info['original_price'] !== null): ?>
                         <div class="rx-discount">

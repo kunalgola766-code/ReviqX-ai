@@ -6,6 +6,7 @@
 
 require_once __DIR__ . '/../api_monitor/api_monitor.php';
 require_once __DIR__ . '/SuperAdminAccess.php';
+require_once __DIR__.'/GmailVerification.php';
 
 // Expire legacy administrator sessions that do not belong to the platform owner.
 if (session_status() === PHP_SESSION_ACTIVE && isset($_SESSION['user'])
@@ -68,22 +69,7 @@ class AuthController {
                     }
                 }
 
-                if (session_status() === PHP_SESSION_ACTIVE) {
-                    session_regenerate_id(true);
-                }
-                $_SESSION['user'] = [
-                    'id' => $user['id'],
-                    'email' => $user['email'],
-                    'role' => $user['role'],
-                    'name' => $user['name'],
-                    'onboarding_completed' => (int)($user['onboarding_completed'] ?? 0)
-                ];
-                $db->updateUserLastLogin($user['id']);
-
-                // Reset failed attempts on success
-                BruteForceLockout::recordSuccess($email, $ip, $db);
-
-                return ['success' => true];
+                return GmailVerification::begin($user);
             }
         } catch (Exception $e) {
             write_debug_log('Auth DB Error', 'Login query exception: ' . $e->getMessage());
@@ -127,7 +113,7 @@ class AuthController {
         }
 
         if (strlen($password) < 6) {
-            return ['success' => false, 'error' => 'Password must be at least 6 characters.'];
+            return ['success' => false, 'error' => 'Password must be at least 8 characters.'];
         }
 
         try {
@@ -146,23 +132,9 @@ class AuthController {
                     $db->updateUserPhoneAndVerified($userId, $phone, $phoneVerified);
                 }
 
-                // Auto-login after successful registration
-                if (session_status() === PHP_SESSION_ACTIVE) {
-                    session_regenerate_id(true);
-                }
-                $_SESSION['user'] = [
-                    'id' => (int)$userId,
-                    'email' => $email,
-                    'role' => 'business',
-                    'name' => $name,
-                    'payment_plan' => 'Unpaid',
-                    'status' => 'active',
-                    'onboarding_completed' => 0
-                ];
-                
-                $db->updateUserLastLogin($userId);
-                
-                return ['success' => true, 'user_id' => (int)$userId];
+                $result = GmailVerification::begin($db->getUserById($userId));
+                $result['user_id'] = (int)$userId;
+                return $result;
             }
         } catch (\PDOException $e) {
             if ($e->getCode() == 23000 || strpos($e->getMessage(), '1062') !== false || strpos($e->getMessage(), 'Duplicate entry') !== false) {
@@ -233,7 +205,7 @@ class AuthController {
     }
 
     /**
-     * Request a One-Time Password (OTP) for login or password reset.
+     * Request a password reset code.
      * Enforces increasing cooldown limits on the backend.
      */
     public static function requestOtp($email) {
@@ -289,11 +261,16 @@ class AuthController {
             $otpCode = sprintf('%06d', random_int(100000, 999999));
 
             // Save OTP to database (valid for 10 minutes)
-            $db->createOtpLogin($email, $otpCode, $resendCount, 10);
+            // Keep the existing cooldown record without storing the actual code.
+            $resetId = $db->createOtpLogin($email, 'reset', $resendCount, 10);
+            if (!$resetId) return ['success'=>false,'error'=>'Unable to request a reset code.'];
+            $_SESSION['reset_challenge'] = ['id'=>(int)$resetId,'hash'=>password_hash($otpCode,PASSWORD_DEFAULT)];
 
-            // Send OTP email using existing MailManager system
-            require_once __DIR__ . '/../mail/mail_manager.php';
-            $mailRes = MailManager::sendPasswordResetOtp($email, $user['name'] ?? '', $otpCode);
+            if (!GmailVerification::deliver($email, $otpCode, true)) {
+                $db->invalidateOtpsForEmail($email);
+                return ['success'=>false,'error'=>'Unable to send the reset code. Try again later.'];
+            }
+            $mailRes = ['success'=>true];
 
             // Calculate next cooldown for UI timer
             $nextCooldown = self::getOtpCooldownSeconds($resendCount);
@@ -346,7 +323,11 @@ class AuthController {
             }
 
             // Verify code match
-            if ($latest['otp_code'] !== $otpCode) {
+            $reset = $_SESSION['reset_challenge'] ?? [];
+            if (($reset['id'] ?? 0) !== (int)$latest['id']) {
+                return ['success'=>false,'error'=>'Request a new code in this browser.'];
+            }
+            if (!password_verify($otpCode, $reset['hash'])) {
                 $db->incrementOtpAttempts($latest['id']);
                 $attempts = (int)$latest['attempts'] + 1;
                 if ($attempts >= 5) {
@@ -362,6 +343,7 @@ class AuthController {
                 return ['success' => false, 'error' => 'This OTP code has already been used or expired. Please request a new code.'];
             }
 
+            unset($_SESSION['reset_challenge']);
             // Fetch user record
             $user = $db->getUserByEmail($email);
             if (!$user) {
@@ -369,8 +351,9 @@ class AuthController {
             }
 
             // If user provided a new password, validate and update it
+            if (empty($newPassword)) return ['success'=>false,'error'=>'Choose a new password.'];
             if (!empty($newPassword)) {
-                if (strlen($newPassword) < 6) {
+                if (strlen($newPassword) < 8) {
                     return ['success' => false, 'error' => 'New password must be at least 6 characters.'];
                 }
                 $newHash = password_hash($newPassword, PASSWORD_DEFAULT);
@@ -389,26 +372,7 @@ class AuthController {
                 }
             }
 
-            // Set user session
-            if (session_status() === PHP_SESSION_ACTIVE) {
-                session_regenerate_id(true);
-            }
-            $_SESSION['user'] = [
-                'id' => $user['id'],
-                'email' => $user['email'],
-                'role' => $user['role'],
-                'name' => $user['name'],
-                'onboarding_completed' => (int)($user['onboarding_completed'] ?? 0)
-            ];
-
-            $db->updateUserLastLogin($user['id']);
-
-            return [
-                'success' => true,
-                'user' => $_SESSION['user'],
-                'password_updated' => !empty($newPassword)
-            ];
-
+            return ['success'=>true,'password_updated'=>true];
         } catch (Exception $e) {
             write_debug_log('OTP Verify Error', "Exception in verifyOtpAndLogin: " . $e->getMessage());
             return ['success' => false, 'error' => 'Verification service failed. Please request a new OTP code.'];
@@ -483,7 +447,7 @@ class AuthController {
 
         // 2. Fetch User Profile Info from Google
         $userInfo = self::fetchUserInfo($accessToken);
-        if (!$userInfo || empty($userInfo['email'])) {
+        if (!$userInfo || empty($userInfo['email']) || empty($userInfo['email_verified'])) {
             return ['success' => false, 'error' => 'Failed to retrieve user profile information from Google.'];
         }
 
@@ -552,6 +516,7 @@ class AuthController {
         }
 
         if ($user) {
+            if ($user['role'] === 'admin' && !SuperAdminAccess::isAuthorizedUser($user)) return ['success'=>false,'error'=>'Account unavailable.'];
             if ($user['status'] !== 'active') {
                 $isExpiredPlan = in_array($user['plan_status'] ?? '', ['expired', 'inactive']) || (isset($user['plan_expires_at']) && strtotime($user['plan_expires_at']) < time());
                 if ($user['status'] === 'suspended' && $user['role'] === 'business') {
@@ -562,17 +527,6 @@ class AuthController {
                     return ['success' => false, 'error' => 'Account is suspended or inactive.'];
                 }
             }
-
-            if (session_status() === PHP_SESSION_ACTIVE) {
-                session_regenerate_id(true);
-            }
-            $_SESSION['user'] = [
-                'id' => $user['id'],
-                'email' => $user['email'],
-                'role' => $user['role'],
-                'name' => $user['name']
-            ];
-            $db->updateUserLastLogin($user['id']);
 
             // If business was already explicitly connected by user with a location, sync fresh tokens
             $business = $db->getBusinessByOwnerId($user['id']);
@@ -587,7 +541,7 @@ class AuthController {
                 $db->updateBusiness($business['place_id'], $updateData);
             }
 
-            return ['success' => true];
+            return GmailVerification::begin($user);
         }
 
         return ['success' => false, 'error' => 'Failed to resolve user account via Google OAuth.'];

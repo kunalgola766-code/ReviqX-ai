@@ -8,69 +8,50 @@
 require_once __DIR__ . '/../../modules/auth/auth.php';
 
 $error = '';
-
+$notice = $_SESSION['login_notice'] ?? '';
+unset($_SESSION['login_notice']);
+header('Cache-Control: no-store');
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    require_once __DIR__ . '/../../modules/security/security_helper.php';
-    require_once __DIR__ . '/../../modules/security/honeypot.php';
-
-    // 1. Rate Limiting Check (Max 15 login attempts per 15 mins per IP)
-    if (!SecurityHelper::checkRateLimit('login_ip', 15, 900)) {
-        $error = 'Too many login attempts. Please wait a few minutes before trying again.';
-    }
-
-    // 2. Anti-bot Honeypot validation
-    if (empty($error)) {
-        $botCheck = Honeypot::validate('login_form', $_POST, $db);
-        if (!$botCheck['valid']) {
-            $error = $botCheck['error'];
-        }
-    }
-    // 3. CSRF Validation
-    if (empty($error)) {
-        if (!Csrf::validateRequest()) {
-            $error = 'Security session expired. Please refresh the page and try again.';
-        }
-    }
-
-    $email = isset($_POST['email']) ? trim($_POST['email']) : '';
-    $password = isset($_POST['password']) ? trim($_POST['password']) : '';
-    $rememberMe = isset($_POST['remember_me']) && $_POST['remember_me'] === '1';
-    
-    if (!empty($error)) {
-        // error already set
-    } elseif (empty($email) || empty($password)) {
-        $error = 'Both email/username and password are required.';
+    require_once __DIR__.'/../../modules/security/honeypot.php';
+    $action = $_POST['action'] ?? 'login';
+    if (!Csrf::validateRequest()) {
+        $error = 'Security session expired. Refresh the page and try again.';
+    } elseif ($action === 'cancel') {
+        unset($_SESSION['login_challenge']);
+        redirect('/login/');
     } else {
-        $res = AuthController::login($email, $password);
-        if ($res['success']) {
-            global $db;
-            
-            // Feature 4: Persistent Login — create remember token if requested
-            if ($rememberMe && $db) {
-                try {
-                    $token = bin2hex(random_bytes(32));
-                    $expiresAt = date('Y-m-d H:i:s', time() + (30 * 86400));
-                    $db->createRememberToken($_SESSION['user']['id'], $token, $expiresAt);
-                    setcookie('remember_token', $token, [
-                        'expires'  => time() + (30 * 86400),
-                        'path'     => '/',
-                        'domain'   => '',
-                        'secure'   => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
-                        'httponly' => true,
-                        'samesite' => 'Lax'
-                    ]);
-                } catch (Exception $e) {
-                    // Non-fatal, just skip remember me
+        try {
+            if ($action === 'verify') {
+                $result = GmailVerification::verify(trim((string)($_POST['code'] ?? '')));
+            } elseif ($action === 'resend') {
+                $result = GmailVerification::send();
+            } elseif ($action === 'login') {
+                $bot = Honeypot::validate('login_form', $_POST, $db);
+                if (!SecurityHelper::checkRateLimit('login_ip', 15, 900)) {
+                    $result = ['success'=>false,'error'=>'Too many attempts. Try again in 15 minutes.'];
+                } elseif (!$bot['valid']) {
+                    $result = ['success'=>false,'error'=>$bot['error']];
+                } else {
+                    $result = AuthController::login(trim((string)($_POST['email'] ?? '')), (string)($_POST['password'] ?? ''));
                 }
+            } else {
+                $result = ['success'=>false,'error'=>'Invalid request.'];
             }
-
-            require_once __DIR__ . '/../../modules/business/SubscriptionAccess.php';
-            redirect(SubscriptionAccess::destination($db, $_SESSION['user']['id'], $_GET['plan'] ?? $_POST['plan'] ?? null));
-        } else {
-            $error = $res['error'];
+            if (!$result['success']) {
+                $error = $result['error'];
+            } elseif ($action === 'verify') {
+                require_once __DIR__.'/../../modules/business/SubscriptionAccess.php';
+                redirect(SubscriptionAccess::destination($db, $_SESSION['user']['id'], $_SESSION['pro_selection']['key'] ?? null));
+            } else {
+                redirect('/login/');
+            }
+        } catch (Throwable $exception) {
+            $error = 'Unable to complete sign-in. Please try again.';
         }
     }
 }
+$pending = GmailVerification::pending();
+$challenge = $_SESSION['login_challenge'] ?? [];
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -311,14 +292,73 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     </style>
 <link rel="stylesheet" href="<?= htmlspecialchars(rtrim($config['app_url'] ?? '', '/'), ENT_QUOTES, 'UTF-8') ?>/assets/css/design-system.css">
+<style>
+body.rx-auth-page {
+    --login-ink:#0b1525;
+    --login-muted:#41564f;
+    --login-border:#cbded6;
+    --login-accent:#004631;
+    background:radial-gradient(ellipse 52% 65% at 5% 55%,#d3faf1,transparent),
+        radial-gradient(ellipse 50% 65% at 98% 62%,#f3ffad,transparent),white;
+}
+.rx-auth-page .login-main {
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    width:min(100% - 32px, 500px);
+    min-height:calc(100dvh - 76px);
+    padding:40px 0 64px;
+}
+.rx-auth-page .auth-card {
+    background:#fffffff2;
+    border:1px solid #d5e5de;
+    box-shadow:0 18px 55px #00463114;
+    padding:clamp(24px,5vw,42px);
+}
+.rx-auth-page .card-header { text-align:center; margin-bottom:28px; }
+.owner-badge {
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    border-radius:40px;
+    padding:6px 14px;
+    background:#e3f7ed;
+    border:1px solid #c3e5d5;
+    color:#086343;
+    font-size:14px;
+    font-weight:500;
+}
+.rx-auth-page .card-header h1 { font-size:clamp(30px,4vw,38px); margin:16px 0 10px; }
+.rx-auth-page .card-header p { font-size:15px; max-width:340px; margin:auto; }
+.rx-auth-page .form-label { color:var(--login-ink); font-size:14px; }
+.rx-auth-page .form-control { height:50px; border-radius:12px; }
+.rx-auth-page .password-toggle { height:50px; }
+.rx-auth-page .form-extra-row { margin:20px 0; }
+.rx-auth-page .btn-submit { background:#004631; border-color:#004631; border-radius:40px; }
+.rx-auth-page .btn-submit:hover { background:#087355; }
+.rx-auth-page .auth-card :is(button,a,input):focus-visible { outline:2px solid #208454 !important; outline-offset:3px; }
+@media(max-width:760px){.rx-auth-page .login-main{min-height:calc(100dvh - 106px);padding:24px 0}}
+</style>
+<style>.auth-card button.forgot-link{background:none;border:0;padding:6px 0;cursor:pointer;font:inherit;font-weight:600}.auth-card #code{letter-spacing:.4em;text-align:center;font-size:22px;margin-bottom:18px}</style>
 </head>
 <body class="rx-auth-page">
 <?php include __DIR__ . '/../frontend/navbar.php'; ?>
 <main class="login-main">
     <section class="auth-card" aria-labelledby="login-heading">
         <header class="card-header">
-            <h1 id="login-heading">Welcome back</h1>
-            <p>Log in to manage your business reviews.</p>
+            <span class="owner-badge"><i class="fa-solid fa-qrcode" aria-hidden="true"></i> Store owner login</span>
+            <?php if ($pending): ?>
+                <h1 id="login-heading">Verify your email</h1>
+                <?php if (isset($challenge['hash'])): ?>
+                    <p>Enter the six-digit code sent to <?= htmlspecialchars($challenge['email']) ?>. It expires in 10 minutes.</p>
+                <?php else: ?>
+                    <p>We could not deliver your code. Request another code or return to login.</p>
+                <?php endif ?>
+            <?php else: ?>
+                <h1 id="login-heading">Welcome back</h1>
+                <p>Only store owners who purchased a ReviqX AI QR code can log in here.</p>
+            <?php endif ?>
+            <?php if ($notice): ?><p role="status"><?= htmlspecialchars($notice) ?></p><?php endif ?>
         </header>
                 <!-- Error alerts -->
                 <?php if (isset($_SESSION['auth_error'])): ?>
@@ -334,6 +374,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </div>
                 <?php endif; ?>
 
+        <?php if ($pending): ?>
+            <form method="post">
+                <?= Csrf::inputField() ?>
+                <?php if (isset($challenge['hash'])): ?>
+                    <label class="form-label" for="code">Verification code</label>
+                    <input class="form-control" id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required autofocus>
+                    <button class="btn-submit" name="action" value="verify">Verify and log in</button>
+                <?php endif ?>
+                <div class="form-extra-row">
+                    <button class="forgot-link" name="action" value="resend" formnovalidate>Resend code</button>
+                    <button class="forgot-link" name="action" value="cancel" formnovalidate>Back to login</button>
+                </div>
+                <p>Wait 60 seconds before requesting another code.</p>
+            </form>
+        <?php else: ?>
                 <form method="POST" action="">
                     <?php echo Csrf::inputField(); ?>
                     <?php 
@@ -342,8 +397,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ?>
                     
                     <div class="form-group">
-                        <label class="form-label" for="email">Email or Username</label>
-                        <input class="form-control" type="text" id="email" name="email" required placeholder="you@example.com" autocomplete="username" value="<?php echo htmlspecialchars($_POST['email'] ?? ''); ?>">
+                        <label class="form-label" for="email">Email address</label>
+                        <input class="form-control" type="email" id="email" name="email" required placeholder="you@example.com" autocomplete="username" value="<?php echo htmlspecialchars($_POST['email'] ?? ''); ?>">
                     </div>
 
                     <div class="form-group">
@@ -357,44 +412,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </div>
 
                     <div class="form-extra-row">
-                        <label class="remember-label" for="remember_me">
-                            <input type="checkbox" id="remember_me" name="remember_me" value="1">
-                            Remember me
-                        </label>
                         <a href="<?php echo htmlspecialchars($config['app_url']); ?>/forgot-password/" class="forgot-link">Forgot Password?</a>
                     </div>
 
                     <button class="btn-submit" type="submit">
-                        <i class="fa-solid fa-arrow-right-to-bracket" aria-hidden="true"></i> Log in
+                        <i class="fa-solid fa-arrow-right-to-bracket" aria-hidden="true"></i> Send verification code
                     </button>
 
                 </form>
-
-
-        </div>
+        <?php endif ?>
     </section>
 
-    <section class="login-side login-features" aria-label="Reviqx AI features">
-        <ul class="login-tools">
-            <li><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> One-click AI review drafter</li>
-            <li><i class="fa-solid fa-qrcode" aria-hidden="true"></i> Smart QR code flyer</li>
-            <li><i class="fa-solid fa-chart-line" aria-hidden="true"></i> Real-time growth analytics</li>
-        </ul>
-    </section>
-
-    <section class="login-side login-figures" aria-label="Review figures">
-        <dl class="login-stats">
-            <div><dt>Rating</dt><dd><span class="star" aria-hidden="true">&#9733;</span> 4.9/5</dd></div>
-            <div><dt>More reviews</dt><dd>3&times;</dd></div>
-            <div><dt>Review draft</dt><dd>20 sec</dd></div>
-        </dl>
-    </section>
 </main>
 <script>
     const passwordInput = document.getElementById('password');
     const toggleButton = document.getElementById('password-toggle');
     const pwdIcon = document.getElementById('pwd-icon');
-    toggleButton.addEventListener('click', function () {
+    toggleButton?.addEventListener('click', function () {
         const showPassword = passwordInput.type === 'password';
         passwordInput.type = showPassword ? 'text' : 'password';
         pwdIcon.className = showPassword ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
@@ -402,6 +436,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         toggleButton.setAttribute('aria-pressed', String(showPassword));
     });
 </script>
-<?php include __DIR__ . '/../frontend/public-footer.php'; ?>
+<?php include __DIR__ . '/../frontend/site-footer.php'; ?>
 </body>
 </html>

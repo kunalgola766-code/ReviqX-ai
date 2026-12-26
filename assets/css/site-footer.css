@@ -1,0 +1,30 @@
+.rx-marketing-footer {
+    background:#eff9f6;
+    padding:46px 5%;
+    border-top:1px solid #dbe8e4;
+    color:#0b1525;
+    font:400 15px/1.45 Geist,Arial,sans-serif;
+    text-align:left;
+}
+.rx-marketing-footer, .rx-marketing-footer * {box-sizing:border-box}
+.rx-marketing-footer a {color:inherit;text-decoration:none}
+.rx-marketing-footer a:hover {color:#208454}
+.rx-marketing-footer .brand {display:flex;align-items:center;gap:12px;font-size:26px;font-weight:700}
+.rx-marketing-footer .rx-symbol{display:inline-block;width:42px;height:46px;background:linear-gradient(135deg,#087967,#003b2d 60%,#0a9874);clip-path:polygon(0 25%,50% 0,100% 25%,100% 72%,76% 85%,100% 100%,73% 100%,22% 59%,22% 76%,47% 91%,47% 100%,0 76%,0 25%,22% 37%,22% 43%,62% 72%,80% 61%,80% 36%,50% 20%,32% 30%,65% 52%,65% 67%,0 25%)}
+.rx-marketing-footer p {margin:6px 0 18px}
+.rx-marketing-footer .columns,.rx-marketing-footer .legal {max-width:1050px;margin:auto}
+.rx-marketing-footer .columns {display:grid;grid-template-columns:2fr repeat(4,1fr);gap:28px}
+.rx-marketing-footer strong {text-transform:uppercase}
+.rx-marketing-footer .columns a:not(.brand) {display:block;margin-top:10px}
+.rx-marketing-footer .legal {display:flex;align-items:center;gap:16px;border-top:1px solid #cedfd9;margin-top:40px;padding-top:24px;flex-wrap:wrap}
+.rx-marketing-footer .legal a:first-child {margin-left:auto}
+@media(max-width:800px){
+    .rx-marketing-footer .columns {grid-template-columns:repeat(2,minmax(0,1fr))}
+    .rx-marketing-footer .columns div:first-child {grid-column:1/-1}
+    .rx-marketing-footer .brand {font-size:19px}
+    .rx-marketing-footer .rx-symbol {width:30px;height:34px}
+}
+@media(max-width:560px){
+    .rx-marketing-footer .legal a:first-child {margin-left:0}
+    .rx-marketing-footer .legal span {width:100%}
+}

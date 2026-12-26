@@ -467,24 +467,9 @@ $paymentSettings = [
     'payment_instructions'  => $paymentInstructions
 ];
 
-// Feature 4: Persistent Login — restore session from remember_token cookie (bypassed for review funnel)
-if (!$isPublicReviewRequest && !isset($_SESSION['user']) && isset($_COOKIE['remember_token']) && $db) {
-    try {
-        $rememberedUser = $db->getUserByRememberToken($_COOKIE['remember_token']);
-        if ($rememberedUser && $rememberedUser['status'] === 'active') {
-            $_SESSION['user'] = [
-                'id'    => $rememberedUser['id'],
-                'email' => $rememberedUser['email'],
-                'role'  => $rememberedUser['role'],
-                'name'  => $rememberedUser['name']
-            ];
-        } elseif (!$rememberedUser) {
-            // Token expired or invalid – clear it
-            setcookie('remember_token', '', time() - 3600, '/', '', $isHttps, true);
-        }
-    } catch (Exception $e) {
-        // Non-fatal, ignore
-    }
+// A remembered device must still complete email verification.
+if (isset($_COOKIE['remember_token'])) {
+    setcookie('remember_token', '', time() - 3600, '/', '', $isHttps, true);
 }
 
 // Short URL redirection support
@@ -1093,6 +1078,7 @@ switch ($route) {
             $res = AuthController::googleCallback($email, $name, $googleId);
         }
         
+        if (!empty($res['verification_required'])) redirect('/login/');
         if ($res['success']) {
             global $db;
             require_once __DIR__ . '/modules/business/SubscriptionAccess.php';
