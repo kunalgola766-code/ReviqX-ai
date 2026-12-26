@@ -344,6 +344,17 @@ body.rx-auth-page {
 <body class="rx-auth-page">
 <?php include __DIR__ . '/../frontend/navbar.php'; ?>
 <main class="login-main">
+    <?php if (($_GET['panels'] ?? '') === 'test'): ?>
+        <section class="auth-card" aria-labelledby="panel-heading">
+            <header class="card-header">
+                <h1 id="panel-heading">Choose a panel</h1>
+                <p>Sign in with an account that has access to the selected panel.</p>
+            </header>
+            <a class="btn-submit panel-link" href="<?= htmlspecialchars($config['app_url']) ?>/?route=admin/dashboard">Super Admin Panel</a>
+            <a class="btn-google panel-link" href="<?= htmlspecialchars($config['app_url']) ?>/?route=business/dashboard">Store Admin Panel</a>
+            <a class="forgot-link" href="<?= htmlspecialchars($config['app_url']) ?>/login/">Back to login</a>
+        </section>
+    <?php else: ?>
     <section class="auth-card" aria-labelledby="login-heading">
         <header class="card-header">
             <span class="owner-badge"><i class="fa-solid fa-qrcode" aria-hidden="true"></i> Store owner login</span>
@@ -418,10 +429,12 @@ body.rx-auth-page {
                     <button class="btn-submit" type="submit">
                         <i class="fa-solid fa-arrow-right-to-bracket" aria-hidden="true"></i> Send verification code
                     </button>
+                    <a class="btn-google panel-link" href="?panels=test">Test Button</a>
 
                 </form>
         <?php endif ?>
     </section>
+    <?php endif ?>
 
 </main>
 <script>
